@@ -1263,13 +1263,17 @@ class FlashDoc {
       totalFiles: 0,
       todayFiles: 0,
       todaysDate: '',
-      lastFile: '',
       lastTimestamp: null,
-      // Dev-Auftrag 4: Extended last action info
-      lastAction: null  // { type, contentPreview, prefix }
+      // Parameters for "Repeat". Never content, file name or URL (FLAS-10).
+      lastAction: null  // { type, prefix }
     };
-    this.contextMenuListenerRegistered = false;
     this.onContextMenuClicked = this.onContextMenuClicked.bind(this);
+    // Chrome only delivers the event that woke the worker to listeners that
+    // are registered synchronously. Handlers wait for `ready` themselves.
+    chrome.contextMenus.onClicked.addListener(this.onContextMenuClicked);
+    this.setupCommandListeners();
+    this.setupMessageListeners();
+    this.setupSmartInjection();
     this.ready = this.init();
   }
 
@@ -1277,11 +1281,7 @@ class FlashDoc {
     // Load settings
     this.settings = await this.loadSettings();
     
-    // Setup listeners
     this.setupContextMenus();
-    this.setupCommandListeners();
-    this.setupMessageListeners();
-    this.setupSmartInjection();
 
     // FLAS-5: content scripts run ONLY via this registration (no static
     // manifest injection) — must be applied on every service worker start.
@@ -1337,9 +1337,15 @@ class FlashDoc {
 
   async loadStats() {
     const stored = await chrome.storage.local.get(['stats']);
-    if (stored.stats) {
-      this.stats = { ...this.stats, ...stored.stats };
-    }
+    if (!stored.stats) return;
+    // Versions up to 3.2 stored a content preview and the last file name.
+    const { lastFile, lastAction, ...counters } = stored.stats;
+    const outdated = lastFile !== undefined || (lastAction && 'contentPreview' in lastAction);
+    this.stats = {
+      ...this.stats, ...counters,
+      lastAction: lastAction ? { type: lastAction.type, prefix: lastAction.prefix || null } : null
+    };
+    if (outdated) await this.saveStats();
   }
 
   async saveStats() {
@@ -1347,8 +1353,6 @@ class FlashDoc {
   }
 
   setupContextMenus() {
-    console.log('ðŸ”§ Setting up context menus...');
-    console.log('ðŸ“¦ Current settings.categoryShortcuts:', this.settings.categoryShortcuts);
 
     // Remove existing menus
     chrome.contextMenus.removeAll(() => {
@@ -1386,7 +1390,6 @@ class FlashDoc {
 
       // Add category shortcuts (prefix combos) if any exist
       const shortcuts = this.settings.categoryShortcuts || [];
-      console.log('ðŸ“‹ Category shortcuts:', shortcuts);
       if (shortcuts.length > 0) {
         // Add separator
         chrome.contextMenus.create({
@@ -1414,11 +1417,6 @@ class FlashDoc {
         });
       }
     });
-
-    if (!this.contextMenuListenerRegistered) {
-      chrome.contextMenus.onClicked.addListener(this.onContextMenuClicked);
-      this.contextMenuListenerRegistered = true;
-    }
   }
 
   setupCommandListeners() {
@@ -1432,8 +1430,8 @@ class FlashDoc {
     chrome.commands.onCommand.addListener((command) => {
       const type = commandMap[command];
       if (!type) return;
-      this.getSelectionAndSave(type).catch((error) => {
-        console.error('Command save failed:', error);
+      this.ready.then(() => this.getSelectionAndSave(type)).catch((error) => {
+        console.error('Command save failed:', error?.name);
       });
     });
   }
@@ -1479,8 +1477,9 @@ class FlashDoc {
 
   // Smart mode: inject per navigation unless the URL is privacy-blocked.
   setupSmartInjection() {
-    chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+    chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
       if (changeInfo.status !== 'complete') return;
+      await this.ready;
       if (this.getPrivacyMode() !== 'smart') return;
       const url = tab && tab.url ? tab.url : '';
       if (!/^(https?|file):/.test(url)) return;
@@ -1557,102 +1556,108 @@ class FlashDoc {
       console.log(`✅ Content scripts injected into tab ${tabId}`);
       return { success: true };
     } catch (error) {
-      console.error(`❌ Injection failed for tab ${tabId}:`, error);
+      // Chrome's message contains the page URL.
+      console.warn('Content script injection was refused by this page');
       return { success: false, error: error.message };
     }
   }
 
   setupMessageListeners() {
     chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-      if (message.action === 'saveContent') {
-        const options = {
-          prefix: message.prefix || null,
-          saveAs: message.saveAs || false
-        };
-        const legacySelection = {
-          text: message.content,
-          html: message.html,
-          sourceUrl: sender.tab?.url || null,
-          frameId: Number.isInteger(sender.frameId) ? sender.frameId : null
-        };
-        const selection = FlashDocSelection.withRuntimeContext(
-          message.selection || legacySelection,
-          {
-            sourceUrl: sender.tab?.url || null,
-            frameId: Number.isInteger(sender.frameId) ? sender.frameId : null
-          }
-        );
-        this.saveSelection(selection, message.type, sender.tab, options)
-          .then((result) => sendResponse({ success: true, result }))
-          .catch((error) => {
-            const messageText = error instanceof Error ? error.message : String(error);
-            sendResponse({ success: false, error: messageText });
-          });
-        return true;
-      } else if (message.action === 'getStats') {
-        // Ensure stats are loaded from storage before responding
-        this.loadStats()
-          .then(() => {
-            sendResponse({ stats: this.stats });
-          })
-          .catch((error) => {
-            console.error('Stats load error:', error);
-            sendResponse({ stats: this.stats });
-          });
-        return true;
-      } else if (message.action === 'getSettings') {
-        sendResponse({ settings: this.settings });
-        return true;
-      } else if (message.action === 'refreshSettings') {
-        this.loadSettings()
-          .then(() => {
-            this.setupContextMenus();
-            this.updateContentScriptRegistration();
-            sendResponse({ success: true });
-          })
-          .catch((error) => {
-            console.error('Settings refresh failed:', error);
-            const messageText = error instanceof Error ? error.message : String(error);
-            sendResponse({ success: false, error: messageText });
-          });
-        return true;
-      } else if (message.action === 'activateTab') {
-        // Manual activation for privacy mode
-        const tabId = message.tabId;
-        if (!tabId) {
-          sendResponse({ success: false, error: 'No tab ID provided' });
-          return true;
-        }
-        this.injectContentScript(tabId)
-          .then((result) => sendResponse(result))
-          .catch((error) => {
-            const messageText = error instanceof Error ? error.message : String(error);
-            sendResponse({ success: false, error: messageText });
-          });
-        return true;
-      } else if (message.action === 'getPrivacyMode') {
-        sendResponse({
-          privacyMode: this.getPrivacyMode(),
-          privacyPatterns: this.settings.privacyPatterns || []
-        });
-        return true;
-      } else if (message.action === 'checkPrivacyForUrl') {
-        const url = message.url || '';
-        const mode = this.getPrivacyMode();
-        const blocked = this.isUrlPrivacyBlocked(url);
-        let matchedPattern = null;
-        if (mode === 'smart' && blocked) {
-          const patterns = this.settings.privacyPatterns || [];
-          matchedPattern = patterns.find(p => this.matchUrlPattern(p, url)) || null;
-        }
-        sendResponse({ blocked, mode, matchedPattern });
-        return true;
-      }
-      return true;
+      this.ready.then(() => this.handleMessage(message, sender, sendResponse));
+      return true; // answered asynchronously
     });
   }
 
-  onContextMenuClicked(info, tab) {
+  handleMessage(message, sender, sendResponse) {
+    if (message.action === 'saveContent') {
+      const options = {
+        prefix: message.prefix || null,
+        saveAs: message.saveAs || false
+      };
+      const legacySelection = {
+        text: message.content,
+        html: message.html,
+        sourceUrl: sender.tab?.url || null,
+        frameId: Number.isInteger(sender.frameId) ? sender.frameId : null
+      };
+      const selection = FlashDocSelection.withRuntimeContext(
+        message.selection || legacySelection,
+        {
+          sourceUrl: sender.tab?.url || null,
+          frameId: Number.isInteger(sender.frameId) ? sender.frameId : null
+        }
+      );
+      this.saveSelection(selection, message.type, sender.tab, options)
+        .then((result) => sendResponse({ success: true, result }))
+        .catch((error) => {
+          const messageText = error instanceof Error ? error.message : String(error);
+          sendResponse({ success: false, error: messageText });
+        });
+      return true;
+    } else if (message.action === 'getStats') {
+      // Ensure stats are loaded from storage before responding
+      this.loadStats()
+        .then(() => {
+          sendResponse({ stats: this.stats });
+        })
+        .catch((error) => {
+          console.error('Stats load error:', error);
+          sendResponse({ stats: this.stats });
+        });
+      return true;
+    } else if (message.action === 'getSettings') {
+      sendResponse({ settings: this.settings });
+      return true;
+    } else if (message.action === 'refreshSettings') {
+      this.loadSettings()
+        .then(() => {
+          this.setupContextMenus();
+          this.updateContentScriptRegistration();
+          sendResponse({ success: true });
+        })
+        .catch((error) => {
+          console.error('Settings refresh failed:', error);
+          const messageText = error instanceof Error ? error.message : String(error);
+          sendResponse({ success: false, error: messageText });
+        });
+      return true;
+    } else if (message.action === 'activateTab') {
+      // Manual activation for privacy mode
+      const tabId = message.tabId;
+      if (!tabId) {
+        sendResponse({ success: false, error: 'No tab ID provided' });
+        return true;
+      }
+      this.injectContentScript(tabId)
+        .then((result) => sendResponse(result))
+        .catch((error) => {
+          const messageText = error instanceof Error ? error.message : String(error);
+          sendResponse({ success: false, error: messageText });
+        });
+      return true;
+    } else if (message.action === 'getPrivacyMode') {
+      sendResponse({
+        privacyMode: this.getPrivacyMode(),
+        privacyPatterns: this.settings.privacyPatterns || []
+      });
+      return true;
+    } else if (message.action === 'checkPrivacyForUrl') {
+      const url = message.url || '';
+      const mode = this.getPrivacyMode();
+      const blocked = this.isUrlPrivacyBlocked(url);
+      let matchedPattern = null;
+      if (mode === 'smart' && blocked) {
+        const patterns = this.settings.privacyPatterns || [];
+        matchedPattern = patterns.find(p => this.matchUrlPattern(p, url)) || null;
+      }
+      sendResponse({ blocked, mode, matchedPattern });
+      return true;
+    }
+  }
+
+  async onContextMenuClicked(info, tab) {
+    await this.ready;
     if (!info.menuItemId || !info.menuItemId.startsWith('flashdoc-')) return;
 
     const menuId = info.menuItemId.replace('flashdoc-', '');
@@ -1667,7 +1672,7 @@ class FlashDoc {
         this.getSelectionPayloadFromTab(tab, info.frameId, info.selectionText)
           .then((selection) => this.saveSelection(selection, shortcut.format, tab, { prefix: shortcut.name }))
           .catch((error) => {
-            console.error('Shortcut save failed:', error);
+            console.error('Shortcut save failed:', error?.name);
           });
       }
       return;
@@ -1676,7 +1681,7 @@ class FlashDoc {
     this.getSelectionPayloadFromTab(tab, info.frameId, info.selectionText)
       .then((selection) => this.saveSelection(selection, menuId, tab))
       .catch((error) => {
-        console.error('Context menu save failed:', error);
+        console.error('Context menu save failed:', error?.name);
       });
   }
 
@@ -1739,7 +1744,7 @@ class FlashDoc {
         throw error;
       }
     } catch (error) {
-      console.error('Error getting selection:', error);
+      console.error('Error getting selection:', error?.name);
       if (!error || !error.handled) {
         this.showNotification('\u274C No text selected', 'error');
       }
@@ -1811,14 +1816,8 @@ class FlashDoc {
         this.stats.todayFiles = 0;
       }
       this.stats.todayFiles++;
-      this.stats.lastFile = filename;
       this.stats.lastTimestamp = now.getTime();
-      // Dev-Auftrag 4: Store extended action info for repeat functionality
-      this.stats.lastAction = {
-        type: targetType,
-        contentPreview: content.substring(0, 100).replace(/\n/g, ' ').trim(),
-        prefix: options.prefix || null
-      };
+      this.stats.lastAction = { type: targetType, prefix: options.prefix || null };
       await this.saveStats();
 
       // Track format usage if enabled
@@ -1838,13 +1837,12 @@ class FlashDoc {
 
       // Cleanup
       setTimeout(() => revoke(), 1000);
-
-      console.log(`\u2705 File saved: ${filepath}`);
       return { filename, downloadId, type: targetType };
 
     } catch (error) {
       const failure = error instanceof Error ? error : new Error(String(error));
-      console.error('Error saving file:', failure);
+      // Messages of libraries can quote content; the type is enough here.
+      console.error('Saving failed:', failure.name);
       this.showNotification(`\u274C Error: ${failure.message}`, 'error');
       failure.handled = true;
       throw failure;
@@ -2153,8 +2151,6 @@ class FlashDoc {
         y += lineHeight + (spacingAfter[blockType] || spacingAfter.paragraph);
       }
     }
-
-    console.log('[PDF] Generation complete, y position:', y);
     return doc.output('blob');
   }
 
@@ -2244,8 +2240,6 @@ class FlashDoc {
     let blocks;
     if (html && html.trim()) {
       const tokens = HtmlTokenizer.tokenize(html);
-      console.log('[DOCX] Tokens count:', tokens.length);
-      console.log('[DOCX] Tokens:', JSON.stringify(tokens.slice(0, 10), null, 2));
       blocks = BlockBuilder.build(tokens);
     }
     if (!blocks || blocks.length === 0) {

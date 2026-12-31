@@ -804,7 +804,7 @@ class FlashDocContent {
       if (response && response.stats) {
         const count = response.stats.totalFiles || 0;
         counter.textContent = count;
-        counter.title = `${count} files saved${response.stats.lastFile ? '\nLast: ' + response.stats.lastFile : ''}`;
+        counter.title = `${count} files saved`;
         this.stats.totalSaves = count;
       }
     } catch (error) {

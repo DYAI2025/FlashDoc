@@ -1179,8 +1179,6 @@ async function applySelectedPreset() {
     const shortcuts = stored.categoryShortcuts || [];
     const presets = stored.floatingButtonPresets || [];
 
-    console.log('[FlashDoc] Applying preset:', presetId, 'Available:', presets.map(p => p.id));
-
     // Find preset directly (without over-normalizing)
     const preset = presets.find(p => p && p.id === presetId);
 
@@ -1202,10 +1200,8 @@ async function applySelectedPreset() {
       // Reset selector to show placeholder
       selector.value = '';
       updatePresetButtonStates();
-
-      console.log('[FlashDoc] Preset applied:', preset.name, 'Slots:', normalizedSlots);
     } else {
-      console.error('[FlashDoc] Preset not found:', presetId, 'in', presets);
+      console.error('[FlashDoc] Preset not found');
       showStatusMessage('Preset nicht gefunden. Bitte Seite neu laden.', 'error');
     }
   } catch (error) {
@@ -1236,11 +1232,9 @@ async function saveCurrentPreset() {
     const presets = stored.floatingButtonPresets || [];
     const currentSlots = normalizeSlots(stored.floatingButtonSlots, shortcuts);
 
-    console.log('[FlashDoc] Saving to preset:', presetId, 'Current slots:', currentSlots);
-
     const presetIndex = presets.findIndex(p => p && p.id === presetId);
     if (presetIndex === -1) {
-      console.error('[FlashDoc] Save preset not found:', presetId, 'in', presets);
+      console.error('[FlashDoc] Save preset not found');
       showStatusMessage('Preset nicht gefunden. Bitte Seite neu laden.', 'error');
       return;
     }
@@ -1264,8 +1258,6 @@ async function saveCurrentPreset() {
     // Reset selector
     selector.value = '';
     updatePresetButtonStates();
-
-    console.log('[FlashDoc] Preset saved:', presetName);
   } catch (error) {
     console.error('[FlashDoc] Save preset error:', error);
     showStatusMessage('Fehler beim Speichern des Presets.', 'error');
@@ -1309,8 +1301,6 @@ async function deleteCurrentPreset() {
     // Reset selector
     selector.value = '';
     updatePresetButtonStates();
-
-    console.log('[FlashDoc] Preset deleted:', preset.name);
   } catch (error) {
     console.error('[FlashDoc] Delete preset error:', error);
     showStatusMessage('Fehler beim Löschen des Presets.', 'error');
@@ -1355,8 +1345,6 @@ async function createNewPreset() {
     await refreshBackgroundSettings();
     notifyContentScripts();
     showStatusMessage(`Preset "${newPreset.name}" erstellt und aktiviert.`, 'success');
-
-    console.log('[FlashDoc] Preset created:', newPreset.id, 'Total presets:', updatedPresets.length);
   } catch (error) {
     console.error('[FlashDoc] Create preset error:', error);
     showStatusMessage('Fehler beim Erstellen des Presets.', 'error');

@@ -127,21 +127,16 @@ document.addEventListener('DOMContentLoaded', () => {
     lastEl.textContent = formatRelativeTime(safeStats.lastTimestamp);
 
     recentList.innerHTML = '';
-    if (safeStats.lastFile) {
+    if (safeStats.lastAction?.type) {
       const lastAction = safeStats.lastAction || {};
       const typeIcon = FORMAT_ICONS[lastAction.type] || '📄';
       const typeLabel = lastAction.type ? `.${lastAction.type}` : '';
-      const preview = lastAction.contentPreview
-        ? escapeHtml(lastAction.contentPreview.substring(0, 50)) + (lastAction.contentPreview.length > 50 ? '...' : '')
-        : '';
-
       const item = document.createElement('div');
       item.className = 'recent-item clickable';
       item.innerHTML = `
         <div class="recent-item-icon">${typeIcon}</div>
         <div class="recent-item-content">
-          <div class="recent-item-name">${escapeHtml(safeStats.lastFile)}</div>
-          ${preview ? `<div class="recent-item-preview">${preview}</div>` : ''}
+          <div class="recent-item-name">${escapeHtml(lastAction.type.toUpperCase())}</div>
           <div class="recent-item-time">Saved ${formatRelativeTime(safeStats.lastTimestamp)}</div>
         </div>
         <div class="recent-item-badge">${typeLabel}</div>
@@ -281,17 +276,18 @@ document.addEventListener('DOMContentLoaded', () => {
         success: true
       };
     } catch (error) {
-      console.warn('Selection read failed:', error);
+      console.warn('Selection read failed:', error?.name);
       return { selection: FlashDocSelection.createSelectionPayload(), success: false, error };
     }
   };
 
-  const sendSaveRequest = async (selection, type) => {
+  const sendSaveRequest = async (selection, type, prefix = null) => {
     try {
       const response = await sendMessageWithTimeout({
         action: 'saveContent',
         selection: FlashDocSelection.createSelectionPayload(selection),
         type,
+        prefix
       }, 5000);
       return response || { success: false, error: 'No response from service worker' };
     } catch (error) {
@@ -489,7 +485,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       // Send save request with the last used type
-      const response = await sendSaveRequest(selection, lastActionData.type);
+      const response = await sendSaveRequest(selection, lastActionData.type, lastActionData.prefix);
 
       if (response.success) {
         await loadStats(true);

@@ -74,3 +74,31 @@ Drei Erfassungen (Content Script, Popup, Worker) sind durch eine in `selection-p
 | Node-Suiten | 0 | grün | unit-only |
 
 Abnahme I01: PASS für Auswahl, Frames, leere Auswahl, Mehrfachaktivierung und nativen Rechtsklick. Worker-Neustart wird in I02 mitgeprüft. Rückweg: Commit zurücknehmen.
+
+## I02 · Inhalte vor unbeabsichtigter Weitergabe schützen
+
+Ticket: [FLAS-10](https://dyai2026.atlassian.net/browse/FLAS-10). Prüfung `privacy-e2e.mjs` mit eindeutigen Markern, vorher rot (5 von 11 Prüfungen, danach Abbruch), jetzt 16/16 am ZIP.
+
+| Befund | Korrektur |
+|---|---|
+| `stats.lastAction.contentPreview` (100 Zeichen) und `stats.lastFile` in `storage.local` | entfernt, beim nächsten Start aus Altprofilen gelöscht, Zähler bleiben |
+| Dateipfad, DOCX-Tokens, Kürzel und Presets in der Konsole | entfernt, Fehler nur noch mit Fehlertyp |
+| Letzter Dateiname im Tooltip auf jeder besuchten Seite lesbar | entfernt |
+| Berechtigung `tabs` | entfernt, alle Browserläufe bleiben grün |
+| Ereignis-Listener erst nach asynchronem Start registriert | synchron registriert. Absicherung nach MV3-Regel, ein verlorenes Ereignis wurde nicht beobachtet |
+
+**OFFEN, Entscheidung nötig (VERIFIED):** Chrome speichert die Downloadadresse dauerhaft in `Default/History`. Im Worker gibt es kein `URL.createObjectURL`, deshalb ist die Adresse eine `data:`-URL mit dem **gesamten Exportinhalt**. Das war schon an 33bbc50 so. Saubere Lösung: Blob-Adresse über ein Offscreen-Dokument, braucht die Berechtigung `offscreen` (kein Zugriff auf Seiten oder Nutzerdaten). Der Auftrag verbietet eine ungefragte Erweiterung der Rechte, deshalb nicht umgesetzt. Alternative ohne Recht: Eintrag nach Abschluss aus der Downloadliste löschen, dann fehlt die Datei dort. Die Datenschutzseite benennt den Zustand.
+
+| Berechtigung | Wofür |
+|---|---|
+| `contextMenus` | Rechtsklickmenü |
+| `downloads` | Datei speichern, Abschluss beobachten |
+| `storage` | Einstellungen, Zähler |
+| `notifications` | Rückmeldung außerhalb der Seite |
+| `scripting` | Auswahl lesen, Oberfläche registrieren |
+| `activeTab` | Zugriff nach Klick, wenn der Nutzer den Websitezugriff einschränkt |
+| `<all_urls>` | Schwebender Button auf Seiten im Modus „aus“. Optionaler Hostzugriff würde das heutige Standardverhalten ändern und bleibt offen |
+
+Inkognito: Standardverhalten von Chrome, nur nach Freigabe durch den Nutzer. Zähler werden dann mit dem normalen Profil geteilt, Inhalte nicht.
+
+Abnahme I02: Console, Storage, Sync, Netzwerk, Wiederholen, gesperrte Seite, Migration, Neustart PASS. Downloadliste **BLOCKED** (Berechtigungsentscheidung). Rückweg: keine entfernten Vorschauen wiederherstellen.

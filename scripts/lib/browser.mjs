@@ -50,6 +50,10 @@ export async function servePages(pages) {
 export async function launchExtension(extDir, { lang = 'en-US', headless = true, settings = {}, args = [] } = {}) {
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'flashdoc-profile-'));
   const downloadDir = fs.mkdtempSync(path.join(os.tmpdir(), 'flashdoc-downloads-'));
+  // Chrome's own download handling (real names, "uniquify") instead of the
+  // automation override, which renames everything to "download.*".
+  fs.mkdirSync(path.join(userDataDir, 'Default'));
+  fs.writeFileSync(path.join(userDataDir, 'Default', 'Preferences'), JSON.stringify({ download: { default_directory: downloadDir, prompt_for_download: false } }));
   const ctx = await chromium.launchPersistentContext(userDataDir, {
     channel: process.env.FLASHDOC_PW_CHANNEL || 'chromium',
     headless, ignoreDefaultArgs: ['--disable-extensions'],
@@ -57,7 +61,7 @@ export async function launchExtension(extDir, { lang = 'en-US', headless = true,
     ...(headless ? {} : { viewport: null })
   });
   const cdp = await ctx.browser().newBrowserCDPSession();
-  await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: downloadDir, eventsEnabled: true });
+  await cdp.send('Browser.setDownloadBehavior', { behavior: 'default' });
   await cdp.send('Extensions.loadUnpacked', { path: path.resolve(extDir) });
   let [sw] = ctx.serviceWorkers();
   if (!sw) sw = await ctx.waitForEvent('serviceworker', { timeout: 15000 });
@@ -73,6 +77,7 @@ export async function launchExtension(extDir, { lang = 'en-US', headless = true,
     .map((d) => ({ id: d.id, state: d.state, error: d.error || null, filename: d.filename, mime: d.mime, bytes: d.fileSize })));
   return {
     ctx, cdp, sw, extId, userDataDir, downloadDir, downloads,
+    files: () => fs.readdirSync(downloadDir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && !/crdownload$/.test(f.name)).map((f) => path.join(f.parentPath || f.path, f.name)),
     // Runs an action and returns every download it caused, after they settled.
     async captureDownloads(action, { expected = 1, settle = 350 } = {}) {
       const before = new Set((await downloads()).map((d) => d.id));

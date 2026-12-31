@@ -50,7 +50,7 @@ check('plain-text fallback is visibly logged', sw.includes('Structured selection
 check('fallback log does not include selected text argument', !sw.includes("console.warn('[FlashDoc] Structured selection fallback: HTML unavailable; using plain text', selection"));
 check('popup loads shared contract before popup logic', popupHtml.indexOf('selection-payload.js') >= 0 && popupHtml.indexOf('selection-payload.js') < popupHtml.indexOf('popup.js'));
 check('popup sends selection object', popup.includes('selection: FlashDocSelection.createSelectionPayload(selection)'));
-check('repeat reuses canonical selection', popup.includes('const selectionResult = await getSelectionPayload(tab.id);') && popup.includes('sendSaveRequest(selection, lastActionData.type)'));
+check('repeat reuses canonical selection', popup.includes('const selectionResult = await getSelectionPayload(tab.id);') && popup.includes('sendSaveRequest(selection, lastActionData.type'));
 check('floating UI sends canonical selection', content.includes('selection: this.createSelectionPayload()'));
 check('content scripts include shared contract', sw.includes("js: ['detection-utils.js', 'selection-payload.js', 'content.js']"));
 

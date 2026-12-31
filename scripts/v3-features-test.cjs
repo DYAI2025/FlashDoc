@@ -186,8 +186,9 @@ try {
   test('lastAction stored on save',
     serviceWorker.includes('this.stats.lastAction = {'));
 
-  test('contentPreview captured',
-    serviceWorker.includes('contentPreview: content.substring(0, 100)'));
+  // Contract changed by FLAS-10: the preview must NOT be stored any more.
+  test('no content preview or file name is stored for repeat',
+    !/contentPreview:|stats\.lastFile\s*=/.test(serviceWorker));
 
   // Popup HTML
   test('Repeat button in popup.html',
