@@ -483,7 +483,7 @@ Drei unabhängige Prüfer suchten Fehler im echten Browser, drei weitere versuch
 | Auswertung je Format, null Versuche ergeben „unbekannt“ | PASS | `node nutzertest/auswertung.mjs --selbsttest` |
 | Beobachtete Tests, Fallzahlen, Entscheidung | **OFFEN** | null Versuche, Testpersonen fehlen |
 
-**Abnahme.** Volle Abnahme grün mit allen Korrekturen, ZIP `b1abb8c108107e2d0d5e2999201d681a4bf963669da1dff899091049fd033511`.
+**Abnahme.** Volle Abnahme grün mit allen Korrekturen, ZIP `b1abb8c108107e2d0d5e2999201d681a4bf963669da1dff899091049fd033511`. Am sauberen Commit `b69a342` neu gebaut und wiederholt: gleicher Hash, 46 Läufe, 0 Fehler, 2837 Prüfungen ([Bericht](i14/abnahmebericht.md)).
 
 FLAS-34 bleibt offen. Nötig sind etwa 5 Personen und rund 15 Minuten je Person (ANNAHME). Die Entscheidungsregeln im Testplan sind ein Vorschlag und noch nicht bestätigt.
 
