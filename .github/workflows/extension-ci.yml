@@ -33,6 +33,19 @@ jobs:
       - name: Build store ZIP (fail-closed, validates extracted artifact)
         run: bash scripts/build-zip.sh
 
+      - name: Extract the built ZIP (all following checks run against it)
+        run: |
+          mkdir -p "$RUNNER_TEMP/flashdoc-zip"
+          unzip -q FlashDoc-v*.zip -d "$RUNNER_TEMP/flashdoc-zip"
+          shasum -a 256 FlashDoc-v*.zip
+
+      - name: Export contract on the extracted ZIP
+        env:
+          FLASHDOC_TEST_DEPS: ${{ runner.temp }}/flashdoc-deps/node_modules
+        run: |
+          bash scripts/install-test-deps.sh "$RUNNER_TEMP/flashdoc-deps"
+          node scripts/export-contract-test.cjs "$RUNNER_TEMP/flashdoc-zip"
+
       - name: Install Playwright Chromium for browser E2E
         run: |
           npm install --prefix "$RUNNER_TEMP/flashdoc-pw" playwright@1.55.0
@@ -41,12 +54,12 @@ jobs:
       - name: Browser E2E smoke
         env:
           FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
-        run: node scripts/e2e-smoke.mjs .
+        run: node scripts/e2e-smoke.mjs "$RUNNER_TEMP/flashdoc-zip"
 
       - name: FLAS-6 structured-selection browser E2E
         env:
           FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
-        run: node scripts/flas-6-e2e.mjs .
+        run: node scripts/flas-6-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
 
       - name: Upload store artifact
         uses: actions/upload-artifact@v4
