@@ -39,6 +39,36 @@ const strip = (node) => JSON.parse(JSON.stringify(node, (key, value) => (key ===
     assert.equal(note.type, 'paragraph');
     assert.ok(nodeText(note).includes('a') && nodeText(note).includes('wide'), nodeText(note));
   });
+  test('a link right after "!" stays a link and the "!" stays text', async () => {
+    for (const html of ['<p>Heureka!<sup><a href="https://e.org/x#1">[1]</a></sup> x</p>', '<p>Achtung!<a href="https://e.org/a">Details</a> <b>x</b></p>', '<p><b>Oh!</b><a href="https://e.org/a">y</a></p>', '<p>\\!<a href="https://e.org/a">y</a></p>']) {
+      const tree = await parsed(html);
+      assert.equal(findAll(tree, 'image').length, 0, html);
+      assert.equal(findAll(tree, 'link').length, 1, html);
+      assert.ok(nodeText(tree).includes('!'), nodeText(tree));
+    }
+  });
+  test('web addresses written as text stay usable', async () => {
+    for (const url of ['https://uni.de/~mueller/index_neu.html', 'https://de.wikipedia.org/wiki/Python_(Programmiersprache)', 'https://e.org/*a*/_b_/~~c~~/d', 'https://e.org/a[1]=2&b=3', 'http://e.org/a_b_?x=_y_z', 'https://e.org/?a=1&copy=2', 'www.uni.de/~mueller']) {
+      const tree = await parsed(`<p>Siehe ${url.replace(/&/g, '&amp;')} und <b>x</b></p>`);
+      const links = findAll(tree, 'link');
+      assert.equal(links.length, 1, url);
+      assert.deepEqual([links[0].url.replace(/^http:\/\/www/, 'www'), nodeText(links[0])], [url, url]);
+      assert.ok(nodeText(tree).startsWith(`Siehe ${url} und`), nodeText(tree));
+      assert.equal(findAll(tree, 'emphasis').length + findAll(tree, 'delete').length, 0, url);
+    }
+    for (const [text, url] of [['(https://e.org/~a).', 'https://e.org/~a'], ['"https://e.org/~a"', 'https://e.org/~a'], ['*https://e.org/~a*', 'https://e.org/~a']]) {
+      const tree = await parsed(`<p>x ${text} <b>y</b></p>`);
+      assert.equal(findAll(tree, 'link')[0]?.url, url, text);
+      assert.equal(nodeText(tree).trim(), `x ${text} y`);
+    }
+  });
+  test('an empty first item in a nested list invents no heading and keeps the list', async () => {
+    for (const tag of ['ul', 'ol']) {
+      const tree = await parsed(`<ul><li>Titel<${tag}><li></li><li>b</li></${tag}></li></ul>`);
+      assert.equal(findAll(tree, 'heading').length, 0, tag);
+      assert.deepEqual(findAll(tree, 'list').map((list) => list.children.length), [1, 2], tag);
+    }
+  });
   test('an oversized colspan adds no columns', async () => {
     const [table] = findAll(await parsed('<table><tr><td>a</td><td>b</td></tr><tr><td colspan="99">all</td></tr></table>'), 'table');
     assert.deepEqual(table.children.map((r) => r.children.length), [2, 2, 2]);

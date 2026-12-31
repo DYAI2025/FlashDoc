@@ -310,6 +310,58 @@ const body = (page) => page.rows.filter((r) => !FOOTER.test(r.text));
     assert.deepEqual(a.lines, b.lines);
     assert.equal(a.bytes.length, b.bytes.length);
   });
+  // ---- Defects found by the review of the first delivery -------------------
+  const words = (from, to) => Array.from({ length: to - from }, (_, i) => `w${from + i}`).join(' ');
+  test('Review/a list item whose first table row is higher than a page is printed completely, once', async () => {
+    const doc = await pdf('punkt-mit-hoher-zeile', `<ol start="5"><li><table><tr><td>L</td><td>${words(0, 3000)}</td></tr></table></li></ol>`);
+    const found = doc.pages.flatMap((p) => p.items.map((i) => i.str)).join(' ').match(/w\d+/g);
+    assert.equal(found.length, 3000);
+    assert.equal(new Set(found).size, 3000);
+    assert.equal(doc.lines.filter((line) => /^5\./.test(line)).length, 1);
+    assertInside(doc);
+  });
+  test('Review/a list number appears once when the header of its table is repeated', async () => {
+    const doc = await pdf('punkt-mit-tabelle', `<ol start="5"><li><table><tr><th>A</th><th>B</th></tr>${Array.from({ length: 90 }, (_, i) => `<tr><td>K${i}</td><td>V${i}</td></tr>`).join('')}</table></li><li>six</li></ol>`);
+    assert.ok(doc.pages.length > 2);
+    assert.equal(doc.lines.filter((line) => /^5\./.test(line)).length, 1);
+    assert.equal(doc.lines.filter((line) => /\bA\s+B\b/.test(line)).length, doc.pages.length);
+  });
+  const wideRow = (row) => Array.from({ length: 11 }, (_, i) => `<td>value-${row}-${i + 1}-unbreakable</td>`).join('');
+  test('Review/a wide table names the merged heading for each of its columns and repeats a cell that covers rows', async () => {
+    const doc = await pdf('breite-tabelle-verbunden', `<table><thead><tr><th>Name</th><th colspan="2">Umsatz</th>${Array.from({ length: 9 }, (_, i) => `<th>Col${i}</th>`).join('')}</tr></thead><tbody><tr><td rowspan="2">REGION NORD</td>${wideRow("a")}</tr><tr>${wideRow("b")}</tr></tbody></table>`);
+    assert.equal(doc.lines.filter((line) => /^Name\s+REGION NORD/.test(line)).length, 2, doc.lines.join('\n'));
+    for (const row of 'ab') for (const column of [1, 2]) assert.ok(doc.lines.some((line) => new RegExp(`^Umsatz\\s+value-${row}-${column}-`).test(line)), doc.lines.join('\n'));
+    assert.ok(!doc.lines.some((line) => /^3\s/.test(line)));
+  });
+  test('Review/a merged heading is one cell', () => {
+    const { gridOf, fromSelection } = context.FlashDocDocument;
+    const { columns } = gridOf(fromSelection({ html: '<table><tr><th>N</th><th colspan="2">U</th><th>X</th></tr><tr><td>1</td><td>2</td><td>3</td></tr></table>' }).blocks[0]);
+    assert.equal(columns[2], null);
+    assert.equal(columns[3], 'X');
+  });
+  test('Review/deep nesting stays readable on the page', async () => {
+    for (const [name, open, close, depth] of [['liste', '<ul><li>L', '</li></ul>', 40], ['zitat', '<blockquote><p>Q</p>', '</blockquote>', 60]]) {
+      const doc = await pdf('tief-' + name, open.repeat(depth) + '<p>deepest text here</p>' + close.repeat(depth));
+      assert.ok(doc.lines.some((line) => line.includes('deepest text here')), name + ': ' + doc.lines.slice(-6).join(' / '));
+      assertInside(doc);
+    }
+  });
+  test('Review/combining marks sit on their letter and stay next to it in the text', async () => {
+    const doc = await pdf('zeichen-mit-akzent', '<h1>שָׁלוֹם עֲלֵיכֶם</h1><p>x̄ = 5, n̈ und p̂ sowie X̄ sind</p><p>é und ä</p>');
+    const items = doc.pages[0].items;
+    // Each pointed letter is written on its own, so its marks can be placed.
+    for (const letter of 'שעלכ') assert.ok(items.some((item) => [...item.str].filter((char) => /\p{L}/u.test(char)).join('') === letter), JSON.stringify(items.map((i) => i.str)));
+    for (const [base, mark] of [['x', '\u0304'], ['n', '\u0308'], ['p', '\u0302']]) {
+      const at = items.findIndex((item) => item.str.normalize('NFD').includes(mark) && (item.str.includes(base) || items[items.indexOf(item) - 1]?.str.endsWith(base)));
+      assert.ok(at >= 0, `${base} with its mark: ${JSON.stringify(items.map((i) => i.str))}`);
+      if (items[at].str.includes(base)) continue;
+      const letter = items[at - 1];
+      const right = letter.x + letter.width;
+      assert.ok(items[at].x < right && items[at].x > right - 10, `${base}: letter ends at ${right}, mark at ${items[at].x}`);
+    }
+    assert.ok(allText(doc).includes(squash('x̄ = 5, n̈ und p̂ sowie X̄ sind')), allText(doc));
+    assertInside(doc);
+  });
   test('File/label PDF still works', async () => {
     const { blob } = await flashDoc.createBlob('Zeile eins\nZeile zwei', 'label', '');
     const label = await parsePdf(Buffer.from(await blob.arrayBuffer()));

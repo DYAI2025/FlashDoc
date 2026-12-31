@@ -294,7 +294,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       return response || { success: false, error: chrome.i18n.getMessage('feedback_errorUnknown') };
     } catch (error) {
-      const unanswered = String(error?.message).includes('message port closed');
+      const unanswered = /message (?:port|channel) closed/.test(String(error?.message));
       return { success: false, error: chrome.i18n.getMessage(unanswered ? 'feedback_errorUnknown' : 'feedback_errorUnavailable') };
     }
   };

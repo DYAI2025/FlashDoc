@@ -1375,7 +1375,17 @@ class FlashDoc {
     return this.pendingUpdate;
   }
 
-  async recordSave({ type, prefix, detected }) {
+  // The file is there already. A counter that cannot be stored, for example on
+  // a full disk, must not turn the save into a failure with a second attempt.
+  async recordSave(record) {
+    try {
+      await this.countSave(record);
+    } catch (error) {
+      console.warn('Statistics not stored:', error?.name);
+    }
+  }
+
+  async countSave({ type, prefix, detected }) {
     this.stats.totalFiles++;
     const now = new Date();
     const todayKey = now.toISOString().slice(0, 10);

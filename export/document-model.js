@@ -26,6 +26,8 @@
     strong: 'bold', b: 'bold', em: 'italic', i: 'italic', u: 'underline', s: 'strikethrough', strike: 'strikethrough', del: 'strikethrough',
     code: 'code', kbd: 'code', samp: 'code', tt: 'code', sub: 'subscript', sup: 'superscript'
   };
+  // Marks runs whose blanks the page shows; never part of the finished model.
+  const KEEP = Symbol('keep');
   const SAFE_PROTOCOLS = new Set(['http:', 'https:', 'mailto:', 'tel:']);
 
   // ---- HTML -> tree --------------------------------------------------------
@@ -38,11 +40,14 @@
     return code > 0 && code < 0x110000 ? String.fromCodePoint(code) : match;
   });
 
+  // Vertical tab, form feed, NEL, line and paragraph separator end a line, too.
+  const LINE_ENDS = /\r\n?|[\v\f\u0085\u2028\u2029]/g;
+
   function parse(html) {
     const root = { tag: '#root', attrs: {}, children: [] };
     const stack = [root];
     const tag = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w:-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
-    const addText = (text) => { if (text) stack[stack.length - 1].children.push(decode(text)); };
+    const addText = (text) => { if (text) stack[stack.length - 1].children.push(decode(text).replace(LINE_ENDS, '\n')); };
     let last = 0;
     for (let match; (match = tag.exec(html));) {
       addText(html.slice(last, match.index));
@@ -97,6 +102,8 @@
         text = '\n';
         const before = result[result.length - 1];
         if (before) before.text = before.text.replace(/ $/, '');
+      } else if (run[KEEP]) {
+        text = run.text;
       } else {
         for (const char of run.text.replace(/[ \t\n\r\f]+/g, ' ')) {
           if (char === ' ' && (previous === ' ' || previous === '\n')) continue;
@@ -107,7 +114,7 @@
       if (!text) continue;
       previous = text[text.length - 1];
       const before = result[result.length - 1];
-      if (before && !run.image && styleKey(before) === styleKey(run)) before.text += text;
+      if (before && !run.image && before[KEEP] === run[KEEP] && styleKey(before) === styleKey(run)) before.text += text;
       else result.push({ ...run, text });
     }
     while (result.length) {
@@ -118,9 +125,13 @@
     }
     if (result.length) result[0].text = result[0].text.replace(/^\n+/, '');
     // Trimming can bring runs of equal style next to each other.
-    return result.filter((run) => run.text).reduce((all, run) => {
+    return joinRuns(result.filter((run) => run.text));
+  }
+
+  function joinRuns(runs) {
+    return runs.reduce((all, run) => {
       const before = all[all.length - 1];
-      if (before && !run.image && styleKey(before) === styleKey(run)) before.text += run.text; else all.push(run);
+      if (before && !run.image && !before.image && before[KEEP] === run[KEEP] && styleKey(before) === styleKey(run)) before.text += run.text; else all.push(run);
       return all;
     }, []);
   }
@@ -144,13 +155,30 @@
   const isPlain = (runs) => runs.every((run) => Object.keys(run).length === 1);
 
   // ---- Tree -> blocks ------------------------------------------------------
+  function withBlanks(style, attrs) {
+    const blanks = /white-space:\s*([\w-]+)/.exec(attrs.style || '')?.[1];
+    return blanks ? { ...style, [KEEP]: /^(pre|pre-wrap|break-spaces)$/.test(blanks) } : style;
+  }
+
   function convert(node, base, inherited = {}) {
+    inherited = withBlanks(inherited, node.attrs);
     const blocks = [];
     let pending = [];
     let checkbox = null;
     const flush = () => {
       // Two breaks in a row are an empty line, so a new paragraph starts.
-      for (const runs of splitAtEmptyLines(normalizeRuns(pending))) blocks.push({ type: 'paragraph', runs });
+      let indented = null;
+      for (const kept of splitAtEmptyLines(normalizeRuns(pending))) {
+        const runs = kept.map(({ [KEEP]: _, ...run }) => run);
+        // Visible indentation can only be kept as code.
+        if (kept.every((run) => run[KEEP] || run.text === '\n') && isPlain(runs) && /\n(?: {2,}|\t)\S/.test(plain(runs)) && !/^h\d$/.test(node.tag)) {
+          if (indented) indented.text += '\n\n' + plain(runs);
+          else blocks.push(indented = { type: 'code', text: plain(runs) });
+        } else {
+          indented = null;
+          blocks.push({ type: 'paragraph', runs: joinRuns(runs) });
+        }
+      }
       pending = [];
     };
 
@@ -158,6 +186,7 @@
       if (typeof child === 'string') { pending.push({ ...style, text: child }); return; }
       const { tag, attrs } = child;
       if (IGNORED.has(tag)) return;
+      style = withBlanks(style, attrs);
       if (tag === 'br') { pending.push({ text: '\n' }); return; }
       if (tag === 'hr') { flush(); blocks.push({ type: 'rule' }); return; }
       if (tag === 'img') {
@@ -297,16 +326,16 @@
             if (entry.blocks) write(entry.blocks, indent + '  ');
           });
         } else if (block.type === 'quote') write(blocksOf(block), indent);
-        else if (block.type === 'rule') line('', [{ text: '———' }]);
+        else if (block.type === 'table') {
+          for (const row of [block.columns, ...block.rows]) {
+            if (row.length) line(indent, row.flatMap((cell, index) => (index ? [{ text: ' | ' }, ...runsOf(cell)] : runsOf(cell))));
+          }
+        } else if (block.type === 'rule') line('', [{ text: '———' }]);
         else line(indent, block.type === 'code' ? [{ text: block.text, code: true }] : runsOf(block));
       }
     };
     write(blocks, '');
-    return runs.reduce((all, run) => {
-      const before = all[all.length - 1];
-      if (before && !run.image && !before.image && styleKey(before) === styleKey(run)) before.text += run.text; else all.push(run);
-      return all;
-    }, []);
+    return joinRuns(runs);
   }
 
   function table(node, base, style) {
@@ -324,7 +353,8 @@
     collect(node, false);
     const filled = rows.filter((row) => row.cells.length);
     const single = filled.length === 1 && filled[0].cells.length === 1;
-    if (single || nestedTable(node)) return [...extra, ...filled.flatMap((row) => row.cells.flatMap((cell) => convert(cell, base, style)))];
+    const hasHeader = filled.some((row) => row.head || row.cells.some((cell) => cell.tag === 'th'));
+    if (single || (nestedTable(node) && !hasHeader)) return [...extra, ...filled.flatMap((row) => row.cells.flatMap((cell) => convert(cell, base, style)))];
     if (!filled.length) return extra;
 
     let complex = false;
@@ -371,6 +401,7 @@
     const merged = [];
     const covered = new Set();
     const grid = source.map((row, y) => {
+      // A short row leaves places without a cell, the header names them all.
       const line = Array(width).fill(y ? null : '');
       let x = 0;
       for (const cell of row) {
@@ -381,7 +412,10 @@
         line[x] = cell;
         if (colspan > 1 || rowspan > 1) {
           merged.push({ text: typeof cell === 'string' ? cell : cell.text, colspan, rowspan });
-          for (let dy = 0; dy < rowspan; dy++) for (let dx = 0; dx < colspan; dx++) if (dx || dy) covered.add(`${y + dy},${x + dx}`);
+          for (let dy = 0; dy < rowspan; dy++) for (let dx = 0; dx < colspan; dx++) if (dx || dy) {
+            covered.add(`${y + dy},${x + dx}`);
+            if (!dy) line[x + dx] = null;
+          }
         }
         x += colspan;
       }
@@ -406,14 +440,14 @@
 
   // ---- Entry point ---------------------------------------------------------
   function fromText(text) {
-    return String(text || '').replace(/\r\n?/g, '\n').split(/\n(?:[ \t]*\n)+/)
+    return String(text || '').replace(LINE_ENDS, '\n').split(/\n(?:[ \t]*\n)+/)
       .map((part) => part.replace(/^\n+|\s+$/g, '')).filter((part) => part.trim())
       .map((part) => ({ type: 'paragraph', runs: [{ text: part }] }));
   }
 
   // Is every character the user saw present in the blocks, in this order?
   function covers(blocks, text) {
-    const squash = (value) => value.normalize('NFKC').toUpperCase().replace(/\s+/g, '');
+    const squash = (value) => value.normalize('NFKC').toUpperCase().replace(/[\s\u0085]+/g, '');
     const wanted = squash(text);
     const found = squash(textOf(blocks));
     let at = 0;

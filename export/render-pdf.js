@@ -124,9 +124,31 @@
         const metadata = styles[style];
         const glyph = metadata.characterToGlyph(key);
         // The reader advances by whole units, so the layout has to as well.
-        if (glyph) return { family, style, text: String.fromCharCode(key), width: Math.trunc(metadata.widthOfGlyph(glyph)), stroke: bold && !style.startsWith('bold') };
+        if (glyph) return { family, style, text: String.fromCharCode(key), width: Math.trunc(metadata.widthOfGlyph(glyph)), glyph, metadata, stroke: bold && !style.startsWith('bold') };
       }
       return null;
+    }
+
+    // Where a combining mark goes relative to the left edge of its letter. The
+    // fonts' own anchor tables are not available, the outlines are.
+    function placeMark(letter, mark, char, scale) {
+      const box = ({ metadata, glyph }) => metadata.glyf.glyphFor(glyph) || { xMin: 0, xMax: 0, yMin: 0, yMax: 0 };
+      const units = scale * 1000 / letter.metadata.head.unitsPerEm;
+      const own = scale * 1000 / mark.metadata.head.unitsPerEm;
+      const base = box(letter);
+      const shape = box(mark);
+      const [left, right] = base.xMax > base.xMin ? [base.xMin * units, base.xMax * units] : [0, letter.width];
+      let dx = (left + right) / 2 - (shape.xMin + shape.xMax) / 2 * own;
+      if (char === '\u05C1') dx = right - shape.xMax * own; // shin dot
+      if (char === '\u05C2' || char === '\u05B9') dx = left - shape.xMin * own; // sin dot, holam
+      let dy = 0;
+      if (!RTL.test(letter.char) && shape.yMin > 0) {
+        // Above the letter, or above the mark that is already there.
+        const top = letter.top ?? base.yMax * units;
+        dy = Math.max(0, top + 0.03 * scale * 1000 - shape.yMin * own);
+        if (shape.yMin * own > 0.4 * scale * 1000) letter.top = dy + shape.yMax * own; else dy = 0;
+      }
+      return { dx, dy };
     }
 
     // Runs -> clusters: one visible character with its marks, font and width.
@@ -158,7 +180,7 @@
             continue;
           }
           const width = glyph.width * look.size / 1000;
-          if (mark && glyph.family === last.family && glyph.style === last.style) { last.text += glyph.text; last.width += width; continue; }
+          if (mark) { (last.marks ||= []).push({ ...glyph, ...placeMark(last, glyph, char, look.size / 1000) }); continue; }
           result.push({ ...glyph, char, width, look, space, fixed: char === '\u00A0' || char === '\u202F' });
         }
       }
@@ -302,7 +324,7 @@
       const groups = [];
       for (const item of items) {
         const last = groups[groups.length - 1];
-        if (last && last.look === item.look && last.family === item.family && last.style === item.style && last.stroke === item.stroke && last.turned === item.turned && !(item.turned && (item.space || last.space))) { last.text += item.text; last.width += item.width; last.at = Math.min(last.at, item.at); }
+        if (last && last.look === item.look && last.family === item.family && last.style === item.style && last.stroke === item.stroke && last.turned === item.turned && !last.marks && !item.marks && !(item.turned && (item.space || last.space))) { last.text += item.text; last.width += item.width; last.at = Math.min(last.at, item.at); }
         else groups.push({ ...item, left });
         left += item.width;
       }
@@ -316,6 +338,10 @@
         const options = { isInputVisual: true, isOutputVisual: true, isInputRtl: false, isOutputRtl: false };
         if (group.stroke) { options.renderingMode = 'fillThenStroke'; doc.setDrawColor(...look.color); doc.setLineWidth(look.size * 0.035); }
         doc.text(group.text, group.left, y - look.rise, options);
+        for (const mark of group.marks || []) {
+          doc.setFont(mark.family, mark.style);
+          doc.text(mark.text, group.left + mark.dx, y - look.rise - mark.dy, options);
+        }
         if (look.underline) stroke(look.color, look.size * 0.05, group.left, y + look.size * 0.14, group.left + group.width, y + look.size * 0.14);
         if (look.strike) stroke(look.color, look.size * 0.06, group.left, y - look.size * 0.28, group.left + group.width, y - look.size * 0.28);
       }
@@ -335,6 +361,7 @@
   // ---- Blocks -> flow ------------------------------------------------------
   // Flow item: {height, gap, draw(top), keep, areas}. `keep` ties an item to
   // the next one, `areas` are bars and backgrounds behind several items.
+  const NARROW = 170; // narrower places are not indented any further
   function createFlow(typesetter, pen, labels) {
     const { clusters, wrap, measure } = typesetter;
     const flow = [];
@@ -390,6 +417,8 @@
     }
 
     function list(block, place, gap, depth) {
+      // Too little width left: the list starts where the one around it does.
+      if (place.width < NARROW && place.outer) place = { ...place.outer, areas: place.areas, italic: place.italic, color: place.color };
       const ordered = block.type === 'orderedList';
       const bullet = ['•', '◦', '▪'][Math.min(depth, 2)];
       const marks = block.items.map((item, i) => (ordered ? `${block.start + i}.` : '') + (item && typeof item === 'object' && 'checked' in item ? (ordered ? ' ' : '') + (item.checked ? '☑' : '☐') : ordered ? '' : bullet));
@@ -401,24 +430,27 @@
         const start = flow.length;
         // A Hebrew item has its marker on the right and its text to the left.
         const right = isRightToLeft(clusters(runsOf(item), look));
-        const inner = { ...place, x: right ? place.x : place.x + indent, width: Math.max(place.width - indent, 60) };
+        const inner = { ...place, x: right ? place.x : place.x + indent, width: Math.max(place.width - indent, 60), outer: place };
         const blocks = blocksOf(item);
         if (blocks.length) blocks.forEach((child, n) => layout(child, inner, n ? 4 : 0, depth + 1));
         else textLines([], { size: TEXT }, inner, 0);
         const first = flow[start];
         first.gap = i ? 3 : gap;
         const { draw } = first;
-        first.draw = function drawWithMarker(top) {
+        let marked = false; // a table row may be drawn again on the next page
+        first.draw = function drawWithMarker(top, part) {
           const y = top + (this.baseline || TEXT * LEADING / 2 + TEXT * 0.36);
-          pen.text(markers[i], right ? place.x + place.width - widths[i] : place.x, y, widths[i] + 1, false);
-          draw.call(this, top);
+          if (!marked) pen.text(markers[i], right ? place.x + place.width - widths[i] : place.x, y, widths[i] + 1, false);
+          marked = true;
+          draw.call(this, top, part);
         };
       });
     }
 
     function quote(block, place, gap) {
       const area = { x: place.x, width: 3, color: ACCENT };
-      const inner = { x: place.x + 14, width: place.width - 14, areas: [...place.areas, area], italic: true };
+      const inner = place.width < NARROW ? { ...place, italic: true }
+        : { x: place.x + 14, width: place.width - 14, areas: [...place.areas, area], italic: true };
       const start = flow.length;
       blocksOf(block).forEach((child, i) => layout(child, inner, i ? 6 : 0, 0));
       if (flow[start]) flow[start].gap = gap;
@@ -543,14 +575,23 @@
 
     // Too many columns for a page: one list of "column, value" for every row.
     function records(grid, place, gap) {
-      const name = (column) => (grid.headed && grid.columns[column] !== null ? runsOf(grid.columns[column]).map((run) => run.text).join('') : '') || String(column + 1);
+      // A merged heading names each column it covers.
+      const names = [];
+      grid.columns.forEach((cell, column) => {
+        const own = grid.headed && cell !== null ? runsOf(cell).map((run) => run.text).join('') : '';
+        names.push(grid.headed && cell === null ? names[column - 1] : own || String(column + 1));
+      });
+      const above = []; // cells that cover rows below their own
       grid.rows.forEach((row, y) => {
         const pairs = [];
         row.forEach((cell, column) => {
-          if (cell === null) return;
-          const span = (typeof cell === 'object' && cell.colspan) || 1;
-          const label = Array.from({ length: Math.min(span, row.length - column) }, (_, i) => name(column + i)).join(' / ');
-          pairs.push([{ text: label, runs: [{ text: label, bold: true }] }, typeof cell === 'string' ? cell : { text: cell.text, runs: runsOf(cell) }]);
+          const from = cell === null ? above[column] : null;
+          if (cell === null && !(from?.end > y)) return;
+          const { colspan = 1, rowspan = 1 } = from || (typeof cell === 'object' ? cell : {});
+          if (rowspan > 1 && !from) above[column] = { colspan, cell, end: y + rowspan };
+          const label = [...new Set(names.slice(column, column + colspan))].join(' / ');
+          const runs = [...runsOf(from ? from.cell : cell), ...(from ? [{ text: ' ' + labels.continued, italic: true }] : [])];
+          pairs.push([{ text: label, runs: [{ text: label, bold: true }] }, { text: runs.map((run) => run.text).join(''), runs }]);
         });
         table({ type: 'table', columns: [], rows: pairs }, place, y ? 12 : gap);
       });

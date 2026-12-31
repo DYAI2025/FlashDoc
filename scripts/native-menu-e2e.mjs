@@ -99,6 +99,10 @@ const finished = () => helper.evaluate(async () => (await chrome.downloads.searc
 {
   const done = await finished(); const counted = await count();
   await startSaveAs();
+  await page.evaluate(() => {
+    globalThis.__toasts = [];
+    new MutationObserver(() => { const text = document.querySelector('.flashdoc-toast')?.textContent; if (text) globalThis.__toasts.push(text); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
   const cdp = await ctx.newCDPSession(helper);
   await cdp.send('ServiceWorker.enable'); await cdp.send('ServiceWorker.stopAllWorkers'); await sleep(500);
   key('Return');
@@ -106,6 +110,8 @@ const finished = () => helper.evaluate(async () => (await chrome.downloads.searc
   await until(async () => await count() === counted + 1, 'count after worker stop', 3000).catch(() => {});
   await sleep(400);
   check('worker stopped while the dialog is open: one file, counted once', await finished() === done + 1 && await count() === counted + 1, `${await count()} after ${counted}`);
+  const toasts = await page.evaluate(() => globalThis.__toasts);
+  check('... and the page asks to check the downloads first, not to reload', toasts.some((text) => /check your downloads/i.test(text)) && !toasts.some((text) => /reload/i.test(text)), JSON.stringify(toasts));
 }
 
 await ext.close();

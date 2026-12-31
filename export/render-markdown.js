@@ -5,9 +5,38 @@
 (() => {
   const { runsOf, gridOf } = globalThis.FlashDocDocument;
 
+  // A web address written as text. Parsers turn it into a link and take a
+  // backslash inside it literally, so it must not be escaped.
+  const ADDRESS = /(?<![\p{L}\p{N}])(?:https?:\/\/|www\.)[^\s<]+/giu;
+
+  function splitAddress(match) {
+    let url = match;
+    for (;;) {
+      const shorter = url.replace(/(?:&\w+;|[?!.,:*_~'"\]])$/, '');
+      const count = (char) => url.split(char).length - 1;
+      if (shorter !== url) url = shorter;
+      else if (url.endsWith(')') && count(')') > count('(')) url = url.slice(0, -1);
+      else return [url, match.slice(url.length)];
+    }
+  }
+
+  function escapeText(text) {
+    let result = '';
+    let last = 0;
+    for (const { 0: match, index } of text.matchAll(ADDRESS)) {
+      const [url, rest] = splitAddress(match);
+      const escaped = escapeMarkup(url);
+      // "<...>" is the exact form; plain addresses stay as they are.
+      const written = escaped === url ? url : /^www/i.test(url) ? url : `<${url}>`;
+      result += escapeMarkup(text.slice(last, index)) + written;
+      last = index + match.length - rest.length;
+    }
+    return result + escapeMarkup(text.slice(last));
+  }
+
   // Escapes characters that would become markup. Single "_" inside a word and
   // characters surrounded by blanks are harmless and stay readable.
-  function escapeText(text) {
+  function escapeMarkup(text) {
     return text
       .replace(/\\(?=[!-/:-@[-`{-~]|$)/g, '\\\\')
       .replace(/[`[\]]/g, '\\$&')
@@ -57,6 +86,9 @@
     ['superscript', (inner) => `<sup>${inner}</sup>`]
   ];
 
+  // Markdown shows one blank where the page shows several.
+  const visibleBlanks = (line) => line.replace(/\t/g, '    ').replace(/ (?= )/g, '\u00a0');
+
   // Groups neighbours that share a style, so "d *e*" in bold becomes one span.
   function inline(runs, lineBreak, depth = 0, before = '', after = '') {
     if (depth === STYLES.length) {
@@ -65,7 +97,7 @@
         // Parsers disagree about a backslash before "|" in code within a table.
         if (run.code && lineBreak === '<br>' && /\\\|/.test(run.text)) return `<code>${escapeText(run.text).replace(/\|/g, '&#124;').replace(/\n/g, lineBreak)}</code>`;
         if (run.code) return run.text.split('\n').map((line) => (line ? codeSpan(line) : '')).join(lineBreak);
-        return run.text.split('\n').map(escapeText).join(lineBreak);
+        return run.text.split('\n').map((line) => visibleBlanks(escapeText(line))).join(lineBreak);
       }).join('');
     }
     const [key, wrap] = STYLES[depth];
@@ -75,6 +107,8 @@
       const left = from ? runs[from - 1].text.slice(-1) : before;
       const right = to < runs.length ? runs[to].text[0] : after;
       const inner = inline(runs.slice(from, to), lineBreak, depth + 1, left, right);
+      // "!" before "[" would turn the link into an image.
+      if (key === 'href' && runs[from].href && /(?:^|[^\\])(?:\\\\)*!$/.test(result)) result = result.slice(0, -1) + '\\!';
       result += runs[from][key] ? wrap(inner, runs[from], left, right) : inner;
     }
     return result;
@@ -106,8 +140,9 @@
       const text = task + paragraph(entry);
       let body = text;
       for (const child of groups(entry.blocks || [], labels)) {
-        // A list may follow text directly unless it starts at another number.
-        const tight = !body || (child.kind === 'list' && child.start === 1);
+        // A list may follow text directly unless it starts at another number or
+        // with an empty item, which would read as an underline of the text.
+        const tight = !body || (child.kind === 'list' && child.start === 1 && !/^(?:[-*]|1[.)])(?:\n|$)/.test(child.text));
         body += (body ? (tight ? '\n' : '\n\n') : '') + child.text;
       }
       return (marker + indent(body, marker.length)).trimEnd();

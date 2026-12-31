@@ -89,6 +89,24 @@ test('blocks inside a cell stay in the cell, one per line', () => {
 test('a layout table around other tables is not a data table', () => {
   assert.deepEqual(blocks('<table><tr><td><h2>T</h2><table><tr><td>a</td><td>b</td></tr></table></td></tr></table>').map((b) => b.type), ['heading', 'table']);
 });
+test('a data table keeps its rows when one cell holds another table', () => {
+  const [table, ...rest] = blocks('<table><tr><th>Name</th><th>Info</th></tr><tr><td>A</td><td>x<table><tr><td>k</td><td>v</td></tr><tr><td>l</td><td>w</td></tr></table></td></tr><tr><td>C</td><td></td></tr></table>');
+  assert.equal(rest.length, 0);
+  assert.deepEqual([table.columns, table.rows], [['Name', 'Info'], [['A', 'x\nk | v\nl | w'], ['C', '']]]);
+});
+test('every kind of line end separates words', () => {
+  for (const end of ['\f', '\v', '\u0085', '\u2028', '\u2029']) {
+    assert.deepEqual(blocks(null, `a${end}b`), [{ type: 'paragraph', runs: [{ text: 'a\nb' }] }]);
+    assert.deepEqual(blocks(`<p>a${end}b</p>`, `a${end}b`), [{ type: 'paragraph', runs: [{ text: 'a b' }] }]);
+  }
+});
+test('blanks the page shows are kept, indented lines become code, the rest is unchanged', () => {
+  const keep = (inner, tag = 'div') => blocks(`<${tag} style="white-space:pre-wrap">${inner}</${tag}>`);
+  assert.deepEqual(keep('a<br>  b<br><br>    c<br>  d<br><br>e  f'), [{ type: 'code', text: 'a\n  b\n\n    c\n  d' }, { type: 'paragraph', runs: [{ text: 'e  f' }] }]);
+  assert.deepEqual(keep('a  b<br>  c <i>d</i>'), [{ type: 'paragraph', runs: [{ text: 'a  b\n  c ' }, { text: 'd', italic: true }] }]);
+  assert.deepEqual(keep('A<br>  B', 'h2'), [{ type: 'heading', level: 2, text: 'A B' }]);
+  assert.deepEqual(keep('<p style="white-space:normal">a  b</p>'), [{ type: 'paragraph', runs: [{ text: 'a b' }] }]);
+});
 test('caption text is not lost', () => {
   assert.deepEqual(blocks('<table><caption>Cap</caption><tr><td>a</td><td>b</td></tr></table>').map((b) => b.type), ['paragraph', 'table']);
 });

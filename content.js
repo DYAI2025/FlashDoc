@@ -844,7 +844,7 @@ class FlashDocContent {
           const message = rawError && rawError.message ? rawError.message : String(rawError || 'Unknown error');
           // A closed port means the worker HAD the message. Repeating a save
           // then could create a second file for one click.
-          const maybeDelivered = payload.action === 'saveContent' && message.includes('message port closed');
+          const maybeDelivered = payload.action === 'saveContent' && this.isUnansweredMessage(message);
           if (remaining > 0 && !maybeDelivered && this.isTransientRuntimeErrorMessage(message)) {
             setTimeout(() => {
               attemptSend(remaining - 1).then(resolve).catch(reject);
@@ -877,6 +877,11 @@ class FlashDocContent {
     const message = error.message || String(error);
     return this.isTransientRuntimeErrorMessage(message) ||
       message.includes('Extension runtime unavailable');
+  }
+
+  // Chrome's words for a worker that had the message and stopped before it answered.
+  isUnansweredMessage(message) {
+    return /message (?:port|channel) closed/.test(message);
   }
 
   isTransientRuntimeErrorMessage(message) {
@@ -928,7 +933,7 @@ class FlashDocContent {
       response = await this.safeSendMessage({ action: 'saveContent', selection: this.createSelectionPayload(), type, prefix });
     } catch (error) {
       // Either nothing was sent, or FlashDoc stopped before it could answer.
-      const unanswered = String(error?.message).includes('message port closed');
+      const unanswered = this.isUnansweredMessage(String(error?.message));
       this.showToast(unanswered ? this.feedback.errorUnknown : this.feedback.errorUnavailable, 'warning');
       return;
     }

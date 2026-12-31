@@ -18,6 +18,10 @@ const MARK = 'MARKERq7x';
 const fixture = fs.readFileSync(new URL('./fixtures/release-check.html', import.meta.url), 'utf8');
 const site = await servePages({
   '/p': `<!doctype html><meta charset="utf-8"><title>P</title><main id="a">${fixture}</main><p id="one">${MARK} erste Zeile</p>`,
+  '/hides-empty-boxes': `<!doctype html><style>div:empty,section:empty,p:empty{display:none}</style><p id="one">${MARK} erste Zeile</p>`,
+  '/dialog': `<!doctype html><p>Seite</p><dialog><p id="one">${MARK} erste Zeile</p></dialog><script>document.querySelector('dialog').showModal()</script>`,
+  '/inner': `<!doctype html><p id="one">${MARK} geheim</p>`,
+  '/outer': '<!doctype html><p>Seite</p><iframe width="600" height="300"></iframe>',
   '/other': '<!doctype html><title>O</title><p>andere Seite</p>'
 });
 const URL_P = site.origin + '/p';
@@ -26,7 +30,7 @@ const URL_P = site.origin + '/p';
 // or sudo without a password as on CI runners.
 const asRoot = (...args) => (process.getuid() === 0 ? execFileSync(args[0], args.slice(1)) : execFileSync('sudo', ['-n', ...args]));
 let disk = '';
-const ext = await launchExtension(process.argv[2] || '.', { beforeLaunch(downloadDir) {
+const ext = await launchExtension(process.argv[2] || '.', { args: ['--host-resolver-rules=MAP *.test 127.0.0.1'], beforeLaunch(downloadDir) {
   disk = path.join(downloadDir, 'voll');
   fs.mkdirSync(disk);
   asRoot('mount', '-t', 'tmpfs', '-o', 'size=64k,mode=777', 'tmpfs', disk);
@@ -230,6 +234,62 @@ await section('Slow save from the popup', async () => {
   check('no error is shown while the worker is still busy', files.length === 1 && files[0].state === 'complete' && !seen.some((t) => /unavailable|try again/i.test(t)), String(files.length));
   await replaceRenderer('real');
   await popup.close();
+});
+
+await section('Pages that could hide or block the message', async () => {
+  await open(site.origin + '/hides-empty-boxes');
+  await select('#one'); await setting({ folderPath: '../x/' }); await fab('md'); await waitPanel();
+  const size = await page.evaluate(() => { const box = document.getElementById('flashdoc-failure')?.getBoundingClientRect(); return box ? [box.width, box.height] : null; });
+  check('a page rule for empty boxes does not hide it', size?.[0] > 200 && size[1] > 80, JSON.stringify(size));
+
+  await open(site.origin + '/dialog');
+  await select('#one'); await setting({ folderPath: '../x/' }); await fab('md'); await waitPanel();
+  await button('close').click({ timeout: 1500 }).catch(() => {});
+  check('it can be used while a dialog of the page is open', await noPanel());
+  await select('#one'); await fab('md'); await waitPanel();
+  await page.evaluate(() => document.querySelector('dialog').close()); await sleep(200);
+  check('it stays when the page closes its dialog', await button('close').isVisible());
+  await button('close').click({ timeout: 1500 }).catch(() => {});
+  check('... and still works', await noPanel());
+});
+
+await section('Copy as text on a page without https', async () => {
+  const port = new URL(site.origin).port;
+  await page.goto(`http://top.test:${port}/outer`);
+  await page.evaluate((src) => {
+    globalThis.__seen = [];
+    const look = (root) => new MutationObserver((changes) => changes.forEach((change) => change.addedNodes.forEach((node) => {
+      globalThis.__seen.push(node.value || node.textContent || '');
+      if (node.shadowRoot) look(node.shadowRoot);
+    }))).observe(root, { childList: true, subtree: true });
+    look(document);
+    const attach = Element.prototype.attachShadow;
+    Element.prototype.attachShadow = function (init) { const root = attach.call(this, init); look(root); return root; };
+    addEventListener('copy', (event) => { globalThis.__seen.push(event.clipboardData.getData('text/plain')); Promise.resolve().then(() => globalThis.__seen.push(event.clipboardData.getData('text/plain'))); }, true);
+    document.querySelector('iframe').src = src;
+  }, `http://inner.test:${port}/inner`);
+  const inner = await until(() => page.frames().find((frame) => frame.url().endsWith('/inner')), 'inner frame');
+  await inner.waitForSelector('.flashdoc-floating', { state: 'attached' });
+  await inner.evaluate(() => getSelection().selectAllChildren(document.querySelector('#one')));
+  await sleep(350); await setting({ folderPath: '../x/' });
+  await inner.evaluate(() => document.querySelector('.flashdoc-fab-option[data-format="md"]').click());
+  await waitPanel();
+  check('no clipboard interface on this page', await page.evaluate(() => navigator.clipboard === undefined));
+  await page.evaluate(() => { for (const root of [document.getElementById('flashdoc-failure').shadowRoot]) new MutationObserver((changes) => changes.forEach((c) => c.addedNodes.forEach((n) => globalThis.__seen.push(n.value || n.textContent)))).observe(root, { childList: true, subtree: true }); });
+  await button('copy').click(); await sleep(300);
+  const seen = await page.evaluate(() => globalThis.__seen);
+  check('scripts of the outer page never see the marked text', !seen.some((value) => value.includes(MARK)), JSON.stringify(seen));
+  await page.goto(URL_P); await page.bringToFront();
+  const clipboard = await page.evaluate(() => navigator.clipboard.readText());
+  check('the text of the inner frame is on the clipboard', clipboard.trim() === `${MARK} geheim`, clipboard);
+});
+
+await section('A stored file stays a success when the counter fails (SIMULATED)', async () => {
+  await select('#one');
+  await sw.evaluate(() => { const area = chrome.storage.local; const set = area.set.bind(area); globalThis.__restore = () => { area.set = set; }; area.set = async () => { throw new Error('IO error'); }; });
+  const files = await ext.captureDownloads(() => fab('md'), { settle: 500 });
+  await sw.evaluate(() => globalThis.__restore());
+  check('one file, no failure panel, no error message', files.length === 1 && !await panel().count() && !/could not/.test((await notes()).join() + await toast()), await panelText());
 });
 
 await section('Diagnostics and worker restart', async () => {

@@ -61,25 +61,46 @@
     say(response?.error || text(code));
   }
 
+  // Pages without https have no clipboard API. The text goes straight into the
+  // copy event: in the document, scripts of the page could read it, and it may
+  // come from a frame that this page has no access to.
+  function copyByEvent(value) {
+    let copied = false;
+    const fill = (event) => {
+      event.stopImmediatePropagation();
+      event.preventDefault();
+      event.clipboardData.setData('text/plain', value);
+      copied = true;
+    };
+    addEventListener('copy', fill, true);
+    try { copied = document.execCommand('copy') && copied; } catch { copied = false; }
+    removeEventListener('copy', fill, true);
+    return copied;
+  }
+
   async function copy() {
     const shown = current;
     const value = shown.job.selection.text;
     let copied = false;
     try { await navigator.clipboard.writeText(value); copied = true; }
     catch {
-      // Pages without https have no clipboard API.
-      const area = document.createElement('textarea');
-      area.value = value;
-      shown.host.shadowRoot.append(area);
-      area.select();
-      try { copied = document.execCommand('copy'); } catch { /* reported below */ }
-      area.remove();
+      copied = copyByEvent(value);
     }
     if (current !== shown) return;
     if (copied) finish(text('copied')); else say(text('copyFailed'));
   }
 
   const ACTIONS = { retry, copy, close: drop };
+
+  // While a modal dialog of the page is open, only its content can be used. The
+  // message goes inside and moves out again when the dialog is closed.
+  function attach(host) {
+    const dialog = [...document.querySelectorAll('dialog:modal')].findLast((open) => open !== host);
+    (dialog || document.documentElement).append(host);
+    // The top layer keeps the message above everything else.
+    try { host.popover = 'manual'; host.showPopover(); } catch { /* older Chrome: z-index */ }
+    dialog?.addEventListener('close', () => { if (current?.host === host) attach(host); }, { once: true });
+  }
 
   function show({ code, message, url, job }) {
     drop();
@@ -113,9 +134,11 @@
     panel.append(line, hint, buttons);
     panel.addEventListener('keydown', (event) => { if (event.isTrusted && event.key === 'Escape') drop(); });
     root.append(panel);
-    document.documentElement.append(host);
-    // The top layer keeps the message above dialogs of the page.
-    try { host.popover = 'manual'; host.showPopover(); } catch { /* older Chrome: z-index */ }
+    // Rules of the page, such as "div:empty", must not hide the message.
+    for (const [name, value] of [['display', 'block'], ['visibility', 'visible'], ['opacity', '1']]) host.style.setProperty(name, value, 'important');
+    attach(host);
+    const box = panel.getBoundingClientRect();
+    if (!box.width || !box.height) { host.remove(); return false; }
     current = { job, host, message: line, hint, buttons, code };
     say(message);
     return true;

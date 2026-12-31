@@ -182,3 +182,47 @@ Vorher rot: 31 von 39 Fällen. Der Zufallstest fand einen Absturz bei hebräisch
 **Unterschiede zur Vorlage:** Noto Sans statt DM Sans/Inter, heller statt dunkler Codeblock (druckfreundlich), kein Zierstrich, keine Fußzeile bei einer Seite.
 
 Abnahme I05: PASS. Offen: Ansicht in Acrobat und Drucker nicht geprüft.
+
+## I06 · Speicherzustände
+
+Tickets: [FLAS-23](https://dyai2026.atlassian.net/browse/FLAS-23), [FLAS-26](https://dyai2026.atlassian.net/browse/FLAS-26). Commit `a4bef20`, Nachbesserungen siehe unten.
+
+**Vorher (im Browser reproduziert):** Chrome brach den Download ab, FlashDoc meldete trotzdem „created!“ und zählte ihn.
+
+| Zustand | Auslöser im Test | Meldung | Zähler |
+|---|---|---|---|
+| complete | Datei liegt auf der Platte | gespeichert | +1 |
+| accepted | Chrome meldet noch keinen Abschluss | angenommen, noch nicht bestätigt | +1 bei Abschluss, auch nach Worker-Neustart |
+| cancelled | Speichern-Dialog abgebrochen | abgebrochen, kein Fehlerfeld | 0 |
+| interrupted | echte volle Platte (tmpfs) | Fehlerfeld mit Erneut, Als Text kopieren, Schließen | 0 |
+| rejected | unzulässiger Ordner, Darstellungsfehler (SIMULATED) | Fehlerfeld | 0 |
+
+- Der markierte Text bleibt nur im Speicher des Fehlerfelds. Er verfällt bei Erfolg, Schließen, Tabwechsel und Seitenwechsel.
+- Geänderte Alttests: Funktionsnamen in `flas-6-contract-test.cjs` und `v3-features-test.cjs`, die geprüften Regeln sind gleich.
+- SIMULATED: Darstellungsfehler, verweigerte Zwischenablage, nicht speicherbarer Zähler. Real: volle Platte, unzulässiger Ordner, Dialoge, Worker-Stopp, Tabwechsel.
+- Chrome macht aus einem nicht beschreibbaren Ordner einen Speichern-Dialog und meldet dessen Abbruch als Abbruch durch den Nutzer.
+
+## Gegenprüfung der Lieferung A (I01–I06)
+
+Vier unabhängige Prüfer und vier Gegenprüfer, 28 bestätigte Befunde, einer verworfen (Absturz erst ab über 100.000 Zeilen). Alle 28 sind behoben, jeder mit einem Test. Die Tests für Erfassung, Tabellen und Fehlerfeld liefen vorher rot.
+
+| Bereich | Was falsch war |
+|---|---|
+| Erfassung | Teilmarkierte Tabellen verschoben Werte unter falsche Spalten; TXT/DOCX verloren sichtbaren Text in nicht markierbaren Bereichen; gestaltete Listenpunkte fielen aus der Liste; unsichtbare Kästchen und Bilder exportiert; Zeilen liefen zusammen; Initialen abgetrennt; falsche Nummern bei absteigenden Listen; Einrückung außerhalb von `<pre>` verloren; Formeln `1/2` wurden `12` |
+| Markdown | Link nach „!“ wurde Bild; Adressen mit `~` oder `_(` bekamen Backslashes; leerer erster Unterpunkt erzeugte eine Überschrift; Datentabelle mit innerer Tabelle zerfiel |
+| PDF | Überhohe Tabellenzeile im Listenpunkt verlor Text; Nummer auf jeder Seite wiederholt; verbundene Köpfe und Zeilen in breiten Tabellen falsch benannt; Vokalzeichen und Akzente versetzt; sehr tiefe Verschachtelung lief aus der Seite |
+| Zustände | Kopieren auf http-Seiten gab den Text an Seitenskripte weiter; Fehlerfeld auf manchen Seiten unsichtbar oder unbedienbar; falscher Rat nach Worker-Stopp; Zählerfehler galt als Speicherfehler |
+
+| Prüfung am ZIP | Exit | Ergebnis | Klasse |
+|---|---|---|---|
+| `capture-cases-e2e.mjs` (neu, echte Seite, Erfassung bis Markdown) | 0 | 33/33 | integration |
+| `selection-e2e.mjs`, `privacy-e2e.mjs`, `flas-6-e2e.mjs`, `e2e-smoke.mjs` | 0 | 52, 16, grün, grün | real-boundary-smoke |
+| `save-states-e2e.mjs` | 0 | 43/43 | real-boundary-smoke |
+| `native-menu-e2e.mjs`, `tab-change-e2e.mjs` | 0 | 8/8, 3/3 | real-boundary-smoke |
+| `document-model-test.cjs`, `markdown-contract-test.cjs`, Zufallstest | 0 | 33/33, 44/44, 1500/1500 | unit-only, integration |
+| `pdf-contract-test.cjs`, `export-contract-test.cjs` | 0 | 49/49, 18/18 | integration |
+| Vergleich mit dem Stand vor I00: 14 Formate außer PDF, 5 Eingaben | – | 70/70 identisch | integration |
+
+**Bewusste Grenzen:** Eingerückter Text mit sichtbaren Leerzeichen wird als Codeblock gespeichert, weil Markdown Einrückung sonst nicht zeigt. Gesetzte Formeln erscheinen als TeX-Quelltext. Ein PDF mit hebräischen Vokalzeichen wird richtig dargestellt, manche Leser fügen beim Kopieren Leerzeichen ein.
+
+Abnahme I06: PASS für Markdown und PDF. Offen: Fehlerfall „ungültiges JSON“ folgt in I08. CI: BLOCKED, GitHub Actions startet wegen einer Abrechnungssperre des Kontos keinen Job.

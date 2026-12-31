@@ -72,6 +72,11 @@ jobs:
           FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
         run: node scripts/selection-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
 
+      - name: Difficult pages, capture to Markdown
+        env:
+          FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
+        run: node scripts/capture-cases-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
+
       - name: Content privacy browser E2E
         env:
           FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
