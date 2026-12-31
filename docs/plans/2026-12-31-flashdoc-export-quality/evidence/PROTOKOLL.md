@@ -425,3 +425,70 @@ Nächste Iteration: I12.
 - CI: BLOCKED (Abrechnung des GitHub-Kontos).
 
 Nächste Iteration: I13.
+
+---
+
+## I13 · Lokaler Kontext für KI-Werkzeuge (FLAS-20)
+
+**Rot zuerst.** Gegen den Stand `85f3a84`: Vertrag 11 von 12 rot, `ai-context-e2e.mjs` 3 grün und 12 rot.
+
+**Änderung.** Commit `61c2eee`. „Für KI kopieren“ wirkt sofort. „KI-Kontext mit Notiz …“ öffnet einen Kasten mit Notiz, wählbarer Umgebung, Quelle und Zeichenzahl. `export/render-ai-context.js` erzeugt den Text für Zählung, Kopie und Datei.
+
+| Kriterium | Ergebnis | Beleg |
+|---|---|---|
+| Auswahl, Umgebung, Notiz und Quelle getrennt; Format dokumentiert | PASS | `ai-context-contract-test.cjs`, das Beispiel im README wird mitgeprüft |
+| Ohne ausdrückliche Wahl nur die Markierung; Umgebung vorher sichtbar | PASS | `ai-context-e2e.mjs` |
+| Zeichenzahl stimmt, Token als Schätzung bezeichnet | PASS | ebenda |
+| Code, Tabelle und Link bleiben; Anweisungen auf der Seite sind Zitat | PASS | beide Suiten |
+| Kein Modellaufruf, keine Übertragung, nichts gespeichert | PASS | Netzwerkprotokoll von Chrome, Speicher durchsucht |
+| Kopie und Datei gleich | PASS | `ai-context-e2e.mjs` |
+
+**Abnahme.** Volle Abnahme grün, ZIP `c79d009bf6b021c9d0b5b209a8624cfb3745285952691148c4e6dbbab5f27867`.
+
+- ANNAHMEN: Höchstens 20.000 Zeichen Umgebung. Token-Faustregel: 4 lateinische Zeichen, 2 Zeichen anderer Alphabete oder 1 chinesisches, japanisches oder koreanisches Zeichen je Token.
+- Grenze: Die Notiz wird in der Seite getippt. Ein Skript der Seite könnte sie gezielt auslesen.
+- Grenze: Das Zitieren sagt dem Modell, was Material ist. Ob es sich daran hält, kann FlashDoc nicht sicherstellen.
+- Grenze: „Wiederholen“ im Popup nimmt nur die Markierung, ohne Notiz und Umgebung.
+- SIMULATED: die Ablehnung durch die Zwischenablage und der späte Fehlschlag eines Downloads.
+
+### Gegenprüfung I11 bis I13
+
+Drei unabhängige Prüfer suchten Fehler im echten Browser, drei weitere versuchten, jeden Befund zu widerlegen. Von 20 Befunden sind 19 bestätigt und mit Commit `6603937` behoben, jeder mit einer Prüfung, die vorher rot war. Verworfen: Kopierter Text und Textdatei unterscheiden sich bei Listen und Tabellen. Das ist bekannt und im README genannt, denn TXT bleibt laut Auftrag geschützt.
+
+| Bereich | Behoben |
+|---|---|
+| Auswahl erweitern | Abschnitt endete am ersten Hinweiskasten oder an der Quellenangabe eines Zitats; Dreifachklick übersprang die nächste Ebene; Skriptdaten zählten als Text; Escape löschte die Markierung im Textfeld; eine laufende Uhr verhinderte die Übernahme |
+| Kasten in der Seite | lag in niedrigen Fenstern und hohen eingebetteten Seiten außer Sicht; Tasten, Einfügen und Fokus gingen an die Seite; Rahmen saß bei Seitenzoom falsch |
+| KI-Kontext | verschwundene Umgebung fehlte ohne Hinweis; nach einem Update der Erweiterung ohne Meldung blockiert; später Fehlschlag wurde nicht gemeldet; Fokus ging verloren; sehr viele Codestellen brachen ab; Popup zeigte „.ai“ |
+| Menü | Favorit einer Neuinstallation wechselte beim nächsten Update zu „Automatisch“; Einstellungen zeigten einen Favoriten, der nicht im Menü stand; Schaltflächen neben der Markierung wurden in schmalen Fenstern abgeschnitten |
+
+- Weiter offen: Enthält ein Teil laufend wechselnde Wörter statt Zahlen, fragt die Vorschau jedes Mal neu. Skripte einer Seite, die den Fokus zeitgesteuert zurückholen, sind nicht abgedeckt.
+- Lehre: Die eigenen Tests nutzten freundliche Seiten. Erst Seiten mit eigenen Tastenkürzeln, Fokusfallen und niedrigen Rahmen zeigten die Fehler. Sie gehören jetzt zu den Prüfseiten.
+
+---
+
+## I14 · Nutzwert nachweisen (FLAS-8, FLAS-34)
+
+**Problem.** Die Einstellungen zeigten eine „Erkennungsgenauigkeit“. Der Worker zählte jede automatische Wahl zugleich als richtig, die Anzeige stand deshalb immer auf 100 %. Beim häufigsten Format waren über 100 % möglich, im Test 1000 %.
+
+**Rot zuerst.** `counters-e2e.mjs`: 6 grün, 6 rot.
+
+**Änderung.** Commit `000df45`. Gezählt wird nur noch, wie oft FlashDoc das Format einer fertigen Datei gewählt hat. Eine Quote gibt es nicht. Alte Werte für „richtig“ werden nicht angezeigt und beim nächsten Speichern entfernt. Zähler und Grenzen stehen im README.
+
+| Kriterium | Ergebnis | Beleg |
+|---|---|---|
+| Gestartet, fertig, automatisch gewählt und bestätigt sind getrennt; keine unbelegte Aussage | PASS | `counters-e2e.mjs` mit Wiederholung, Abbruch (SIMULATED) und null Bestätigungen |
+| Keine Inhalte oder Adressen in den Zählern | PASS | ebenda, Speicher durchsucht |
+| Vier Aufgaben, Erfolgs- und Abbruchregeln vorab dokumentiert; alte und neue Dateien aus denselben Eingaben | PASS | [`nutzertest/`](../nutzertest/README.md) |
+| Auswertung je Format, null Versuche ergeben „unbekannt“ | PASS | `node nutzertest/auswertung.mjs --selbsttest` |
+| Beobachtete Tests, Fallzahlen, Entscheidung | **OFFEN** | null Versuche, Testpersonen fehlen |
+
+**Abnahme.** Volle Abnahme grün mit allen Korrekturen, ZIP `b1abb8c108107e2d0d5e2999201d681a4bf963669da1dff899091049fd033511`.
+
+FLAS-34 bleibt offen. Nötig sind etwa 5 Personen und rund 15 Minuten je Person (ANNAHME). Die Entscheidungsregeln im Testplan sind ein Vorschlag und noch nicht bestätigt.
+
+---
+
+## I15 und I16 · Layoutvorlagen und Sammlungen (FLAS-33, FLAS-21)
+
+**DEFERRED.** Beide setzen laut Auftrag einen belegten Bedarf voraus. Es gibt dazu keine Beobachtungen, deshalb wurde nichts gebaut. Der Nutzertest enthält zwei Schlussfragen, die genau das klären, samt Schwelle für den Beginn. Die Tickets bleiben im Backlog.
