@@ -491,7 +491,7 @@
     "description": "Track format (DE)"
   },
   "options_trackAccuracyLabel": {
-    "message": "Erkennungsgenauigkeit verfolgen",
+    "message": "Automatisch gewählte Formate zählen",
     "description": "Track accuracy (DE)"
   },
   "options_recommendationsLabel": {
@@ -531,7 +531,7 @@
     "description": "Auto detect context menu (DE)"
   },
   "contextMenu_autoDesc": {
-    "message": "FlashDoc wählt das beste Format",
+    "message": "FlashDoc wählt das Format nach dem Inhalt",
     "description": "Auto detect description (DE)"
   },
   "contextMenu_txtLabel": {
@@ -999,26 +999,6 @@
   "recommendations_smartDetectionEnabled": {
     "message": "Intelligente Auto-Erkennung aktiviert",
     "description": "Smart detection (DE)"
-  },
-  "recommendations_detectionAccuracy": {
-    "message": "Erkennungsgenauigkeit: $percentage$%",
-    "description": "Accuracy (DE)",
-    "placeholders": {
-      "percentage": {
-        "content": "$1"
-      }
-    }
-  },
-  "recommendations_detectionDetails": {
-    "message": "$correct$ von $total$ automatischen Erkennungen waren richtig",
-    "placeholders": {
-      "correct": {
-        "content": "$1"
-      },
-      "total": {
-        "content": "$2"
-      }
-    }
   },
   "recommendations_newFeatures": {
     "message": "Neue Formaterkennungs-Features",
@@ -1536,7 +1516,7 @@
     "message": "Formatnutzung"
   },
   "options_settingDetectionAccuracy": {
-    "message": "Erkennungsgenauigkeit"
+    "message": "Anzahl automatisch gewählter Formate"
   },
   "options_settingLastSync": {
     "message": "Zeitpunkt der letzten Synchronisierung"
@@ -1871,6 +1851,17 @@
       },
       "limit": {
         "content": "$3"
+      }
+    }
+  },
+  "recommendations_autoChosenDesc": {
+    "message": "Gezählt, sobald die Datei fertig war. Ob das Format das richtige war, wird nicht gemessen."
+  },
+  "recommendations_autoChosen": {
+    "message": "Format automatisch gewählt: $TOTAL$",
+    "placeholders": {
+      "total": {
+        "content": "$1"
       }
     }
   }

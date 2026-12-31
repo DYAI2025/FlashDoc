@@ -81,6 +81,15 @@ Is this still true?
 
 Quoting tells a model what is material. It cannot guarantee that a model ignores instructions inside it.
 
+## Counters
+All counters stay in this browser and contain no text, titles or addresses. They can be turned off in the options.
+
+| Counter | Counts | Does not say |
+|---|---|---|
+| Files saved | Files Chrome reported as finished. A started, cancelled or failed download does not count | Whether the file was useful |
+| Files per format | The same files by format. The share shown is this format divided by all files counted here | |
+| Format chosen automatically | Finished files for which FlashDoc chose the format | Whether the format was the right one. Nobody confirms it, so there is no rate |
+
 ## Detection Engine
 The detection logic lives in `detection-utils.js` and is shared by the background worker and content script:
 - HTML requires document markers (`<!DOCTYPE`, `<html>`, `<head>`, `<body>`) or multiple paired tags with optional `<script>`/`<style>` blocks.

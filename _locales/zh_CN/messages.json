@@ -453,7 +453,7 @@
     "message": "统计格式使用情况"
   },
   "options_trackAccuracyLabel": {
-    "message": "统计自动检测准确率"
+    "message": "统计自动选择的格式"
   },
   "options_recommendationsLabel": {
     "message": "显示格式推荐"
@@ -487,7 +487,7 @@
     "description": "Auto detect context menu (ZH)"
   },
   "contextMenu_autoDesc": {
-    "message": "让FlashDoc选择最佳格式",
+    "message": "FlashDoc 根据内容选择格式",
     "description": "Auto detect description (ZH)"
   },
   "contextMenu_txtLabel": {
@@ -922,26 +922,6 @@
   },
   "recommendations_smartDetectionEnabled": {
     "message": "智能自动检测已启用"
-  },
-  "recommendations_detectionAccuracy": {
-    "message": "检测准确率: $percentage$%",
-    "description": "Accuracy (ZH)",
-    "placeholders": {
-      "percentage": {
-        "content": "$1"
-      }
-    }
-  },
-  "recommendations_detectionDetails": {
-    "message": "$total$ 次自动检测中有 $correct$ 次正确",
-    "placeholders": {
-      "correct": {
-        "content": "$1"
-      },
-      "total": {
-        "content": "$2"
-      }
-    }
   },
   "recommendations_newFeatures": {
     "message": "新的格式检测功能"
@@ -1454,7 +1434,7 @@
     "message": "格式使用情况"
   },
   "options_settingDetectionAccuracy": {
-    "message": "检测准确率"
+    "message": "自动选择格式的次数"
   },
   "options_settingLastSync": {
     "message": "上次同步时间"
@@ -1771,6 +1751,17 @@
       },
       "limit": {
         "content": "$3"
+      }
+    }
+  },
+  "recommendations_autoChosenDesc": {
+    "message": "文件完成时计数。不衡量所选格式是否合适。"
+  },
+  "recommendations_autoChosen": {
+    "message": "自动选择格式：$TOTAL$",
+    "placeholders": {
+      "total": {
+        "content": "$1"
       }
     }
   }

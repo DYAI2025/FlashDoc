@@ -484,7 +484,7 @@
     "description": "Track format (HE)"
   },
   "options_trackAccuracyLabel": {
-    "message": "עקוב אחר דיוק הזיהוי",
+    "message": "ספירת פורמטים שנבחרו אוטומטית",
     "description": "Track accuracy (HE)"
   },
   "options_recommendationsLabel": {
@@ -524,7 +524,7 @@
     "description": "Auto detect context menu (HE)"
   },
   "contextMenu_autoDesc": {
-    "message": "FlashDoc בוחר את הפורמט הטוב ביותר",
+    "message": "FlashDoc בוחר את הפורמט לפי התוכן",
     "description": "Auto detect description (HE)"
   },
   "contextMenu_txtLabel": {
@@ -995,26 +995,6 @@
   "recommendations_smartDetectionEnabled": {
     "message": "זיהוי חכם מופעל",
     "description": "Smart detection (HE)"
-  },
-  "recommendations_detectionAccuracy": {
-    "message": "דיוק זיהוי: $percentage$%",
-    "description": "Accuracy (HE)",
-    "placeholders": {
-      "percentage": {
-        "content": "$1"
-      }
-    }
-  },
-  "recommendations_detectionDetails": {
-    "message": "$correct$ מתוך $total$ זיהויים אוטומטיים היו נכונים",
-    "placeholders": {
-      "correct": {
-        "content": "$1"
-      },
-      "total": {
-        "content": "$2"
-      }
-    }
   },
   "recommendations_newFeatures": {
     "message": "תכונות חדשות לזיהוי פורמט",
@@ -1532,7 +1512,7 @@
     "message": "שימוש בפורמטים"
   },
   "options_settingDetectionAccuracy": {
-    "message": "דיוק הזיהוי"
+    "message": "מספר הפורמטים שנבחרו אוטומטית"
   },
   "options_settingLastSync": {
     "message": "מועד הסנכרון האחרון"
@@ -1849,6 +1829,17 @@
       },
       "limit": {
         "content": "$3"
+      }
+    }
+  },
+  "recommendations_autoChosenDesc": {
+    "message": "נספר כשהקובץ הושלם. לא נמדד אם הפורמט היה הנכון."
+  },
+  "recommendations_autoChosen": {
+    "message": "פורמט שנבחר אוטומטית: $TOTAL$",
+    "placeholders": {
+      "total": {
+        "content": "$1"
       }
     }
   }

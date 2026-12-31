@@ -1,0 +1,13 @@
+{
+  "geraete": [
+    {
+      "name": "Drucker Nord",
+      "version": "5.1.3"
+    },
+    {
+      "name": "Scanner Süd",
+      "version": "5.0.9"
+    }
+  ],
+  "offen": 1
+}

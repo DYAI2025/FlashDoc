@@ -535,10 +535,12 @@ function generateRecommendations(stats) {
   const formats = Object.entries(formatUsage);
   if (formats.length > 0 && totalFiles > 0) {
     const mostUsed = formats.sort((a, b) => b[1] - a[1])[0];
+    // A share of what this counter has seen; the file total can be reset or older.
+    const counted = formats.reduce((sum, [, count]) => sum + count, 0);
     recommendations.push({
       icon: '📊',
       title: t('recommendations_mostUsedFormat', [formatLabel(mostUsed[0])]),
-      description: t('recommendations_mostUsedCount', [String(mostUsed[1]), String(Math.round((mostUsed[1] / totalFiles) * 100))])
+      description: t('recommendations_mostUsedCount', [String(mostUsed[1]), String(Math.round((mostUsed[1] / counted) * 100))])
     });
   } else {
     recommendations.push({
@@ -548,17 +550,14 @@ function generateRecommendations(stats) {
     });
   }
 
-  // Recommendation 2: Detection accuracy
-  const accuracy = stats.detectionAccuracy || {};
-  const totalDetections = accuracy.total || 0;
-  const correctDetections = accuracy.correct || 0;
-  const accuracyRate = totalDetections > 0 ? Math.round((correctDetections / totalDetections) * 100) : 0;
+  // Recommendation 2: how often FlashDoc chose the format. A count, no rating.
+  const chosen = stats.detectionAccuracy?.total || 0;
 
-  if (totalDetections > 5) {
+  if (chosen > 0) {
     recommendations.push({
-      icon: accuracyRate > 80 ? '✅' : '⚠️',
-      title: t('recommendations_detectionAccuracy', [String(accuracyRate)]),
-      description: t('recommendations_detectionDetails', [String(correctDetections), String(totalDetections)])
+      icon: '🎯',
+      title: t('recommendations_autoChosen', [String(chosen)]),
+      description: t('recommendations_autoChosenDesc')
     });
   } else {
     recommendations.push({

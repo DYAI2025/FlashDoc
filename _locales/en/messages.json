@@ -510,7 +510,7 @@
     "description": "Track format usage label"
   },
   "options_trackAccuracyLabel": {
-    "message": "Track auto-detection accuracy",
+    "message": "Count automatically chosen formats",
     "description": "Track accuracy label"
   },
   "options_recommendationsLabel": {
@@ -550,7 +550,7 @@
     "description": "Auto detect context menu"
   },
   "contextMenu_autoDesc": {
-    "message": "Let FlashDoc choose the best format",
+    "message": "FlashDoc chooses the format by the content",
     "description": "Auto detect description"
   },
   "contextMenu_txtLabel": {
@@ -1022,27 +1022,6 @@
   "recommendations_smartDetectionEnabled": {
     "message": "Smart Auto-Detection Enabled",
     "description": "Smart detection enabled"
-  },
-  "recommendations_detectionAccuracy": {
-    "message": "Detection Accuracy: $percentage$%",
-    "description": "Detection accuracy (placeholder: percentage)",
-    "placeholders": {
-      "percentage": {
-        "content": "$1"
-      }
-    }
-  },
-  "recommendations_detectionDetails": {
-    "message": "$correct$ out of $total$ auto-detections were accurate",
-    "description": "Detection details (placeholders: correct, total)",
-    "placeholders": {
-      "correct": {
-        "content": "$1"
-      },
-      "total": {
-        "content": "$2"
-      }
-    }
   },
   "recommendations_newFeatures": {
     "message": "New Format Detection Features",
@@ -1647,7 +1626,7 @@
     "description": "Name of stored data in the sync overview"
   },
   "options_settingDetectionAccuracy": {
-    "message": "Detection accuracy",
+    "message": "Count of automatically chosen formats",
     "description": "Name of stored data in the sync overview"
   },
   "options_settingLastSync": {
@@ -1985,6 +1964,17 @@
       },
       "limit": {
         "content": "$3"
+      }
+    }
+  },
+  "recommendations_autoChosenDesc": {
+    "message": "Counted when the file was finished. Whether the format was the right one is not measured."
+  },
+  "recommendations_autoChosen": {
+    "message": "Format chosen automatically: $TOTAL$",
+    "placeholders": {
+      "total": {
+        "content": "$1"
       }
     }
   }

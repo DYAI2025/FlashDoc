@@ -453,7 +453,7 @@
     "message": "Suivre l’utilisation des formats"
   },
   "options_trackAccuracyLabel": {
-    "message": "Suivre la précision de la détection"
+    "message": "Compter les formats choisis automatiquement"
   },
   "options_recommendationsLabel": {
     "message": "Afficher les recommandations de format"
@@ -487,7 +487,7 @@
     "description": "Auto detect context menu (FR)"
   },
   "contextMenu_autoDesc": {
-    "message": "FlashDoc choisit le meilleur format",
+    "message": "FlashDoc choisit le format selon le contenu",
     "description": "Auto detect description (FR)"
   },
   "contextMenu_txtLabel": {
@@ -922,26 +922,6 @@
   },
   "recommendations_smartDetectionEnabled": {
     "message": "Détection intelligente activée"
-  },
-  "recommendations_detectionAccuracy": {
-    "message": "Précision de la détection : $percentage$ %",
-    "description": "Accuracy (FR)",
-    "placeholders": {
-      "percentage": {
-        "content": "$1"
-      }
-    }
-  },
-  "recommendations_detectionDetails": {
-    "message": "Détections automatiques correctes : $correct$ sur $total$",
-    "placeholders": {
-      "correct": {
-        "content": "$1"
-      },
-      "total": {
-        "content": "$2"
-      }
-    }
   },
   "recommendations_newFeatures": {
     "message": "Nouveaux formats détectés"
@@ -1454,7 +1434,7 @@
     "message": "Utilisation des formats"
   },
   "options_settingDetectionAccuracy": {
-    "message": "Précision de la détection"
+    "message": "Nombre de formats choisis automatiquement"
   },
   "options_settingLastSync": {
     "message": "Heure de la dernière synchronisation"
@@ -1771,6 +1751,17 @@
       },
       "limit": {
         "content": "$3"
+      }
+    }
+  },
+  "recommendations_autoChosenDesc": {
+    "message": "Compté une fois le fichier terminé. FlashDoc ne mesure pas si le format était le bon."
+  },
+  "recommendations_autoChosen": {
+    "message": "Format choisi automatiquement : $TOTAL$",
+    "placeholders": {
+      "total": {
+        "content": "$1"
       }
     }
   }

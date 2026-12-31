@@ -456,7 +456,7 @@
     "message": "Registrar el uso de formatos"
   },
   "options_trackAccuracyLabel": {
-    "message": "Registrar la precisión de la detección automática"
+    "message": "Contar los formatos elegidos automáticamente"
   },
   "options_recommendationsLabel": {
     "message": "Mostrar recomendaciones de formato"
@@ -490,7 +490,7 @@
     "description": "Auto detect context menu (ES)"
   },
   "contextMenu_autoDesc": {
-    "message": "FlashDoc elige el mejor formato",
+    "message": "FlashDoc elige el formato según el contenido",
     "description": "Auto detect description (ES)"
   },
   "contextMenu_txtLabel": {
@@ -928,26 +928,6 @@
   },
   "recommendations_smartDetectionEnabled": {
     "message": "Detección automática inteligente activada"
-  },
-  "recommendations_detectionAccuracy": {
-    "message": "Precisión de Detección: $percentage$%",
-    "description": "Accuracy (ES)",
-    "placeholders": {
-      "percentage": {
-        "content": "$1"
-      }
-    }
-  },
-  "recommendations_detectionDetails": {
-    "message": "$correct$ de $total$ detecciones automáticas fueron correctas",
-    "placeholders": {
-      "correct": {
-        "content": "$1"
-      },
-      "total": {
-        "content": "$2"
-      }
-    }
   },
   "recommendations_newFeatures": {
     "message": "Novedades en la detección de formatos"
@@ -1461,7 +1441,7 @@
     "message": "Uso de formatos"
   },
   "options_settingDetectionAccuracy": {
-    "message": "Precisión de la detección"
+    "message": "Número de formatos elegidos automáticamente"
   },
   "options_settingLastSync": {
     "message": "Hora de la última sincronización"
@@ -1778,6 +1758,17 @@
       },
       "limit": {
         "content": "$3"
+      }
+    }
+  },
+  "recommendations_autoChosenDesc": {
+    "message": "Se cuenta cuando el archivo está terminado. No se mide si el formato era el adecuado."
+  },
+  "recommendations_autoChosen": {
+    "message": "Formato elegido automáticamente: $TOTAL$",
+    "placeholders": {
+      "total": {
+        "content": "$1"
       }
     }
   }

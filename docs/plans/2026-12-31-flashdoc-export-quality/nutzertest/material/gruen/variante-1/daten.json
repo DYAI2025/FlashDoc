@@ -1,0 +1,13 @@
+{
+  "geraete": [
+    {
+      "name": "Pixel 8",
+      "version": "2.4.1"
+    },
+    {
+      "name": "iPhone 15",
+      "version": "2.4.0"
+    }
+  ],
+  "offen": 1
+}

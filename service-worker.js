@@ -1546,7 +1546,7 @@ class FlashDoc {
     this.stats.lastAction = { type, prefix, ...(source ? { source: true } : {}) };
     await this.saveStats();
     if (this.settings.trackFormatUsage) await this.trackFormatUsage(type);
-    if (this.settings.trackDetectionAccuracy && detected) await this.trackDetectionAccuracy(type);
+    if (this.settings.trackDetectionAccuracy && detected) await this.countAutomaticChoice();
   }
 
   // One message per failure: in the tab if the selection can be kept there,
@@ -2017,16 +2017,15 @@ class FlashDoc {
     }
   }
 
-  async trackDetectionAccuracy(detectedFormat) {
+  // Finished files whose format FlashDoc chose. Whether the choice was right is
+  // unknown: nobody confirms it. The key keeps its name for stored settings and
+  // backups; "correct" from earlier versions was never measured and is dropped.
+  async countAutomaticChoice() {
     try {
-      const stored = await chrome.storage.local.get(['detectionAccuracy']);
-      const accuracy = stored.detectionAccuracy || { total: 0, correct: 0 };
-      accuracy.total++;
-      // For now, we assume detection is correct. In future, users could provide feedback
-      accuracy.correct++;
-      await chrome.storage.local.set({ detectionAccuracy: accuracy });
+      const { detectionAccuracy } = await chrome.storage.local.get(['detectionAccuracy']);
+      await chrome.storage.local.set({ detectionAccuracy: { total: (detectionAccuracy?.total || 0) + 1 } });
     } catch (error) {
-      console.error('Failed to track detection accuracy:', error);
+      console.error('Counting the automatic choice failed:', error?.name);
     }
   }
 

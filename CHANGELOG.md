@@ -30,6 +30,8 @@ Not in the Chrome Web Store. The version number is still 3.2.
 - A pattern such as `*://*.example.com/*` now covers `example.com` as well
 
 ### Fixed
+- The options claimed a “detection accuracy” that was always 100 % because nobody ever confirmed it. They now show how often FlashDoc chose the format, without rating it
+- The share of the most used format could exceed 100 %
 - Text next to the selection, hidden text and double files
 - The options page stopped with an error while loading, so sync, import, export and presets did nothing
 - URL patterns for the smart privacy mode could not be set

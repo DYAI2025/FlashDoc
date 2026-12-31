@@ -453,7 +453,7 @@
     "message": "形式の使用状況を記録"
   },
   "options_trackAccuracyLabel": {
-    "message": "自動検出の精度を記録"
+    "message": "自動で選ばれた形式を数える"
   },
   "options_recommendationsLabel": {
     "message": "推奨形式を表示"
@@ -487,7 +487,7 @@
     "description": "Auto detect context menu (JA)"
   },
   "contextMenu_autoDesc": {
-    "message": "FlashDocが最適な形式を選択",
+    "message": "FlashDoc が内容に応じて形式を選びます",
     "description": "Auto detect description (JA)"
   },
   "contextMenu_txtLabel": {
@@ -922,26 +922,6 @@
   },
   "recommendations_smartDetectionEnabled": {
     "message": "スマート自動検出が有効です"
-  },
-  "recommendations_detectionAccuracy": {
-    "message": "検出精度: $percentage$%",
-    "description": "Accuracy (JA)",
-    "placeholders": {
-      "percentage": {
-        "content": "$1"
-      }
-    }
-  },
-  "recommendations_detectionDetails": {
-    "message": "自動検出$total$回のうち$correct$回が正確でした",
-    "placeholders": {
-      "correct": {
-        "content": "$1"
-      },
-      "total": {
-        "content": "$2"
-      }
-    }
   },
   "recommendations_newFeatures": {
     "message": "形式検出の新機能"
@@ -1454,7 +1434,7 @@
     "message": "形式の使用状況"
   },
   "options_settingDetectionAccuracy": {
-    "message": "検出精度"
+    "message": "自動で選ばれた形式の数"
   },
   "options_settingLastSync": {
     "message": "最後に同期した日時"
@@ -1771,6 +1751,17 @@
       },
       "limit": {
         "content": "$3"
+      }
+    }
+  },
+  "recommendations_autoChosenDesc": {
+    "message": "ファイルの完成時に数えます。形式が適切だったかどうかは測定していません。"
+  },
+  "recommendations_autoChosen": {
+    "message": "自動で選ばれた形式：$TOTAL$",
+    "placeholders": {
+      "total": {
+        "content": "$1"
       }
     }
   }

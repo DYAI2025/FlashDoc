@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "blocks": [
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Geräte-Check für das neue Büro"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Vor dem Umzug prüfen wir "
+        },
+        {
+          "bold": true,
+          "text": "zwei Geräte"
+        },
+        {
+          "text": ". Die Kriterien stehen im "
+        },
+        {
+          "href": "https://example.org/umzugsplan",
+          "text": "Umzugsplan"
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "columns": [
+        "Gerät",
+        "Version",
+        "Ergebnis"
+      ],
+      "rows": [
+        [
+          "Drucker Nord",
+          "5.1.3",
+          "Bestanden"
+        ],
+        [
+          "Scanner Süd",
+          "5.0.9",
+          "Offen"
+        ]
+      ]
+    },
+    {
+      "type": "quote",
+      "text": "Der Umzug wartet auf die zweite Prüfung."
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "Prüfung wiederholen"
+    },
+    {
+      "type": "orderedList",
+      "start": 3,
+      "items": [
+        "Scanner anschließen.",
+        "Probeseite einlesen."
+      ]
+    },
+    {
+      "type": "code",
+      "text": "scan --probe --quelle sued"
+    }
+  ]
+}

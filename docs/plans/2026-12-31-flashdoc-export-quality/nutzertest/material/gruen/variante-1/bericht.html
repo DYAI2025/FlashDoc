@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Release-Check für die mobile App</title>
+<style>:root{color-scheme:light}
+body{margin:0 auto;padding:clamp(1rem,5vw,4rem);max-width:46rem;color:#172b3a;background:#fff;font:1.0625rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;overflow-wrap:anywhere}
+h1,h2,h3,h4,h5,h6{line-height:1.25;margin:1.8em 0 .6em}main>:first-child{margin-top:0}
+h1{font-size:2rem}h2{font-size:1.65rem}h3{font-size:1.3rem}h4,h5,h6{font-size:1.1rem}
+p,li,th,td,h1,h2,h3,h4,h5,h6,.text{white-space:pre-wrap}p{margin:0 0 1em}
+a{color:#006b5b}ul,ol{margin:0 0 1em;padding-inline-start:1.8em}li{margin:.25em 0}li::marker{color:#006b5b}li>ul,li>ol{margin-bottom:0}
+ul:has(>li[dir]),ol:has(>li[dir]){padding-inline-end:1.8em}li.task{list-style:none}li.task>.box{margin-inline-start:-1.4em;margin-inline-end:.4em}
+blockquote{margin:0 0 1em;padding-inline-start:1rem;border-inline-start:.25rem solid #006b5b}blockquote>:last-child{margin-bottom:0}
+.table{overflow-x:auto;margin:0 0 1.2em}table{border-collapse:collapse;min-width:100%}
+th,td{padding:.55em .7em;border:1px solid #c7d3d3;text-align:start;vertical-align:top;overflow-wrap:normal}th{background:#e4f4ee;color:#005a4d}
+pre{margin:0 0 1.2em;padding:1rem;overflow-x:auto;background:#f0f4f7;border-radius:.35rem;tab-size:4;direction:ltr;text-align:left}
+code{font:.9em/1.5 ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace}:not(pre)>code{background:#f0f4f7;padding:.1em .3em;border-radius:.2rem}
+hr{border:0;border-top:1px solid #c7d3d3;margin:2em 0}sub,sup{line-height:0}
+nav{margin:0 0 2em;padding:1rem;background:#f5f8f8;border-radius:.35rem}nav ol{list-style:none;margin:0;padding:0}
+:focus-visible{outline:3px solid #b45f06;outline-offset:2px}
+@media print{@page{margin:18mm}body{padding:0;max-width:none;font-size:11pt}.table,pre{overflow:visible}pre,pre code{white-space:pre-wrap;overflow-wrap:anywhere}table{width:100%}th,td{overflow-wrap:break-word;padding:.3em .35em}td.long,th.long,table.tight th,table.tight td{overflow-wrap:anywhere}table.wide{font-size:7pt}tr,blockquote{break-inside:avoid}thead{display:table-header-group}h1,h2,h3,h4,h5,h6{break-after:avoid}th,pre,code{print-color-adjust:exact}}</style>
+</head>
+<body>
+<main><h2 id="section-1">Release-Check für die mobile App</h2><p>Vor der Freigabe prüfen wir <strong>zwei Geräte</strong>. Die Kriterien stehen im <a href="https://example.org/leitfaden" rel="noopener noreferrer">Testleitfaden</a>.</p><div class="table" role="region" tabindex="0" aria-label="Tabelle"><table><thead><tr><th scope="col">Gerät</th><th scope="col">Version</th><th scope="col">Ergebnis</th></tr></thead><tbody><tr><td>Pixel 8</td><td>2.4.1</td><td>Bestanden</td></tr><tr><td>iPhone 15</td><td>2.4.0</td><td>Offen</td></tr></tbody></table></div><blockquote><div class="text">Die Freigabe wartet auf den zweiten Test.</div></blockquote><h3 id="section-2">Test wiederholen</h3><ol start="3"><li>Testgerät verbinden.</li><li>Prüflauf starten.</li></ol><pre tabindex="0"><code>npm run test:mobile -- --device ios</code></pre></main>
+</body>
+</html>
