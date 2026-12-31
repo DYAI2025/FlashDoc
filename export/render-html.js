@@ -14,7 +14,7 @@ h1,h2,h3,h4,h5,h6{line-height:1.25;margin:1.8em 0 .6em}main>:first-child{margin-
 h1{font-size:2rem}h2{font-size:1.65rem}h3{font-size:1.3rem}h4,h5,h6{font-size:1.1rem}
 p,li,th,td,h1,h2,h3,h4,h5,h6,.text{white-space:pre-wrap}p{margin:0 0 1em}
 a{color:#006b5b}ul,ol{margin:0 0 1em;padding-inline-start:1.8em}li{margin:.25em 0}li::marker{color:#006b5b}li>ul,li>ol{margin-bottom:0}
-li.task{list-style:none}li.task>.box{margin-inline-start:-1.4em;margin-inline-end:.4em}
+ul:has(>li[dir]),ol:has(>li[dir]){padding-inline-end:1.8em}li.task{list-style:none}li.task>.box{margin-inline-start:-1.4em;margin-inline-end:.4em}
 blockquote{margin:0 0 1em;padding-inline-start:1rem;border-inline-start:.25rem solid #006b5b}blockquote>:last-child{margin-bottom:0}
 .table{overflow-x:auto;margin:0 0 1.2em}table{border-collapse:collapse;min-width:100%}
 th,td{padding:.55em .7em;border:1px solid #c7d3d3;text-align:start;vertical-align:top;overflow-wrap:normal}th{background:#e4f4ee;color:#005a4d}
@@ -23,7 +23,7 @@ code{font:.9em/1.5 ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace}:not(pr
 hr{border:0;border-top:1px solid #c7d3d3;margin:2em 0}sub,sup{line-height:0}
 nav{margin:0 0 2em;padding:1rem;background:#f5f8f8;border-radius:.35rem}nav ol{list-style:none;margin:0;padding:0}
 :focus-visible{outline:3px solid #b45f06;outline-offset:2px}
-@media print{@page{margin:18mm}body{padding:0;max-width:none;font-size:11pt}.table,pre{overflow:visible}pre,pre code{white-space:pre-wrap;overflow-wrap:anywhere}table{width:100%}th,td{overflow-wrap:anywhere;padding:.3em .35em}table.wide{font-size:7pt}tr,blockquote{break-inside:avoid}thead{display:table-header-group}h1,h2,h3,h4,h5,h6{break-after:avoid}th,pre,code{print-color-adjust:exact}}`;
+@media print{@page{margin:18mm}body{padding:0;max-width:none;font-size:11pt}.table,pre{overflow:visible}pre,pre code{white-space:pre-wrap;overflow-wrap:anywhere}table{width:100%}th,td{overflow-wrap:break-word;padding:.3em .35em}td.long,th.long,table.tight th,table.tight td{overflow-wrap:anywhere}table.wide{font-size:7pt}tr,blockquote{break-inside:avoid}thead{display:table-header-group}h1,h2,h3,h4,h5,h6{break-after:avoid}th,pre,code{print-color-adjust:exact}}`;
 
   const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
     // Characters that HTML does not allow or changes while reading.
@@ -48,7 +48,7 @@ nav{margin:0 0 2em;padding:1rem;background:#f5f8f8;border-radius:.35rem}nav ol{l
     return html;
   }
 
-  const direction = (value, html) => (html.dir !== 'rtl' && RTL_TEXT.test(value) ? ' dir="auto"' : '');
+  const direction = (value, html) => ((html.dir === 'rtl' ? /\p{L}/u : RTL_TEXT).test(value) ? ' dir="auto"' : '');
 
   function render(document, { language = '', labels = {} } = {}) {
     const names = { contents: 'Contents', table: 'Table', done: 'Done', open: 'Open', untitled: 'FlashDoc', ...labels };
@@ -68,17 +68,29 @@ nav{margin:0 0 2em;padding:1rem;background:#f5f8f8;border-radius:.35rem}nav ol{l
       return `<li${task ? ' class="task"' : ''}${direction(runs.map((run) => run.text).join(''), page)}>${box}${inline(runs)}${nested}</li>`;
     }
 
+    const longestWord = (value) => Math.max(0, ...runsOf(value ?? '').map((run) => run.text).join('').split(/\s+/).map((word) => word.length));
+
     function cell(value, tag, scope = '') {
+      const long = longestWord(value) > 30 ? ' class="long"' : '';
       const spans = typeof value === 'object' && value
         ? (value.colspan > 1 ? attr('colspan', Math.min(value.colspan, 1000)) : '') + (value.rowspan > 1 ? attr('rowspan', Math.min(value.rowspan, 65534)) : '') : '';
-      return element(tag, value ?? '', scope + spans);
+      return element(tag, value ?? '', scope + long + spans);
     }
 
     function table(block) {
       const row = (cells, tag, scope) => `<tr>${cells.map((value) => cell(value, tag, scope)).join('')}</tr>`;
-      const head = block.columns.length ? `<thead>${row(block.columns, 'th', ' scope="col"')}</thead>` : '';
-      const wide = Math.max(block.columns.length, ...block.rows.map((cells) => cells.length)) > 8;
-      return `<div class="table" role="region" tabindex="0"${attr('aria-label', names.table)}><table${wide ? ' class="wide"' : ''}>${head}<tbody>${block.rows.map((cells) => row(cells, 'td')).join('')}</tbody></table></div>`;
+      const all = block.columns.length ? [block.columns, ...block.rows] : block.rows;
+      // The browser ends every cell with its group, so the header holds all
+      // rows that its cells reach into.
+      let depth = block.columns.length ? 1 : 0;
+      for (let y = 0; y < depth; y++) for (const value of all[y] || []) depth = Math.max(depth, y + Math.min(value?.rowspan || 1, all.length - y));
+      const head = depth ? `<thead>${all.slice(0, depth).map((cells) => row(cells, 'th', ' scope="col"')).join('')}</thead>` : '';
+      const width = Math.max(0, ...all.map((cells) => cells.length));
+      // Paper has room for about 75 letters. Beyond that every word may break.
+      let letters = 0;
+      for (let x = 0; x < width; x++) letters += 1.5 + Math.max(0, ...all.map((cells) => longestWord(cells[x])).map((length) => (length > 30 ? 10 : length)));
+      const kind = [width > 8 && 'wide', letters > 75 && 'tight'].filter(Boolean).join(' ');
+      return `<div class="table" role="region" tabindex="0"${attr('aria-label', names.table)}><table${kind ? attr('class', kind) : ''}>${head}<tbody>${all.slice(depth).map((cells) => row(cells, 'td')).join('')}</tbody></table></div>`;
     }
 
     function blocks(list) {
@@ -89,10 +101,14 @@ nav{margin:0 0 2em;padding:1rem;background:#f5f8f8;border-radius:.35rem}nav ol{l
             headings.push({ id, text: textOf([block]).replace(/\s+/g, ' ').trim() });
             return element(`h${block.level}`, block, attr('id', id));
           }
-          case 'orderedList': return `<ol${block.start !== 1 ? attr('start', block.start) : ''}>${block.items.map(item).join('')}</ol>`;
+          case 'orderedList': {
+            // Room for long numbers. They stand outside the text, and paper cuts them off.
+            const digits = Math.max(...[block.start, block.start + block.items.length - 1].map((number) => String(number).length));
+            return `<ol${block.start !== 1 ? attr('start', block.start) : ''}${digits > 2 ? attr('style', `padding-inline-start:${(digits * 0.62 + 0.6).toFixed(2)}em`) : ''}>${block.items.map(item).join('')}</ol>`;
+          }
           case 'unorderedList': return `<ul>${block.items.map(item).join('')}</ul>`;
           case 'table': return table(block);
-          case 'quote': return `<blockquote>${block.blocks ? blocks(block.blocks) : `<div class="text">${inline(runsOf(block))}</div>`}</blockquote>`;
+          case 'quote': return `<blockquote>${block.blocks ? blocks(block.blocks) : element('div', block, ' class="text"')}</blockquote>`;
           // The first line break after <pre> is dropped while reading, not one inside <code>.
           case 'code': return `<pre tabindex="0"><code${block.language ? attr('class', 'language-' + block.language) : ''}>${escape(block.text)}</code></pre>`;
           case 'rule': return '<hr>';

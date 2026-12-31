@@ -21,11 +21,18 @@ Not in the Chrome Web Store. The version number is still 3.2.
 - Unusable folder and file names are repaired instead of refused by Chrome. `%` becomes `_`
 - “Repeat” remembers only the format, no text and no file name. Old previews are deleted on update
 - The success message appears after Chrome has finished the file
+- A new privacy mode applies at once, without “Apply”. A settings file with an unusable value is refused as a whole; before, parts of it were stored
+- A pattern such as `*://*.example.com/*` now covers `example.com` as well
 
 ### Fixed
 - Text next to the selection, hidden text and double files
 - The options page stopped with an error while loading, so sync, import, export and presets did nothing
 - URL patterns for the smart privacy mode could not be set
+- Privacy mode “always on” did not stop FlashDoc in tabs that were already open. Reset and import now reach open tabs too
+- On pages without a title, the address with all its parameters ended up in the file and its name
+- Text marked before a page changed its address was saved as text of the new address
+- “Select all” saved FlashDoc's own button texts
+- The menu of the floating button opened outside the window in the top positions
 - Broken menu symbols, low contrast in the light theme, focus lost after Escape
 
 # FlashDoc Chrome Extension v3.2

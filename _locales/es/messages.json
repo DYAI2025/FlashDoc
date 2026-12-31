@@ -1536,5 +1536,29 @@
         "content": "$1"
       }
     }
+  },
+  "feedback_sourceOff": {
+    "message": "No se incluyó la fuente porque está desactivada en los ajustes.",
+    "description": "Added to a success message when the shortcut asks for the source but the setting is off"
+  },
+  "options_formatNeeded": {
+    "message": "Elige al menos un formato. No se ha cambiado nada.",
+    "description": "Error when no context menu format is ticked"
+  },
+  "options_presetSlotEmpty": {
+    "message": "Preajuste «$NAME$» importado. El botón $NUMBER$ está vacío porque su atajo no existe aquí.",
+    "description": "After importing a preset. $1 is the name, $2 the number of the slot",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "number": {
+        "content": "$2"
+      }
+    }
+  },
+  "shortcuts_sourceOff": {
+    "message": "La fuente seguirá desactivada hasta que la permitas en los ajustes.",
+    "description": "Added after a shortcut with source was created while the source setting is off"
   }
 }

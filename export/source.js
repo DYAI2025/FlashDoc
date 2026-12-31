@@ -12,19 +12,33 @@
     return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}T${two(now.getHours())}:${two(now.getMinutes())}:${two(now.getSeconds())}${zone}`;
   }
 
+  // Without a title Chrome shows the address, parameters included, and gives
+  // that as the title of the tab.
+  function isAddress(title, address) {
+    const plain = (text) => text.replace(/(?:%[0-9a-f]{2})+/gi, (part) => { try { return decodeURIComponent(part); } catch { return part; } }).replace(/\s+/g, '').toLowerCase();
+    const shown = plain(title).replace(/^https?:\/\//, '').replace(/\/$/, '');
+    const rest = plain(address.pathname + address.search + address.hash).replace(/\/$/, '');
+    if (address.search.length > 1 && shown.includes(plain(address.search))) return true;
+    if (!shown.endsWith(rest)) return false;
+    const host = shown.slice(0, shown.length - rest.length);
+    return host === address.host || (rest !== '' && /[.:]/.test(host));
+  }
+
+  const SESSION = /;(?:jsessionid|phpsessid|sessionid|sid)=[^/;]*/gi;
+
   // Access data, parameters and the position on the page are never kept. Local
   // files keep their title only: the path would name the user.
   function describe({ url, title, now = new Date() }) {
     const source = {};
     const name = clean(title);
-    if (name) source.title = name;
-    try {
-      const address = new URL(url);
-      if (/^https?:$/.test(address.protocol)) {
-        source.url = address.origin + address.pathname;
-        source.domain = address.hostname;
-      }
-    } catch { /* no address */ }
+    let address = null;
+    try { address = new URL(url); } catch { /* no address */ }
+    if (address && !/^https?:$/.test(address.protocol)) address = null;
+    if (name && !(address && isAddress(name, address))) source.title = name;
+    if (address) {
+      source.url = address.origin + address.pathname.replace(SESSION, '');
+      source.domain = address.hostname;
+    }
     source.retrievedAt = localTime(now);
     return source;
   }
@@ -60,7 +74,11 @@
   function comment(code, format, source, options) {
     if (!COMMENTS[format]) return null;
     const [open, close = ''] = COMMENTS[format];
-    const safe = (line) => (close ? line.replace(/\*\//g, '* /').replace(/--/g, '- -').replace(/>/g, '›') : line);
+    // Nothing may end the comment early. The address must still work.
+    const [pair, inText, inUrl] = { ' */': [/\*(?=\/)/g, '* ', '%2A'], ' -->': [/-(?=-)/g, '- ', '-%2D'] }[close] || [/$^/g, ''];
+    const encoded = source.url && (close === ' -->' ? source.url.replace(/--/g, inUrl) : source.url.replace(pair, inUrl));
+    const safe = (line) => (source.url && line.endsWith(source.url)
+      ? line.slice(0, line.length - source.url.length).replace(pair, inText) + encoded : line.replace(pair, inText));
     const text = lines(source, options).map((line) => open + safe(line) + close).join('\n');
     // Must stay the first line: "#!/bin/sh" and "<?xml …?>".
     const head = /^(?:#![^\n]*|\ufeff?<\?xml[^>]*\?>)\n?/.exec(code)?.[0] || '';

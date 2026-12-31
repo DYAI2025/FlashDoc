@@ -139,7 +139,7 @@ const jobs = LANGS.map(([lang, locale, dir]) => async () => {
     }
     if (lang === 'de') {
       // A shortcut can count before the total does: no "Infinity %".
-      await ext.sw.evaluate(() => chrome.storage.local.set({ formatUsage: { 'json-document': 3 }, stats: { totalFiles: 0, todayFiles: 0, lastTimestamp: Date.now(), lastAction: { type: 'json-document', content: 'x', timestamp: Date.now() } } }));
+      await ext.sw.evaluate(() => chrome.storage.local.set({ formatUsage: { 'json-document': 3 }, stats: { totalFiles: 0, todayFiles: 0, lastTimestamp: Date.now(), lastAction: { type: 'json-document', content: 'x', timestamp: Date.now() } } }).then(() => globalThis.__flashDoc.loadStats()));
       const popup = await ext.ctx.newPage(); await popup.goto(`chrome-extension://${ext.extId}/popup.html`); await sleep(300);
       check('popup names the last format in words', await popup.locator('.recent-item-name').innerText() === 'JSON-Dokument' && await popup.locator('.recent-item-badge').innerText() === '.json', await popup.locator('#recent-list').innerText());
       const options = await ext.ctx.newPage(); await options.goto(`chrome-extension://${ext.extId}/options.html`); await sleep(300);
@@ -166,7 +166,7 @@ jobs.push(async () => {
     await page.selectOption('#preset-selector', 'p1'); await page.click('#preset-share');
     const shared = await until(() => page.evaluate(() => navigator.clipboard.readText()), 'clipboard');
     await page.click('#preset-import'); await page.keyboard.type('kein Preset'); await page.click('#import-confirm');
-    check('an invalid preset is refused and the text stays', await page.locator('#import-modal').isVisible() && await page.locator('#status-message').getAttribute('role') === 'alert' && await page.inputValue('#import-textarea') === 'kein Preset');
+    check('an invalid preset is refused and the text stays', await page.locator('#import-modal').isVisible() && (await page.locator('#import-modal [role="alert"]').innerText()).trim() !== '' && await page.inputValue('#import-textarea') === 'kein Preset');
     await page.fill('#import-textarea', shared); await page.click('#import-confirm');
     const presets = await until(() => ext.sw.evaluate(async () => { const p = (await chrome.storage.sync.get('floatingButtonPresets')).floatingButtonPresets; return p.length === 2 && p; }), 'import');
     check('share and import keep name and slots', presets[1].name === 'Büro 1' && JSON.stringify(presets[1].slots) === JSON.stringify(presets[0].slots), JSON.stringify(presets));

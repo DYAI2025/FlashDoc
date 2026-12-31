@@ -797,6 +797,15 @@ const DEFAULT_CONTEXT_MENU_FORMATS = CONTEXT_MENU_ITEMS.map(item => item.id);
 // "json" alone means data.
 const DOCUMENT_FORMATS = { 'html-document': 'html', 'json-document': 'json' };
 
+// The address as the page itself sees it: without login data and text marks.
+function pageUrl(url) {
+  try {
+    const address = new URL(url);
+    address.username = address.password = '';
+    return address.href.replace(/:~:.*$/, '').replace(/#$/, '');
+  } catch { return String(url || ''); }
+}
+
 // Runs the shared capture (selection-payload.js) in the given frames. The file
 // is injected first because privacy mode may have kept it off the page.
 async function captureSelectionInTab(target) {
@@ -957,7 +966,7 @@ class FlashDoc {
           chrome.contextMenus.create({
             id: `flashdoc-shortcut-${shortcut.id}`,
             parentId: 'flashdoc-parent',
-            title: `${icon} ${shortcut.name}_save.${DOCUMENT_FORMATS[shortcut.format] || shortcut.format}${shortcut.source ? ' + ' + translate('exportSource') : ''}`,
+            title: `${icon} ${shortcut.name}_save.${DOCUMENT_FORMATS[shortcut.format] || shortcut.format}${shortcut.source && this.settings.sourcePolicy !== 'never' ? ' + ' + translate('exportSource') : ''}`,
             contexts: ['selection']
           });
         });
@@ -1029,8 +1038,10 @@ class FlashDoc {
       if (this.getPrivacyMode() !== 'smart') return;
       const url = tab && tab.url ? tab.url : '';
       if (!/^(https?|file):/.test(url)) return;
-      if (this.isUrlPrivacyBlocked(url)) return;
-      this.injectContentScript(tabId).catch(() => {});
+      if (!this.isUrlPrivacyBlocked(url)) await this.injectContentScript(tabId);
+      // The page may have changed its address without loading: a script that is
+      // there already checks the new one.
+      chrome.tabs.sendMessage(tabId, { action: 'updateSettings' }).catch(() => {});
     });
   }
 
@@ -1083,7 +1094,8 @@ class FlashDoc {
     // Escape regex special chars except *, then convert * to .*
     const escaped = pattern
       .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
-      .replace(/\*/g, '.*');
+      .replace(/\*/g, '.*')
+      .replace('://.*\\.', '://(?:.*\\.)?'); // "*.example.com" includes example.com
     try {
       const regex = new RegExp('^' + escaped + '$', 'i');
       return regex.test(url);
@@ -1120,15 +1132,13 @@ class FlashDoc {
       this.saveFromMessage(message, sender).then(sendResponse);
       return true;
     } else if (message.action === 'getStats') {
-      // Ensure stats are loaded from storage before responding
-      this.loadStats()
-        .then(() => {
-          sendResponse({ stats: this.stats });
-        })
-        .catch((error) => {
-          console.error('Stats load error:', error);
-          sendResponse({ stats: this.stats });
-        });
+      // Loaded at the start and only changed here. Reading them again could
+      // bring back a number from before a save that is still being stored.
+      sendResponse({ stats: this.stats });
+      return true;
+    } else if (message.action === 'frameLoaded') {
+      if (this.getPrivacyMode() === 'smart' && sender.tab?.url && !this.isUrlPrivacyBlocked(sender.tab.url)) this.injectContentScript(sender.tab.id);
+      sendResponse({});
       return true;
     } else if (message.action === 'getSettings') {
       sendResponse({ settings: this.settings });
@@ -1320,6 +1330,7 @@ class FlashDoc {
       const notices = [];
       if (options.plainTextOnly) notices.push(translate('feedback_plainText'));
       if (output.missingCharacters) notices.push(translate('feedback_missingGlyphs', [String(output.missingCharacters)]));
+      if (options.source && !source) notices.push(translate('feedback_sourceOff'));
       if (output.sourceSkipped) notices.push(translate('feedback_sourceSkipped'));
       const message = (key, args) => [translate(key, args), ...notices].join(' ');
       if (download.state !== 'complete') {
@@ -1437,7 +1448,7 @@ class FlashDoc {
         const [shown] = await chrome.scripting.executeScript({
           target,
           func: (data) => globalThis.FlashDocFailurePanel.show(data),
-          args: [{ code: failure.code, message: failure.message, url: tab.url, job }]
+          args: [{ code: failure.code, message: failure.message, url: pageUrl(tab.url), job }]
         });
         if (shown?.result) return true;
       } catch (error) {
@@ -1514,7 +1525,7 @@ class FlashDoc {
 
     if (extension === 'label') {
       const labelBlob = this.createLabelPdf(content);
-      return { blob: labelBlob, mimeType: 'application/pdf' };
+      return { blob: labelBlob, mimeType: 'application/pdf', sourceSkipped: Boolean(source) };
     }
 
     if (extension === 'md') {
@@ -1816,9 +1827,8 @@ class FlashDoc {
 
   // The tab's title belongs to its own page only, not to an embedded one.
   originOf(selection, tab) {
-    const page = (url) => String(url || '').split('#')[0];
     const url = selection?.sourceUrl || tab?.url || null;
-    return { url, title: page(url) === page(tab?.url) ? tab?.title : '' };
+    return { url, title: pageUrl(url) === pageUrl(tab?.url) ? tab?.title : '' };
   }
 
   // Recognised on this device by Chrome; short texts fall back to the UI language.
@@ -1827,7 +1837,8 @@ class FlashDoc {
       const { isReliable, languages } = await chrome.i18n.detectLanguage(text.slice(0, 5000));
       if (isReliable && languages[0] && languages[0].language !== 'und') return Intl.getCanonicalLocales(languages[0].language)[0]; // iw -> he
     } catch { /* not available */ }
-    return chrome.i18n?.getUILanguage?.() || '';
+    const language = chrome.i18n?.getUILanguage?.() || '';
+    return /^(ar|fa|he|iw|ur)\b/.test(language) && !/[\u0590-\u08ff]/.test(text) ? '' : language;
   }
 
   // Formats added later show up for everyone who had all formats switched on.

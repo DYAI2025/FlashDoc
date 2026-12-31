@@ -1607,5 +1607,29 @@
         "content": "$1"
       }
     }
+  },
+  "feedback_sourceOff": {
+    "message": "המקור לא נכלל כי הוא כבוי בהגדרות.",
+    "description": "Added to a success message when the shortcut asks for the source but the setting is off"
+  },
+  "options_formatNeeded": {
+    "message": "יש לבחור לפחות פורמט אחד. לא השתנה דבר.",
+    "description": "Error when no context menu format is ticked"
+  },
+  "options_presetSlotEmpty": {
+    "message": "הערכה \"$NAME$\" יובאה. כפתור $NUMBER$ ריק כי הקיצור שלו לא קיים כאן.",
+    "description": "After importing a preset. $1 is the name, $2 the number of the slot",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "number": {
+        "content": "$2"
+      }
+    }
+  },
+  "shortcuts_sourceOff": {
+    "message": "המקור יישאר כבוי עד שתאפשרו אותו בהגדרות.",
+    "description": "Added after a shortcut with source was created while the source setting is off"
   }
 }

@@ -124,21 +124,18 @@ const SyncManager = {
    * Start periodic sync status monitoring
    */
   _startSyncMonitor() {
-    // Check sync status every 30 seconds
-    setInterval(async () => {
-      const data = await chrome.storage.local.get(['lastSyncTimestamp']);
-      const now = Date.now();
-      const timeSinceSync = now - (data.lastSyncTimestamp || now);
-
-      // If no sync for more than 5 minutes, might be offline
-      if (timeSinceSync > 5 * 60 * 1000 && !this.status.error) {
+    const check = () => {
+      if (!navigator.onLine && !this.status.error) {
         this.status.error = 'offline';
         this._notifyUI('status', { status: 'offline' });
-      } else if (timeSinceSync <= 5 * 60 * 1000 && this.status.error === 'offline') {
+      } else if (navigator.onLine && this.status.error === 'offline') {
         this.status.error = null;
         this._notifyUI('status', { status: 'synced' });
       }
-    }, 30000);
+    };
+    window.addEventListener('online', check);
+    window.addEventListener('offline', check);
+    check();
   },
 
   /**
@@ -235,10 +232,12 @@ const SyncManager = {
   },
 
   /**
-   * Export sync data (for backup)
+   * Export sync data (for backup). With the defaults, so that a setting nobody
+   * changed is restored as well.
    */
-  async exportSyncData() {
-    const data = await chrome.storage.sync.get(null);
+  async exportSyncData(defaults = {}) {
+    const all = { ...defaults, ...await chrome.storage.sync.get(null) };
+    const data = Object.fromEntries(this.SYNCED_KEYS.filter((key) => all[key] !== undefined).map((key) => [key, all[key]]));
     return {
       exportedAt: Date.now(),
       data: data,
@@ -247,10 +246,35 @@ const SyncManager = {
   },
 
   /**
-   * Import sync data (for restore)
+   * Is this a value FlashDoc itself could have stored?
+   */
+  _isUsable(key, value) {
+    const isObject = (entry) => entry !== null && typeof entry === 'object' && !Array.isArray(entry);
+    const listOf = (check) => Array.isArray(value) && value.every(check);
+    const texts = (entry, ...names) => isObject(entry) && names.every((name) => typeof entry[name] === 'string');
+    switch (key) {
+      case 'namingPattern': return ['timestamp', 'title', 'firstline', 'custom'].includes(value);
+      case 'sourcePolicy': return ['never', 'explicit', 'always'].includes(value);
+      case 'buttonPosition': return ['bottom-right', 'bottom-left', 'top-right', 'top-left'].includes(value);
+      case 'privacyMode': return ['off', 'on', 'smart', true, false].includes(value);
+      case 'activeFloatingButtonPresetId': return value === null || typeof value === 'string';
+      case 'contextMenuFormats': case 'privacyPatterns': return listOf((entry) => typeof entry === 'string');
+      case 'categoryShortcuts': return listOf((entry) => texts(entry, 'id', 'name', 'format'));
+      case 'floatingButtonSlots': return listOf((entry) => texts(entry, 'type'));
+      case 'floatingButtonPresets': return listOf((entry) => texts(entry, 'id', 'name') && Array.isArray(entry.slots));
+      case 'selectionThreshold': return Number.isFinite(value) && value >= 0;
+      case 'folderPath': case 'customPattern': return typeof value === 'string';
+      default: return typeof value === 'boolean'; // all others are switches
+    }
+  },
+
+  /**
+   * Import sync data (for restore). All or nothing: one unusable value refuses
+   * the file, before anything is stored.
    */
   async importSyncData(importData) {
-    if (!importData || !importData.data) {
+    const known = importData?.data && typeof importData.data === 'object' ? this.SYNCED_KEYS.filter((key) => importData.data[key] !== undefined) : [];
+    if (!known.length || !known.every((key) => this._isUsable(key, importData.data[key]))) {
       return { success: false, error: 'Invalid import data' };
     }
 
@@ -273,7 +297,7 @@ const SyncManager = {
 
 // Initialize on load
 if (typeof window !== 'undefined') {
-  SyncManager.init();
+  SyncManager.ready = SyncManager.init();
 }
 
 // Export for modules

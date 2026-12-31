@@ -1629,5 +1629,29 @@
         "content": "$1"
       }
     }
+  },
+  "feedback_sourceOff": {
+    "message": "Die Quelle fehlt, weil sie in den Einstellungen ausgeschaltet ist.",
+    "description": "Added to a success message when the shortcut asks for the source but the setting is off"
+  },
+  "options_formatNeeded": {
+    "message": "Bitte mindestens ein Format auswählen. Es wurde nichts geändert.",
+    "description": "Error when no context menu format is ticked"
+  },
+  "options_presetSlotEmpty": {
+    "message": "Preset „$NAME$“ importiert. Button $NUMBER$ ist leer, weil es sein Kürzel hier nicht gibt.",
+    "description": "After importing a preset. $1 is the name, $2 the number of the slot",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "number": {
+        "content": "$2"
+      }
+    }
+  },
+  "shortcuts_sourceOff": {
+    "message": "Die Quelle bleibt aus, bis du sie in den Einstellungen erlaubst.",
+    "description": "Added after a shortcut with source was created while the source setting is off"
   }
 }

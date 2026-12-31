@@ -137,7 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const renderStats = (stats) => {
     const safeStats = stats || {};
     totalEl.textContent = safeStats.totalFiles ?? 0;
-    todayEl.textContent = safeStats.todayFiles ?? 0;
+    todayEl.textContent = (safeStats.todaysDate === new Date().toISOString().slice(0, 10) && safeStats.todayFiles) || 0;
     lastEl.textContent = formatRelativeTime(safeStats.lastTimestamp);
 
     const hadFocus = recentList.contains(document.activeElement);

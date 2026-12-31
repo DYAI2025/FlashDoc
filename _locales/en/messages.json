@@ -1743,5 +1743,29 @@
         "content": "$1"
       }
     }
+  },
+  "feedback_sourceOff": {
+    "message": "The source was left out because it is switched off in the settings.",
+    "description": "Added to a success message when the shortcut asks for the source but the setting is off"
+  },
+  "options_formatNeeded": {
+    "message": "Choose at least one format. Nothing was changed.",
+    "description": "Error when no context menu format is ticked"
+  },
+  "options_presetSlotEmpty": {
+    "message": "Preset \"$NAME$\" imported. Button $NUMBER$ is empty because its shortcut does not exist here.",
+    "description": "After importing a preset. $1 is the name, $2 the number of the slot",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "number": {
+        "content": "$2"
+      }
+    }
+  },
+  "shortcuts_sourceOff": {
+    "message": "The source stays off until you allow it in the settings.",
+    "description": "Added after a shortcut with source was created while the source setting is off"
   }
 }

@@ -1529,5 +1529,29 @@
         "content": "$1"
       }
     }
+  },
+  "feedback_sourceOff": {
+    "message": "La source n’a pas été ajoutée, car elle est désactivée dans les paramètres.",
+    "description": "Added to a success message when the shortcut asks for the source but the setting is off"
+  },
+  "options_formatNeeded": {
+    "message": "Choisissez au moins un format. Rien n’a été modifié.",
+    "description": "Error when no context menu format is ticked"
+  },
+  "options_presetSlotEmpty": {
+    "message": "Préréglage « $NAME$ » importé. Le bouton $NUMBER$ est vide, car son raccourci n’existe pas ici.",
+    "description": "After importing a preset. $1 is the name, $2 the number of the slot",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "number": {
+        "content": "$2"
+      }
+    }
+  },
+  "shortcuts_sourceOff": {
+    "message": "La source reste désactivée tant que vous ne l’autorisez pas dans les paramètres.",
+    "description": "Added after a shortcut with source was created while the source setting is off"
   }
 }

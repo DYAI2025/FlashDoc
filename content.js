@@ -105,20 +105,44 @@ class FlashDocContent {
       return;
     }
 
+    this.injectStyles();
+    this.startOnPage(privacyCheck.mode);
+    console.log('⚡ FlashDoc content script initialized');
+  }
+
+  // Everything that listens to the page or shows something in it starts here
+  // and ends in stopOnPage(), so that privacy mode reaches open tabs.
+  startOnPage(mode) {
+    this.privacyBlocked = false;
+    this.listeners = new AbortController();
     this.setupSelectionListener();
     this.setupKeyboardShortcuts();
-    this.injectStyles();
+    if (this.settings.showFloatingButton) this.createFloatingButton();
+    if (this.settings.showCornerBall) this.createCornerBall();
+    if (mode === 'smart') this.reportLateFrames();
+  }
 
-    if (this.settings.showFloatingButton) {
-      this.createFloatingButton();
-    }
+  stopOnPage() {
+    this.privacyBlocked = true;
+    this.listeners?.abort();
+    clearTimeout(this.selectionTimer);
+    clearTimeout(this.ballSnapBackTimer);
+    this.onSelectionCleared();
+    this.floatingButton?.remove();
+    this.floatingButton = null;
+    this.cornerBall?.remove();
+    this.cornerBall = null;
+  }
 
-    // F3: Create corner ball (separate from floating button)
-    if (this.settings.showCornerBall) {
-      this.createCornerBall();
-    }
-
-    console.log('⚡ FlashDoc content script initialized');
+  // In smart mode the worker adds FlashDoc once a tab has loaded. Frames that
+  // get their page later have to be reported.
+  reportLateFrames() {
+    let timer = null;
+    document.addEventListener('load', (e) => {
+      if (!/^i?frame$/.test(e.target.localName)) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => this.safeSendMessage({ action: 'frameLoaded' }, { retries: 0 }).catch(() => {}), 300);
+    }, { capture: true, signal: this.listeners.signal });
   }
 
   /**
@@ -129,7 +153,7 @@ class FlashDocContent {
     try {
       const response = await this.safeSendMessage({
         action: 'checkPrivacyForUrl',
-        url: window.location.href
+        url: FlashDocSelection.pageAddress(window)
       }, { retries: 1, delay: 100 });
       return response || { blocked: false, mode: 'off' };
     } catch (e) {
@@ -146,18 +170,7 @@ class FlashDocContent {
     // attach a second listener set and remove the existing button.
     if (!this.privacyBlocked || this.privacyActivated) return;
     this.privacyActivated = true;
-    this.privacyBlocked = false;
-
-    // Now initialize all the UI and listeners that were skipped
-    this.setupSelectionListener();
-    this.setupKeyboardShortcuts();
-
-    if (this.settings.showFloatingButton) {
-      this.createFloatingButton();
-    }
-    if (this.settings.showCornerBall) {
-      this.createCornerBall();
-    }
+    this.startOnPage();
 
     this.showToast('⚡ ' + this.text.activated, 'success');
     console.log('⚡ FlashDoc activated on privacy-blocked page');
@@ -191,14 +204,15 @@ class FlashDocContent {
     Object.assign(ball.style, this.ballDefaultPosition);
 
     // Drag functionality
+    const { signal } = this.listeners;
     ball.addEventListener('mousedown', (e) => this.startBallDrag(e));
-    document.addEventListener('mousemove', (e) => this.onBallDrag(e));
-    document.addEventListener('mouseup', (e) => this.endBallDrag(e));
+    document.addEventListener('mousemove', (e) => this.onBallDrag(e), { signal });
+    document.addEventListener('mouseup', (e) => this.endBallDrag(e), { signal });
 
     // Touch support
     ball.addEventListener('touchstart', (e) => this.startBallDrag(e), { passive: false });
-    document.addEventListener('touchmove', (e) => this.onBallDrag(e), { passive: false });
-    document.addEventListener('touchend', (e) => this.endBallDrag(e));
+    document.addEventListener('touchmove', (e) => this.onBallDrag(e), { passive: false, signal });
+    document.addEventListener('touchend', (e) => this.endBallDrag(e), { signal });
 
     // Pin button click
     ball.querySelector('.flashdoc-ball-pin').addEventListener('click', (e) => {
@@ -332,64 +346,65 @@ class FlashDocContent {
 
   // Advanced Selection Detection
   setupSelectionListener() {
-    let selectionTimer = null;
-    
+    const { signal } = this.listeners;
+    const isLongEnough = (text) => text.length > 0 && text.length >= this.settings.selectionThreshold;
+
+    // Using FlashDoc's own controls is not marking text.
+    const isOurs = (target) => Boolean(target.closest?.('[class^="flashdoc-"]'));
+
     // Monitor selection changes
     document.addEventListener('selectionchange', () => {
-      clearTimeout(selectionTimer);
-      
-      selectionTimer = setTimeout(() => {
+      clearTimeout(this.selectionTimer);
+
+      this.selectionTimer = setTimeout(() => {
         const selection = window.getSelection();
         const text = selection.toString().trim();
 
-        if (text.length > this.settings.selectionThreshold) {
+        if (isLongEnough(text) && !signal.aborted) {
           this.readSelection();
           this.onTextSelected(text, selection);
         } else {
           this.onSelectionCleared();
         }
       }, 200);
-    });
+    }, { signal });
 
     // Mouse up for immediate feedback
     document.addEventListener('mouseup', (e) => {
-      // Skip if clicking on our UI elements
-      if (e.target.closest('.flashdoc-floating') ||
-          e.target.closest('.flashdoc-contextual')) {
-        return;
-      }
+      if (isOurs(e.target)) return;
 
       setTimeout(() => {
         const selection = window.getSelection();
         const text = selection.toString().trim();
 
-        if (text.length > this.settings.selectionThreshold) {
+        if (isLongEnough(text) && !signal.aborted) {
           this.readSelection();
           // Use clientX/clientY for fixed positioning (viewport coordinates)
           this.showContextualButton(e.clientX, e.clientY, text);
         }
       }, 10);
-    });
+    }, { signal });
 
     // Touch support for mobile
     document.addEventListener('touchend', (e) => {
+      if (isOurs(e.target)) return;
       setTimeout(() => {
         const selection = window.getSelection();
         const text = selection.toString().trim();
 
-        if (text.length > this.settings.selectionThreshold) {
+        if (isLongEnough(text) && !signal.aborted) {
           this.readSelection();
           const touch = e.changedTouches[0];
           // Use clientX/clientY for fixed positioning (viewport coordinates)
           this.showContextualButton(touch.clientX, touch.clientY, text);
         }
       }, 100);
-    });
+    }, { signal });
   }
 
   onTextSelected(text, selection) {
     // Visual feedback
-    this.highlightSelection(selection);
+    if (this.settings.enableSmartDetection) this.highlightSelection(selection);
 
     // Update floating button
     if (this.floatingButton) {
@@ -409,6 +424,7 @@ class FlashDocContent {
     if (!captured.text.trim()) return false;
     this.selectedText = captured.text;
     this.selectedHtml = captured.html;
+    this.selectedUrl = captured.sourceUrl;
     return true;
   }
 
@@ -462,7 +478,7 @@ class FlashDocContent {
     this.hideContextualButton();
 
     if (!asked && !this.settings.showFloatingButton) return;
-    if (!this.settings.enableContextMenu) return;
+    if (!asked && !this.settings.enableContextMenu) return;
 
     const detectedType = this.detectContentType(text);
     this.currentDetectedType = detectedType; // Store for override
@@ -784,6 +800,9 @@ class FlashDocContent {
     
     const pos = positions[this.settings.buttonPosition] || positions['bottom-right'];
     Object.assign(button.style, pos);
+    // The menu opens towards the middle of the window.
+    button.classList.toggle('flashdoc-at-top', 'top' in pos);
+    button.classList.toggle('flashdoc-at-left', 'left' in pos);
     
     // Setup interactions
     const fabIcon = button.querySelector('.flashdoc-fab-icon');
@@ -836,7 +855,7 @@ class FlashDocContent {
       if (!e.target.closest('.flashdoc-floating')) {
         toggleFabMenu(false);
       }
-    });
+    }, { signal: this.listeners.signal });
     
     document.body.appendChild(button);
     this.floatingButton = button;
@@ -1008,12 +1027,19 @@ class FlashDocContent {
     return FlashDocSelection.createSelectionPayload({
       text: text || '',
       html: html || '',
-      sourceUrl: window.location.href,
+      sourceUrl: this.selectedUrl || FlashDocSelection.pageAddress(window),
       frameId: null
     });
   }
 
+  // Text kept from before the page changed its address, no longer marked.
+  forgetOldPage() {
+    if (!this.selectedText || this.selectedUrl === FlashDocSelection.pageAddress(window)) return;
+    if (!window.getSelection().toString().trim()) this.onSelectionCleared();
+  }
+
   async save(type, { prefix = null, source = false, keepSelection = false } = {}) {
+    this.forgetOldPage();
     if (!this.selectedText) {
       this.showToast(this.feedback.errorNoSelection, 'warning');
       return;
@@ -1103,7 +1129,7 @@ class FlashDocContent {
           this.showToast('⚠️ ' + this.feedback.errorNoSelection, 'warning');
         }
       }
-    });
+    }, { signal: this.listeners.signal });
   }
 
   // Message Handler
@@ -1125,22 +1151,13 @@ class FlashDocContent {
           // Re-check privacy mode — the mode or patterns might have changed
           const privacyCheck = await this.checkPrivacyMode();
           if (privacyCheck.blocked && !this.privacyActivated) {
-            // Became blocked: tear down UI
-            if (this.floatingButton) {
-              this.floatingButton.remove();
-              this.floatingButton = null;
-            }
-            if (this.cornerBall) {
-              this.cornerBall.remove();
-              this.cornerBall = null;
-            }
-            this.privacyBlocked = true;
+            if (!this.privacyBlocked) this.stopOnPage();
             return;
           }
-
-          if (!privacyCheck.blocked && this.privacyBlocked && !this.privacyActivated) {
-            // Was blocked, now unblocked: activate
-            this.activateOnPage();
+          // An activation by the user counts until the page is allowed anyway.
+          if (!privacyCheck.blocked) this.privacyActivated = false;
+          if (this.privacyBlocked) {
+            this.startOnPage(privacyCheck.mode);
             return;
           }
 
@@ -1236,6 +1253,9 @@ class FlashDocContent {
         animation: flashdoc-pulse 2s ease-in-out infinite;
       }
       
+      /* "Select all" must not take our own texts along. */
+      [class^="flashdoc-"] { user-select: none; }
+
       /* Contextual Button */
       .flashdoc-contextual {
         position: fixed;
@@ -1462,8 +1482,27 @@ class FlashDocContent {
         pointer-events: none;
         transform: scale(0.8) translateY(10px);
         transition: all 0.3s;
+        max-height: calc(100vh - 110px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 4px;
+        scrollbar-width: thin;
       }
-      
+
+      .flashdoc-at-top .flashdoc-fab-menu {
+        top: 70px;
+        bottom: auto;
+      }
+
+      .flashdoc-at-left .flashdoc-fab-menu {
+        left: 0;
+        right: auto;
+      }
+
+      .flashdoc-fab-option {
+        flex-shrink: 0;
+      }
+
       .flashdoc-fab-menu.show {
         opacity: 1;
         pointer-events: auto;

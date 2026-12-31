@@ -1529,5 +1529,29 @@
         "content": "$1"
       }
     }
+  },
+  "feedback_sourceOff": {
+    "message": "設定で出典がオフになっているため、出典は含まれていません。",
+    "description": "Added to a success message when the shortcut asks for the source but the setting is off"
+  },
+  "options_formatNeeded": {
+    "message": "形式を1つ以上選択してください。変更は保存されていません。",
+    "description": "Error when no context menu format is ticked"
+  },
+  "options_presetSlotEmpty": {
+    "message": "プリセット「$NAME$」をインポートしました。ショートカットがここに存在しないため、ボタン $NUMBER$ は空です。",
+    "description": "After importing a preset. $1 is the name, $2 the number of the slot",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "number": {
+        "content": "$2"
+      }
+    }
+  },
+  "shortcuts_sourceOff": {
+    "message": "出典は、設定で許可するまで追加されません。",
+    "description": "Added after a shortcut with source was created while the source setting is off"
   }
 }

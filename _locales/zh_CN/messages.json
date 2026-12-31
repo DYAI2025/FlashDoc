@@ -1529,5 +1529,29 @@
         "content": "$1"
       }
     }
+  },
+  "feedback_sourceOff": {
+    "message": "由于设置中已关闭来源，因此未包含来源。",
+    "description": "Added to a success message when the shortcut asks for the source but the setting is off"
+  },
+  "options_formatNeeded": {
+    "message": "请至少选择一种格式。未做任何更改。",
+    "description": "Error when no context menu format is ticked"
+  },
+  "options_presetSlotEmpty": {
+    "message": "已导入预设“$NAME$”。按钮 $NUMBER$ 为空，因为此处不存在对应的快捷方式。",
+    "description": "After importing a preset. $1 is the name, $2 the number of the slot",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "number": {
+        "content": "$2"
+      }
+    }
+  },
+  "shortcuts_sourceOff": {
+    "message": "在设置中允许之前，不会添加来源。",
+    "description": "Added after a shortcut with source was created while the source setting is off"
   }
 }

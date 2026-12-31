@@ -120,8 +120,8 @@
   function show({ code, message, url, job }) {
     drop();
     // The user may have moved on while the file was being made.
-    if (document.visibilityState !== 'visible' || location.href !== url) return false;
-    pageUrl = url;
+    if (document.visibilityState !== 'visible' || location.href.replace(/#$/, '') !== url) return false;
+    pageUrl = location.href;
     const before = document.activeElement;
     const host = document.createElement('div');
     host.id = HOST_ID;

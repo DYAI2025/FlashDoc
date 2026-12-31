@@ -64,7 +64,7 @@
     let name = '';
     let below = '';
     if (prefix && prefix.trim()) {
-      name = `${prefix.trim().replace(/[^a-z0-9_-]/gi, '_')}_save_${date}_${time}`;
+      name = `${prefix.trim().replace(/[^\p{L}\p{M}\p{N}_-]/gu, '_')}_save_${date}_${time}`;
     } else if (settings.namingPattern === 'firstline') {
       const line = text.split('\n')[0].substring(0, 50).replace(/[^a-z0-9]/gi, '_').replace(/_+/g, '_').toLowerCase().trim();
       if (line.length > 3) name = line;

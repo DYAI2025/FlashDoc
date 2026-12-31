@@ -1358,6 +1358,15 @@ body {
   border-color: var(--primary-gold);
 }
 
+.modal-error {
+  margin: 8px 0 0;
+  color: var(--danger-text);
+}
+
+.modal-error:empty {
+  display: none;
+}
+
 .modal-actions {
   display: flex;
   gap: 8px;

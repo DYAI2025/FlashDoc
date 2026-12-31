@@ -2,6 +2,7 @@
 function t(key, substitutions) {
   return window.i18n.getMessage(key, substitutions);
 }
+const { formatLabel } = window.i18n;
 
 // Label and description: contextMenu_<id>Label / contextMenu_<id>Desc, "-" in the id is "_" in the key.
 const CONTEXT_MENU_OPTIONS = [
@@ -197,20 +198,25 @@ function setupForm() {
   if (privacyModeEl) {
     privacyModeEl.addEventListener('change', () => {
       updatePrivacyStatus(privacyModeEl.value);
+      // Stored at once like the patterns: the status below says what applies.
+      saveSectionSettings('privacy');
     });
   }
 
   if (resetButton) {
     resetButton.addEventListener('click', async () => {
       if (confirm(t('options_resetConfirm'))) {
+        // Which formats were offered once is no setting: they must not come back.
+        const { offeredFormats } = await chrome.storage.sync.get('offeredFormats');
         await chrome.storage.sync.clear();
-        await chrome.storage.sync.set(DEFAULT_SETTINGS);
+        await chrome.storage.sync.set({ ...DEFAULT_SETTINGS, offeredFormats: offeredFormats || ['html-document', 'json-document'] });
         applySettings(DEFAULT_SETTINGS);
         renderSlotDropdowns();
         renderPresetSelector();
         loadShortcuts();
         loadPrivacyPatterns();
         await refreshBackgroundSettings();
+        notifyContentScripts();
         showStatusMessage(t('options_resetDone'), 'success');
       }
     });
@@ -298,9 +304,11 @@ async function saveSectionSettings(section) {
 
     case 'contextmenu':
       const selectedFormats = getSelectedContextMenuFormats(form);
-      updates = {
-        contextMenuFormats: selectedFormats.length ? selectedFormats : DEFAULT_SETTINGS.contextMenuFormats
-      };
+      if (!selectedFormats.length) {
+        showStatusMessage(t('options_formatNeeded'), 'error');
+        return;
+      }
+      updates = { contextMenuFormats: selectedFormats };
       break;
 
     case 'cornerball':
@@ -332,6 +340,7 @@ async function saveSectionSettings(section) {
     await chrome.storage.sync.set(updates);
     await refreshBackgroundSettings();
     notifyContentScripts();
+    if ('showFormatRecommendations' in updates) showRecommendationsPanel(updates.showFormatRecommendations);
     showStatusMessage(`${t('options_savedSuccess')} ✓`, 'success');
   } catch (error) {
     console.error('Failed to save section:', section, error);
@@ -409,6 +418,7 @@ function applySettings(settings) {
   if (form.trackFormatUsage) form.trackFormatUsage.checked = merged.trackFormatUsage;
   if (form.trackDetectionAccuracy) form.trackDetectionAccuracy.checked = merged.trackDetectionAccuracy;
   if (form.showFormatRecommendations) form.showFormatRecommendations.checked = merged.showFormatRecommendations;
+  showRecommendationsPanel(merged.showFormatRecommendations);
   const privacyModeSelect = document.getElementById('privacyMode');
   if (privacyModeSelect) {
     // Migration: convert old boolean to new tri-state
@@ -491,6 +501,8 @@ function showStatusMessage(message, intent = 'info') {
   }
 }
 
+const showRecommendationsPanel = (shown) => document.getElementById('recommendations-panel')?.classList.toggle('hidden', shown === false);
+
 async function loadRecommendations() {
   try {
     const stats = await chrome.storage.local.get(['stats', 'formatUsage', 'detectionAccuracy']);
@@ -550,7 +562,7 @@ function generateRecommendations(stats) {
   const unusedFormats = supportedFormats.filter(fmt => !formatUsage[fmt]);
 
   if (unusedFormats.length > 0 && totalFiles > 10) {
-    const formatList = unusedFormats.slice(0, 3).map(formatLabel).join(', ');
+    const formatList = unusedFormats.slice(0, 3).map((format) => formatLabel(format)).join(', ');
     recommendations.push({
       icon: '🆕',
       title: t('recommendations_tryNewFormats'),
@@ -710,7 +722,7 @@ async function addShortcut() {
 
   if (!nameInput || !formatSelect) return;
 
-  const name = nameInput.value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+  const name = nameInput.value.trim().replace(/[^\p{L}\p{M}\p{N}_-]/gu, '');
   const format = formatSelect.value;
   const sourceBox = document.getElementById('new-shortcut-source');
   const withSource = Boolean(sourceBox?.checked);
@@ -756,7 +768,8 @@ async function addShortcut() {
   renderShortcutList(shortcuts);
   await refreshBackgroundSettings();
   notifyContentScripts();
-  showStatusMessage(`✓ ${t('shortcuts_addedSuccess', [name, format.replace('-document', '')])}`, 'success');
+  const sourceOff = withSource && ((await chrome.storage.sync.get('sourcePolicy')).sourcePolicy || 'never') === 'never';
+  showStatusMessage(`✓ ${t('shortcuts_addedSuccess', [name, format.replace('-document', '')])}${sourceOff ? ' ' + t('shortcuts_sourceOff') : ''}`, sourceOff ? 'info' : 'success');
 }
 
 async function deleteShortcut(shortcutId) {
@@ -1194,30 +1207,29 @@ function parsePreset(text) {
       ? JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(text.slice(prefix.length)), (c) => c.charCodeAt(0))))
       : JSON.parse(text);
     const preset = { name: data.name ?? data.n, slots: data.slots ?? data.s };
-    return typeof preset.name === 'string' && preset.name.trim() && Array.isArray(preset.slots) ? preset : null;
+    const isSlot = (slot) => (slot?.type === 'format' && VALID_FORMATS.includes(slot.format)) || (slot?.type === 'shortcut' && typeof slot.shortcutId === 'string') || slot?.type === 'disabled';
+    return typeof preset.name === 'string' && preset.name.trim() && Array.isArray(preset.slots) && preset.slots.length === MAX_SLOTS && preset.slots.every(isSlot) ? preset : null;
   } catch {
     return null;
   }
 }
 
 async function importPreset(text) {
+  // The page behind the open dialog is out of reach, also for screen readers.
+  const refuse = (message) => { document.getElementById('import-error').textContent = message; return false; };
   const data = parsePreset(text);
-  if (!data) {
-    showStatusMessage(t('options_presetImportInvalid'), 'error');
-    return false;
-  }
+  if (!data) return refuse(t('options_presetImportInvalid'));
   const stored = await chrome.storage.sync.get(['floatingButtonPresets', 'categoryShortcuts']);
   const presets = stored.floatingButtonPresets || [];
-  if (presets.length >= MAX_PRESETS) {
-    showStatusMessage(t('options_presetMaxReached', [String(MAX_PRESETS)]), 'error');
-    return false;
-  }
+  if (presets.length >= MAX_PRESETS) return refuse(t('options_presetMaxReached', [String(MAX_PRESETS)]));
   const preset = normalizePreset({ ...data, name: data.name.trim(), id: `preset_${Date.now()}` }, stored.categoryShortcuts || []);
   await chrome.storage.sync.set({ floatingButtonPresets: [...presets, preset] });
   await renderPresetSelector();
   document.getElementById('preset-selector').value = preset.id;
   updatePresetButtonStates();
-  showStatusMessage(t('options_presetImported', [preset.name]), 'success');
+  const empty = preset.slots.findIndex((slot) => slot._warning);
+  if (empty < 0) showStatusMessage(t('options_presetImported', [preset.name]), 'success');
+  else showStatusMessage(t('options_presetSlotEmpty', [preset.name, String(empty + 1)]), 'info');
   return true;
 }
 
@@ -1227,6 +1239,7 @@ function setupPresetDialogs() {
   const importText = document.getElementById('import-textarea');
   document.getElementById('preset-import').addEventListener('click', () => {
     importText.value = '';
+    document.getElementById('import-error').textContent = '';
     importModal.showModal();
     importText.focus();
   });
@@ -1655,7 +1668,8 @@ function matchUrlPattern(pattern, url) {
   if (!pattern || !url) return false;
   const escaped = pattern
     .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
-    .replace(/\*/g, '.*');
+    .replace(/\*/g, '.*')
+    .replace('://.*\\.', '://(?:.*\\.)?'); // same rule as in service-worker.js
   try {
     return new RegExp('^' + escaped + '$', 'i').test(url);
   } catch (e) {
@@ -1712,11 +1726,7 @@ async function notifyContentScripts() {
 // ============================================
 
 function setupSyncUI() {
-  // Initialize Sync Manager
-  const syncStatus = SyncManager.getStatus();
-  
-  // Update sync status display
-  updateSyncStatusDisplay(syncStatus);
+  SyncManager.ready.then(() => updateSyncStatusDisplay(SyncManager.getStatus()));
   
   // Populate privacy keys
   populatePrivacyKeys();
@@ -1848,7 +1858,7 @@ async function handleForceSync() {
 
 async function handleExportSync() {
   try {
-    const data = await SyncManager.exportSyncData();
+    const data = await SyncManager.exportSyncData(DEFAULT_SETTINGS);
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     
@@ -1886,7 +1896,7 @@ async function handleImportSync() {
         await loadShortcuts();
         await loadPrivacyPatterns();
         await refreshBackgroundSettings();
-        
+        notifyContentScripts();
         showStatusMessage(t('options_importDone', [String(result.importedKeys.length)]), 'success');
       } else {
         showStatusMessage(result.error === 'Invalid import data' ? t('options_importInvalid') : t('options_importFailed', [String(result.error)]), 'error');

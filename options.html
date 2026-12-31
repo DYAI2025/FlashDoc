@@ -183,7 +183,7 @@
 
           <div class="pattern-presets" role="group" aria-labelledby="pattern-presets-label">
             <span class="preset-label" id="pattern-presets-label">__MSG_options_patternQuickAdd__</span>
-            <button type="button" class="btn secondary tiny pattern-preset" data-pattern="*://*.bank.*/*">__MSG_options_patternPresetBanking__</button>
+            <button type="button" class="btn secondary tiny pattern-preset" data-pattern="*://*bank*/*">__MSG_options_patternPresetBanking__</button>
             <button type="button" class="btn secondary tiny pattern-preset" data-pattern="*://mail.google.com/*">Gmail</button>
             <button type="button" class="btn secondary tiny pattern-preset" data-pattern="*://*.paypal.com/*">PayPal</button>
             <button type="button" class="btn secondary tiny pattern-preset" data-pattern="*://localhost:*/*">Localhost</button>
@@ -326,6 +326,7 @@
             <div class="modal-content">
               <h3 id="import-modal-title">__MSG_slots_importTitle__</h3>
               <textarea id="import-textarea" aria-labelledby="import-modal-title" placeholder="__MSG_slots_importPlaceholder__" rows="6"></textarea>
+              <p id="import-error" class="modal-error" role="alert"></p>
               <div class="modal-actions">
                 <button type="button" class="btn secondary" id="import-cancel">__MSG_slots_cancelBtn__</button>
                 <button type="button" class="btn primary" id="import-confirm">__MSG_slots_confirmImport__</button>

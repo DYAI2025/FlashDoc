@@ -49,13 +49,24 @@
   const HEADINGS = 'h1,h2,h3,h4,h5,h6';
   const TYPESET = '.katex,mjx-container';
 
+  // Frames written by their page (about:srcdoc, about:blank) have the address
+  // of the document around them.
+  const pageAddress = (win) => (/^about:/.test(win.location.href) ? win.document.baseURI : win.location.href);
+
+  // A link to the page itself is only the page's address. With parameters in
+  // it, which may be access data, its text stays and the address does not.
+  function repeatsAddress(link) {
+    const [address] = pageAddress(link.ownerDocument.defaultView).split('#');
+    return address.includes('?') && link.href.split('#')[0] === address;
+  }
+
   function copyElement(source, doc) {
     const tag = source.localName;
     const copy = doc.createElement(tag);
     for (const name of KEPT_ATTRIBUTES[tag] || []) {
       if (source.hasAttribute(name)) copy.setAttribute(name, source.getAttribute(name));
     }
-    if (tag === 'a' && source.hasAttribute('href')) copy.setAttribute('href', source.href);
+    if (tag === 'a' && source.hasAttribute('href') && !repeatsAddress(source)) copy.setAttribute('href', source.href);
     if (tag === 'pre' || tag === 'code') {
       const language = /(?:^|\s)(?:language|lang|highlight-source)-([\w+#.-]+)/.exec(source.getAttribute('class') || '');
       if (language) copy.setAttribute('class', 'language-' + language[1]);
@@ -283,7 +294,9 @@
         for (const cell of row.cells) {
           if (styleOf(cell).display === 'none') continue;
           while (places[y][x]) x++;
-          const height = Math.min(cell.rowSpan || rows.length, rows.length - y);
+          // A cell never reaches beyond its group (thead, tbody, tfoot).
+          const group = rows.slice(y).filter((other) => other.parentElement === row.parentElement).length;
+          const height = Math.min(cell.rowSpan || group, group);
           const entry = { cell, x, y, width: Math.min(cell.colSpan, 50), copy: copyNode(cell, false) };
           for (let dy = 0; dy < height; dy++) for (let dx = 0; dx < entry.width; dx++) places[y + dy][x + dx] ||= entry;
           entry.height = height;
@@ -349,7 +362,10 @@
       if (isCodeBlock(node, style)) { wrap(inert.createElement('pre')); break; }
       if (!pre && !INLINE_CONTEXT.has(node.localName) && style.display !== 'inline') break;
     }
-    if (!pre && keepsBlanks(rootStyle) && content.firstChild.localName !== 'pre') wrap(inert.createElement('div')).setAttribute('style', 'white-space:pre-wrap');
+    // Dragging over a heading marks the text inside it, a triple click the heading.
+    const heading = root.closest(HEADINGS);
+    if (heading && !isCut(heading) && !content.querySelector(HEADINGS)) wrap(copyElement(heading, inert));
+    if (!pre && !heading && keepsBlanks(rootStyle) && content.firstChild.localName !== 'pre') wrap(inert.createElement('div')).setAttribute('style', 'white-space:pre-wrap');
     const holder = inert.createElement('div');
     holder.appendChild(content);
     for (const list of holder.querySelectorAll('ol')) {
@@ -408,7 +424,7 @@
         html = '';
       }
     }
-    return { text, html, sourceUrl: win.location.href, focus };
+    return { text, html, sourceUrl: pageAddress(win), focus };
   }
 
   // Picks the frame the user is working in. An inactive neighbour frame is
@@ -426,6 +442,7 @@
 
   globalThis.FlashDocSelection = Object.freeze({
     captureFromWindow,
+    pageAddress,
     pickActiveFrame,
     createSelectionPayload,
     withRuntimeContext,
