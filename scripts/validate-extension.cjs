@@ -189,7 +189,7 @@ for (const f of [...runtimeFiles].filter((f) => f.endsWith('.js'))) {
 }
 
 // Whole directories that must ship
-for (const dir of ['_locales', 'lib', 'privacy']) {
+for (const dir of ['_locales', 'lib', 'export', 'privacy']) {
   const p = path.join(ROOT, dir);
   if (!fs.existsSync(p)) continue;
   const walk = (d) => {

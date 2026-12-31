@@ -91,7 +91,7 @@ const NEIGHBOURS = ['Pixel', '2.4', 'Offen', 'Bestanden', 'Gerät', 'Version', '
   test('B/md without HTML invents no heading and repeats nothing', async () => {
     assert.equal((await produceText({ text: B.text, html: '' }, 'md')).trim(), 'iPhone 15');
   });
-  for (const format of ['md', 'txt', 'html', 'json', 'docx', 'pdf']) {
+  for (const format of ['md', 'txt', 'html', 'html-document', 'json-document', 'docx', 'pdf']) {
     test(`B/${format} contains no neighbouring cell`, async () => {
       const bytes = await produce(B, format);
       const text = format === 'docx' ? readDocx(bytes).text : format === 'pdf' ? (await parsePdf(bytes)).text : bytes.toString('utf8');
@@ -99,6 +99,10 @@ const NEIGHBOURS = ['Pixel', '2.4', 'Offen', 'Bestanden', 'Gerät', 'Version', '
       for (const word of NEIGHBOURS) assert.ok(!text.includes(word), `neighbour "${word}" leaked: ${text}`);
     });
   }
+
+  test('B/json: a marked word is no JSON data, so no file is made', async () => {
+    await assert.rejects(produce(B, 'json'), (error) => error.code === 'errorJson');
+  });
 
   const result = await contract.run();
   process.exit(result.failed ? 1 : 0);

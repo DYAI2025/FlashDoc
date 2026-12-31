@@ -4,7 +4,8 @@ const CONTEXT_MENU_OPTIONS = [
   { id: 'md', label: 'Markdown (.md)', description: 'Lightweight formatted docs', emoji: '📝' },
   { id: 'docx', label: 'Word (.docx)', description: 'Microsoft Word documents', emoji: '📜' },
   { id: 'html-document', label: 'HTML document (.html)', description: 'Reading page for the browser', emoji: '🌐' },
-  { id: 'json', label: 'JSON (.json)', description: 'APIs and structured data', emoji: '🧩' },
+  { id: 'json-document', label: 'JSON document (.json)', description: 'Marked content as structured blocks', emoji: '🧩' },
+  { id: 'json', label: 'JSON data (.json)', description: 'Checks and formats valid JSON', emoji: '🧩' },
   { id: 'js', label: 'JavaScript (.js)', description: 'Browser and Node snippets', emoji: '🟡' },
   { id: 'ts', label: 'TypeScript (.ts)', description: 'Typed code blocks', emoji: '🔵' },
   { id: 'py', label: 'Python (.py)', description: 'Scripts & notebooks', emoji: '🐍' },
@@ -24,7 +25,7 @@ const CONTEXT_MENU_OPTIONS = [
 const MAX_SHORTCUTS = 10;
 const MAX_SLOTS = 5;
 const MAX_PRESETS = 5;
-const VALID_FORMATS = ['txt', 'md', 'docx', 'pdf', 'html-document', 'json', 'js', 'ts', 'py', 'html', 'css', 'yaml', 'sql', 'sh', 'xml', 'csv', 'saveas'];
+const VALID_FORMATS = ['txt', 'md', 'docx', 'pdf', 'html-document', 'json-document', 'json', 'js', 'ts', 'py', 'html', 'css', 'yaml', 'sql', 'sh', 'xml', 'csv', 'saveas'];
 
 const DEFAULT_SLOTS = [
   { type: 'format', format: 'txt' },
@@ -622,7 +623,7 @@ function renderShortcutList(shortcuts = []) {
   }
 
   const formatEmojis = {
-    txt: '📄', md: '📝', docx: '📜', pdf: '📕', json: '🧩',
+    txt: '📄', md: '📝', docx: '📜', pdf: '📕', json: '🧩', 'json-document': '🧩',
     js: '🟡', ts: '🔵', py: '🐍', html: '🌐', 'html-document': '🌐', css: '🎨',
     yaml: '🧾', sql: '📑', sh: '⚙️'
   };
@@ -913,7 +914,7 @@ function setupSlotConfiguration() {
 }
 
 const FORMAT_EMOJIS = {
-  txt: '📄', md: '📝', docx: '📜', pdf: '📕', json: '🧩',
+  txt: '📄', md: '📝', docx: '📜', pdf: '📕', json: '🧩', 'json-document': '🧩',
   js: '🟡', ts: '🔵', py: '🐍', html: '🌐', 'html-document': '🌐', css: '🎨',
   yaml: '🧾', sql: '📑', sh: '⚙️', xml: '📰', csv: '📊', saveas: '📁'
 };

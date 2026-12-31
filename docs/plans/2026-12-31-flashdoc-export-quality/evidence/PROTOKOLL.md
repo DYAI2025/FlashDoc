@@ -248,3 +248,23 @@ Ticket: [FLAS-30](https://dyai2026.atlassian.net/browse/FLAS-30). ZIP sha256 `93
 - Wer alle Formate im Menü hatte, sieht das neue Format einmalig zusätzlich. Eine eigene Auswahl bleibt unverändert.
 - Umbenannt: „HTML (.html)“ heißt jetzt „HTML-Quelltext (.html)“, in allen sieben Sprachen.
 - Nicht geprüft: Firefox, Safari, Drucker.
+
+## I08 · JSON-Daten und JSON-Dokument getrennt
+
+Tickets: [FLAS-31](https://dyai2026.atlassian.net/browse/FLAS-31), Fehlerfall für [FLAS-23](https://dyai2026.atlassian.net/browse/FLAS-23). ZIP sha256 `ba6861ecbbd5d5b0fa05fc87b8632054b1ea77cca84d28a50ab417a37bbc5a71`
+
+**Vorher:** „JSON“ speicherte jeden beliebigen Text mit der Endung `.json`. Der neue Vertragstest lief rot (11 von 12).
+
+**Jetzt:** `json` prüft und formatiert Daten, ohne sie einzulesen (`export/json.js`). `json-document` gibt das Modell aus, Schema: `export/document.schema.json` (liegt im ZIP).
+
+| Kriterium | Ergebnis | Beleg |
+|---|---|---|
+| Nur Leerraum außerhalb von Strings ändert sich | PASS | Fall J zeichengenau, 20.000 Zufallseingaben gegen `JSON.parse` und Tokenvergleich |
+| Skalare, leere Container, ungültige Eingaben | PASS | 32 ungültige Eingaben ohne Datei |
+| Fehler mit Zeile und Spalte, Auswahl: Text, Dokument, Kopieren | PASS | echter Browser, 14/14 |
+| Dokument nach Schema, FLAS-26-Struktur, keine Quelle, kein Seiten-HTML | PASS | ajv 8, streng |
+| Leere Auswahl und abgebrochene Eingabe ohne Erfolg | PASS | Browser, Zähler unverändert |
+
+- Alle übrigen Suiten am selben ZIP Exit 0. `export-contract-test.cjs` lief zuerst rot: Er erwartete „iPhone 15“ als JSON-Datei. Das widerspricht I08. Der Test prüft jetzt die Ablehnung und zusätzlich beide neuen Formate (20/20).
+- Geändertes Verhalten für Bestandsnutzer: Automatisch erkanntes JSON wird jetzt eingerückt gespeichert. Ungültiges JSON ergibt keine `.json`-Datei mehr.
+- `validate-extension.cjs` liefert jetzt den ganzen Ordner `export/` aus.

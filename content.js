@@ -39,13 +39,13 @@ class FlashDocContent {
     };
     // v3.2: Format icons and labels for dynamic slots
     this.FORMAT_ICONS = {
-      txt: '📄', md: '📝', docx: '📜', pdf: '📕', json: '🧩',
+      txt: '📄', md: '📝', docx: '📜', pdf: '📕', json: '🧩', 'json-document': '🧩',
       js: '🟡', ts: '🔵', py: '🐍', html: '🌐', 'html-document': '🌐', css: '🎨',
       yaml: '🧾', sql: '📑', sh: '⚙️', xml: '📰', csv: '📊', saveas: '📁'
     };
     this.FORMAT_LABELS = {
-      txt: 'Text', md: 'Markdown', docx: 'Word', pdf: 'PDF', json: 'JSON',
-      js: 'JavaScript', ts: 'TypeScript', py: 'Python', html: 'HTML source', 'html-document': 'HTML', css: 'CSS',
+      txt: 'Text', md: 'Markdown', docx: 'Word', pdf: 'PDF', json: 'JSON data', 'json-document': 'JSON document',
+      js: 'JavaScript', ts: 'TypeScript', py: 'Python', html: 'HTML source', 'html-document': 'HTML document', css: 'CSS',
       yaml: 'YAML', sql: 'SQL', sh: 'Shell', xml: 'XML', csv: 'CSV', saveas: 'Save As'
     };
     this.stats = { totalSaves: 0 };
@@ -633,7 +633,7 @@ class FlashDocContent {
     if (shortcuts.length === 0) return '';
 
     const formatEmojis = {
-      txt: '📄', md: '📝', docx: '📜', pdf: '📕', json: '🧩',
+      txt: '📄', md: '📝', docx: '📜', pdf: '📕', json: '🧩', 'json-document': '🧩',
       js: '🟡', ts: '🔵', py: '🐍', html: '🌐', 'html-document': '🌐', css: '🎨',
       yaml: '🧾', sql: '📑', sh: '⚙️'
     };

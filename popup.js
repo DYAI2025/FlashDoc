@@ -114,7 +114,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const FORMAT_ICONS = {
-    txt: '📄', md: '📝', docx: '📜', pdf: '📕', json: '🧩',
+    txt: '📄', md: '📝', docx: '📜', pdf: '📕', json: '🧩', 'json-document': '🧩',
     js: '🟡', ts: '🔵', py: '🐍', html: '🌐', 'html-document': '🌐', css: '🎨',
     yaml: '🧾', csv: '📊', sql: '🗄️', sh: '⚙️', xml: '📰',
     label: '🏷️', auto: '🎯'

@@ -48,6 +48,7 @@ jobs:
           node scripts/markdown-contract-test.cjs "$RUNNER_TEMP/flashdoc-zip"
           node scripts/pdf-contract-test.cjs "$RUNNER_TEMP/flashdoc-zip"
           node scripts/markdown-roundtrip-contract-test.cjs "$RUNNER_TEMP/flashdoc-zip"
+          node scripts/json-contract-test.cjs "$RUNNER_TEMP/flashdoc-zip"
 
       - name: Document model on the extracted ZIP
         run: node scripts/document-model-test.cjs "$RUNNER_TEMP/flashdoc-zip"
@@ -82,6 +83,12 @@ jobs:
           FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
           FLASHDOC_TEST_DEPS: ${{ runner.temp }}/flashdoc-deps/node_modules
         run: node scripts/html-document-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
+
+      - name: JSON data and JSON document
+        env:
+          FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
+          FLASHDOC_TEST_DEPS: ${{ runner.temp }}/flashdoc-deps/node_modules
+        run: node scripts/json-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
 
       - name: Content privacy browser E2E
         env:

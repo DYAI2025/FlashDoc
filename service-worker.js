@@ -9,6 +9,7 @@ importScripts('./export/document-model.js');
 importScripts('./export/render-markdown.js');
 importScripts('./export/render-pdf.js');
 importScripts('./export/render-html.js');
+importScripts('./export/json.js');
 
 // Shared detection helpers (also used in content script and tests)
 try {
@@ -750,8 +751,8 @@ const INTERRUPT_CODES = {
 };
 
 class SaveFailure extends Error {
-  constructor(code, state = 'rejected') {
-    super(translate('feedback_' + code));
+  constructor(code, state = 'rejected', args) {
+    super(translate('feedback_' + code, args));
     this.name = 'SaveFailure';
     this.code = code;
     this.state = code === 'cancelled' ? 'cancelled' : state;
@@ -764,7 +765,8 @@ const CONTEXT_MENU_ITEMS = [
   { id: 'md', title: '\uD83D\uDCDD Save as .md' },
   { id: 'docx', title: '\uD83D\uDCDC Save as .docx' },
   { id: 'html-document', title: '\uD83C\uDF10 Save as HTML document' },
-  { id: 'json', title: '\uD83D\uDCCB Save as .json' },
+  { id: 'json-document', title: '\uD83D\uDCCB Save as JSON document' },
+  { id: 'json', title: '\uD83D\uDCCB Save as .json (data)' },
   { id: 'js', title: '\uD83D\uDFE8 Save as .js' },
   { id: 'ts', title: '\uD83D\uDD35 Save as .ts' },
   { id: 'py', title: '\uD83D\uDC0D Save as .py' },
@@ -782,8 +784,9 @@ const CONTEXT_MENU_ITEMS = [
 
 const DEFAULT_CONTEXT_MENU_FORMATS = CONTEXT_MENU_ITEMS.map(item => item.id);
 
-// Formats that render the document model; "html" alone means source text.
-const DOCUMENT_FORMATS = { 'html-document': 'html' };
+// Formats that render the document model. "html" alone means source text and
+// "json" alone means data.
+const DOCUMENT_FORMATS = { 'html-document': 'html', 'json-document': 'json' };
 
 // Runs the shared capture (selection-payload.js) in the given frames. The file
 // is injected first because privacy mode may have kept it off the page.
@@ -1291,6 +1294,7 @@ class FlashDoc {
       } catch (error) {
         // Messages of libraries can quote content; the type is enough here.
         console.error('Creating the file failed:', error?.name);
+        if (error?.code === 'errorJson') throw new SaveFailure('errorJson', 'rejected', [String(error.line), String(error.column)]);
         throw new SaveFailure('errorRender');
       }
 
@@ -1506,6 +1510,15 @@ class FlashDoc {
       return { blob: new Blob([markup], { type: mimeType }), mimeType };
     }
 
+    // Data keeps every token. Invalid data is an error the user decides about.
+    if (extension === 'json' || extension === 'json-document') {
+      const json = extension === 'json'
+        ? FlashDocJson.formatData(content)
+        : FlashDocJson.renderDocument(FlashDocDocument.fromSelection({ text: content, html }));
+      const mimeType = 'application/json;charset=utf-8';
+      return { blob: new Blob([json], { type: mimeType }), mimeType };
+    }
+
     if (extension === 'docx') {
       // Note: createDocxBlob is now async, caller must await
       const docxBlob = await this.createDocxBlob(content, html);
@@ -1520,7 +1533,6 @@ class FlashDoc {
       'js': 'text/javascript;charset=utf-8',
       'ts': 'text/typescript;charset=utf-8',
       'tsx': 'text/typescript;charset=utf-8',
-      'json': 'application/json;charset=utf-8',
       'html': 'text/html;charset=utf-8',
       'css': 'text/css;charset=utf-8',
       'xml': 'application/xml;charset=utf-8',

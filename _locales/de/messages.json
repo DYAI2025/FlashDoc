@@ -872,11 +872,11 @@
     "description": "DOCX description (DE)"
   },
   "contextMenu_jsonLabel": {
-    "message": "JSON (.json)",
+    "message": "JSON-Daten (.json)",
     "description": "JSON label (DE)"
   },
   "contextMenu_jsonDesc": {
-    "message": "APIs und strukturierte Daten",
+    "message": "Prüft und formatiert gültiges JSON",
     "description": "JSON description (DE)"
   },
   "contextMenu_jsLabel": {
@@ -1006,5 +1006,35 @@
   "exportOpen": {
     "message": "Offen",
     "description": "HTML document: spoken state of an open task"
+  },
+  "contextMenu_json_documentLabel": {
+    "message": "JSON-Dokument (.json)",
+    "description": "Format name: document as JSON"
+  },
+  "contextMenu_json_documentDesc": {
+    "message": "Markierter Inhalt als geordnete Bausteine",
+    "description": "Short explanation of that format"
+  },
+  "feedback_errorJson": {
+    "message": "Das ist kein gültiges JSON. Fehler in Zeile $LINE$, Spalte $COLUMN$ der Auswahl. Korrigiere die Stelle und markiere neu.",
+    "description": "Marked text is not valid JSON; the choices follow as buttons",
+    "placeholders": {
+      "line": {
+        "content": "$1",
+        "example": "3"
+      },
+      "column": {
+        "content": "$2",
+        "example": "14"
+      }
+    }
+  },
+  "feedback_text": {
+    "message": "Als Text speichern",
+    "description": "Button: save the marked characters as a text file"
+  },
+  "feedback_document": {
+    "message": "Als JSON-Dokument speichern",
+    "description": "Button: save the selection as structured JSON document"
   }
 }

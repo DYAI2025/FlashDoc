@@ -47,13 +47,13 @@
 
   const busy = (on) => { for (const button of current.buttons.children) if (button.dataset.act !== 'close') button.disabled = on; };
 
-  async function retry() {
+  async function save(changes) {
     const shown = current;
     busy(true);
     say(text('busy'));
     let response = null;
     let code = 'errorUnknown';
-    try { response = await chrome.runtime.sendMessage({ action: 'saveContent', ...shown.job }); }
+    try { response = await chrome.runtime.sendMessage({ action: 'saveContent', ...shown.job, ...changes }); }
     catch { if (!globalThis.chrome?.runtime?.id) code = 'errorUnavailable'; }
     if (current !== shown) return; // closed meanwhile, or replaced by the next failure
     if (response?.success) return finish(response.message || '');
@@ -90,7 +90,15 @@
     if (copied) finish(text('copied')); else say(text('copyFailed'));
   }
 
-  const ACTIONS = { retry, copy, close: drop };
+  const ACTIONS = {
+    retry: () => save(),
+    // The marked characters as they are, without a detour through the HTML.
+    text: () => save({ type: 'txt', selection: { ...current.job.selection, html: '' } }),
+    document: () => save({ type: 'json-document' }),
+    copy, close: drop
+  };
+  // Invalid data fails again in the same way, so a retry is not offered.
+  const CHOICES = { errorJson: ['text', 'document', 'copy', 'close'] };
 
   // While a modal dialog of the page is open, only its content can be used. The
   // message goes inside and moves out again when the dialog is closed.
@@ -122,7 +130,7 @@
     hint.className = 'hint';
     hint.textContent = text('keep');
     const buttons = document.createElement('div');
-    for (const act of ['retry', 'copy', 'close']) {
+    for (const act of CHOICES[code] || ['retry', 'copy', 'close']) {
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.act = act;

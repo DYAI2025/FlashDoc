@@ -470,11 +470,11 @@
     "description": "DOCX description (ZH)"
   },
   "contextMenu_jsonLabel": {
-    "message": "JSON (.json)",
+    "message": "JSON数据 (.json)",
     "description": "JSON label (ZH)"
   },
   "contextMenu_jsonDesc": {
-    "message": "API和结构化数据",
+    "message": "检查并格式化有效的JSON",
     "description": "JSON description (ZH)"
   },
   "contextMenu_jsLabel": {
@@ -604,5 +604,35 @@
   "exportOpen": {
     "message": "未完成",
     "description": "HTML document: spoken state of an open task"
+  },
+  "contextMenu_json_documentLabel": {
+    "message": "JSON文档 (.json)",
+    "description": "Format name: document as JSON"
+  },
+  "contextMenu_json_documentDesc": {
+    "message": "将所选内容保存为结构化块",
+    "description": "Short explanation of that format"
+  },
+  "feedback_errorJson": {
+    "message": "这不是有效的JSON。问题位于所选内容的第$LINE$行第$COLUMN$列。请更正后重新选择。",
+    "description": "Marked text is not valid JSON; the choices follow as buttons",
+    "placeholders": {
+      "line": {
+        "content": "$1",
+        "example": "3"
+      },
+      "column": {
+        "content": "$2",
+        "example": "14"
+      }
+    }
+  },
+  "feedback_text": {
+    "message": "保存为文本",
+    "description": "Button: save the marked characters as a text file"
+  },
+  "feedback_document": {
+    "message": "保存为JSON文档",
+    "description": "Button: save the selection as structured JSON document"
   }
 }
