@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "blocks": [
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Release-Check für die mobile App"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Vor der Freigabe prüfen wir "
+        },
+        {
+          "text": "zwei Geräte",
+          "bold": true
+        },
+        {
+          "text": ". Die Kriterien stehen im "
+        },
+        {
+          "text": "Testleitfaden",
+          "href": "https://example.org/leitfaden"
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "columns": [
+        "Gerät",
+        "Version",
+        "Ergebnis"
+      ],
+      "rows": [
+        [
+          "Pixel 8",
+          "2.4.1",
+          "Bestanden"
+        ],
+        [
+          "iPhone 15",
+          "2.4.0",
+          "Offen"
+        ]
+      ]
+    },
+    {
+      "type": "quote",
+      "text": "Die Freigabe wartet auf den zweiten Test."
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "Test wiederholen"
+    },
+    {
+      "type": "orderedList",
+      "start": 3,
+      "items": [
+        "Testgerät verbinden.",
+        "Prüflauf starten."
+      ]
+    },
+    {
+      "type": "code",
+      "text": "npm run test:mobile -- --device ios"
+    }
+  ]
+}

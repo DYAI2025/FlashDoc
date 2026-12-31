@@ -106,3 +106,8 @@ TypeScript/JavaScript detection explicitly checks `hasHTMLStructure()` first to 
 ## Extension Settings (chrome.storage.sync)
 
 Key settings: `folderPath`, `namingPattern`, `organizeByType`, `showFloatingButton`, `showCornerBall`, `contextMenuFormats`, `categoryShortcuts`, `privacyMode` ('off'|'on'|'smart'), `privacyPatterns` (URL glob array)
+
+
+## Export Quality Implementation (2026-12-31)
+
+For the export-quality work, read the [implementation order and acceptance criteria](docs/plans/2026-12-31-flashdoc-export-quality/FlashDoc-Claude-Code.md). Start with iteration I00. The [handoff index](docs/plans/2026-12-31-flashdoc-export-quality/README.md) contains the before/after PDF, selection fixture and four example outputs. Example outputs are design references, not runtime test evidence.
