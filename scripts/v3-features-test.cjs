@@ -16,7 +16,6 @@
  *
  * And v3.2 features:
  * - Horizontal rule support in PDF/DOCX
- * - PDF special character fallback (sanitizeTextForPdf)
  * - Corner ball disabled by default
  */
 

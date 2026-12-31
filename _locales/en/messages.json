@@ -7,6 +7,14 @@
     "message": "⚡ Select → Save → Done. Instant file creation from any text. PDF, Markdown, Code, YAML - all formats, zero friction.",
     "description": "Extension description"
   },
+  "exportContinued": {
+    "message": "(continued)",
+    "description": "Marks a table cell in a PDF that began on the page before"
+  },
+  "exportMissingGlyphs": {
+    "message": "Characters without a glyph in this PDF: $1. They are printed as Unicode numbers, for example $2. Save the selection as Markdown to keep them unchanged.",
+    "description": "Notice at the top of a PDF; $1 is a number, $2 an example such as [U+0928]"
+  },
   "exportMergedCells": {
     "message": "Merged cells (rows × columns)",
     "description": "Note below an exported table whose merged cells the format cannot show"

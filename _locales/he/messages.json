@@ -7,6 +7,14 @@
     "message": "⚡ בחר → שמור → סיום. יצירת קבצים מיידית מכל טקסט.",
     "description": "Extension description (HE)"
   },
+  "exportContinued": {
+    "message": "(המשך)",
+    "description": "Marks a table cell in a PDF that began on the page before"
+  },
+  "exportMissingGlyphs": {
+    "message": "תווים ללא צורה בקובץ PDF זה: $1. הם מופיעים כמספר Unicode, למשל $2. כדי לשמור אותם ללא שינוי, שמרו את הבחירה כ-Markdown.",
+    "description": "Notice at the top of a PDF; $1 is a number, $2 an example such as [U+0928]"
+  },
   "exportMergedCells": {
     "message": "תאים ממוזגים (שורות × עמודות)",
     "description": "Note below an exported table whose merged cells the format cannot show"

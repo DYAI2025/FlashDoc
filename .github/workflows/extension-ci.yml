@@ -46,6 +46,7 @@ jobs:
           bash scripts/install-test-deps.sh "$RUNNER_TEMP/flashdoc-deps"
           node scripts/export-contract-test.cjs "$RUNNER_TEMP/flashdoc-zip"
           node scripts/markdown-contract-test.cjs "$RUNNER_TEMP/flashdoc-zip"
+          node scripts/pdf-contract-test.cjs "$RUNNER_TEMP/flashdoc-zip"
           node scripts/markdown-roundtrip-contract-test.cjs "$RUNNER_TEMP/flashdoc-zip"
 
       - name: Document model on the extracted ZIP

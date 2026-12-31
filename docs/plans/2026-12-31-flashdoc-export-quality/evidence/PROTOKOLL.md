@@ -146,3 +146,39 @@ Vorher rot: 33 von 41 Vertragsfällen und die sechs Fälle A/B aus I00. Der Zufa
 | Zielansicht: gerendertes GFM in Chromium, Sichtprüfung A und D | – | Tabelle, Link, Start 3, Aufgabenstatus sichtbar | integration |
 
 Abnahme I04: PASS. Offen: Ansicht in Obsidian oder auf github.com nicht geprüft. TXT und DOCX nutzen weiter den bisherigen Weg.
+
+## I05 · PDF
+
+Tickets: [FLAS-29](https://dyai2026.atlassian.net/browse/FLAS-29), [FLAS-26](https://dyai2026.atlassian.net/browse/FLAS-26). ZIP-SHA-256 `ee1c378a56f4d9302dbb8aa80e1fdcd09a304174878f1eabbbdffd14f602a0d8`.
+
+- Neuer Renderer `export/render-pdf.js` auf dem Dokumentmodell. Alter PDF-Weg samt `sanitizeTextForPdf` (ASCII-Ersetzung), `PdfRenderer` und `PdfListContext` ist entfernt.
+- Umbruch: Tabellenkopf auf jeder Seite, Zeilen bleiben zusammen, überhohe Zeilen laufen mit Markierung weiter, Überschriften nie allein am Seitenende, Seitenzahlen ab zwei Seiten. Umgebrochener Code trägt einen gezeichneten Haken am Rand, der beim Kopieren nicht mitkommt.
+- Zu breite Tabellen erscheinen je Zeile als Liste „Spalte, Wert“.
+
+**Zeichenabdeckung (geprüft):** Latein mit Umlauten, Griechisch, Kyrillisch, €, Pfeile, Häkchen, Mathematik, Rahmenzeichen, Hebräisch (von rechts nach links), Japanisch (5.560 von 6.879 JIS-Zeichen allein in der japanischen Schrift, Rest teilweise über andere), Emoji einfarbig.
+**Nicht abgedeckt:** Arabisch, indische Schriften, Thai, Koreanisch und ein großer Teil des vereinfachten Chinesisch (2.849 von 6.763 GB2312-Zeichen vorhanden). Diese Zeichen stehen als `[U+XXXX]` im Text, oben im PDF steht ein Hinweis mit Verweis auf Markdown. Zusammengesetzte Emoji erscheinen als Einzelzeichen, Hauttöne entfallen.
+
+| Schrift (lokal, `lib/fonts/`) | Lizenz | Bytes |
+|---|---|---|
+| Noto Sans (4 Schnitte), Noto Sans Mono (2) | OFL 1.1 | 1.553.380 |
+| DejaVu Sans, Symbole und Hebräisch | Bitstream Vera | 234.848 |
+| M PLUS 1p, Japanisch | OFL 1.1 | 1.306.848 |
+| Noto Emoji | OFL 1.1 | 778.580 |
+
+Lizenztexte in `lib/fonts/LICENSES.txt`, nachbaubar mit `scripts/build-fonts.py`. Paketgröße jetzt 2,75 MB, davon rund 2,3 MB Schriften. Laufzeit in Node: Fall A 0,1 s, 3.000 Tabellenzeilen 0,9 s.
+
+Vorher rot: 31 von 39 Fällen. Der Zufallstest fand einen Absturz bei hebräischen Listenpunkten (behoben).
+
+| Prüfung am ZIP | Exit | Ergebnis | Klasse |
+|---|---|---|---|
+| `pdf-contract-test.cjs` (pdf.js) | 0 | 43/43, einmalig 600 Zufallsdokumente | integration |
+| `export-contract-test.cjs` | 0 | 18/18, kein bekannt roter Fall mehr | integration |
+| Schreibrichtung gegen python-bidi 0.7.0 | 0 | 800/800 | integration |
+| Sichtprüfung `i05/fall-a.png`, `i05/mehrseitig.png`, `i05/zeichen.png` | – | Zuordnung, Umbruch, Glyphen in Ordnung | integration |
+| alle übrigen Suiten | 0 | grün | gemischt |
+
+**Geänderte Alttests:** Suite 7 (`PdfListContext`) entfiel mit dem Modul, dieselben Regeln prüft `pdf-contract-test.cjs` an echten Dateien.
+
+**Unterschiede zur Vorlage:** Noto Sans statt DM Sans/Inter, heller statt dunkler Codeblock (druckfreundlich), kein Zierstrich, keine Fußzeile bei einer Seite.
+
+Abnahme I05: PASS. Offen: Ansicht in Acrobat und Drucker nicht geprüft.

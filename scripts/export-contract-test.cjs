@@ -66,15 +66,15 @@ const NEIGHBOURS = ['Pixel', '2.4', 'Offen', 'Bestanden', 'Gerät', 'Version', '
 
   // ---- Case A, PDF ------------------------------------------------------
   const pdfA = await parsePdf(await produce(A, 'pdf'));
-  test('A/pdf table rows are readable on one line each', { red: 'I05' }, () => {
+  test('A/pdf table rows are readable on one line each', () => {
     for (const row of ['Gerät Version Ergebnis', 'Pixel 8 2.4.1 Bestanden', 'iPhone 15 2.4.0 Offen']) {
       assert.ok(pdfA.lines.includes(row), `missing row "${row}" in ${JSON.stringify(pdfA.lines)}`);
     }
   });
-  test('A/pdf link is a clickable annotation', { red: 'I05' }, () => {
+  test('A/pdf link is a clickable annotation', () => {
     assert.deepEqual(pdfA.links.map((l) => l.url), ['https://example.org/leitfaden']);
   });
-  test('A/pdf list numbers are 3 and 4', { red: 'I05' }, () => {
+  test('A/pdf list numbers are 3 and 4', () => {
     assert.ok(pdfA.lines.includes('3. Testgerät verbinden.'), JSON.stringify(pdfA.lines));
     assert.ok(pdfA.lines.includes('4. Prüflauf starten.'), JSON.stringify(pdfA.lines));
   });

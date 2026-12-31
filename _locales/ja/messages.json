@@ -7,6 +7,14 @@
     "message": "⚡ 選択 → 保存 → 完了。任意テキストから即座にファイルを作成。",
     "description": "Extension description (JA)"
   },
+  "exportContinued": {
+    "message": "（続き）",
+    "description": "Marks a table cell in a PDF that began on the page before"
+  },
+  "exportMissingGlyphs": {
+    "message": "この PDF で表示できない文字: $1。Unicode 番号で表示されています（例: $2）。変更せずに残すには、選択範囲を Markdown で保存してください。",
+    "description": "Notice at the top of a PDF; $1 is a number, $2 an example such as [U+0928]"
+  },
   "exportMergedCells": {
     "message": "結合セル（行 × 列）",
     "description": "Note below an exported table whose merged cells the format cannot show"

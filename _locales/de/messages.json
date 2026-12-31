@@ -7,6 +7,14 @@
     "message": "⚡ Select → Save → Done. Instant file creation from any text. PDF, Markdown, Code, YAML - all formats, zero friction.",
     "description": "Extension description (DE)"
   },
+  "exportContinued": {
+    "message": "(Fortsetzung)",
+    "description": "Marks a table cell in a PDF that began on the page before"
+  },
+  "exportMissingGlyphs": {
+    "message": "Zeichen ohne Schriftbild in diesem PDF: $1. Sie stehen als Unicode-Nummer im Text, zum Beispiel $2. Als Markdown gespeichert bleiben sie unverändert.",
+    "description": "Notice at the top of a PDF; $1 is a number, $2 an example such as [U+0928]"
+  },
   "exportMergedCells": {
     "message": "Verbundene Zellen (Zeilen × Spalten)",
     "description": "Note below an exported table whose merged cells the format cannot show"

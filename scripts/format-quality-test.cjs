@@ -49,7 +49,7 @@ const swSource = fs.readFileSync(path.join(__dirname, '..', 'service-worker.js')
 
 // Extract everything from start of file to "END FORMATTING ENGINE v2"
 // This includes: EntityDecoder, HtmlTokenizer, BlockBuilder, DocxRenderer,
-// PdfListContext, PdfRenderer, PlainTextStructurer, HtmlToMarkdown
+// PlainTextStructurer
 const endMarker = '// END FORMATTING ENGINE v2';
 const endIdx = swSource.indexOf(endMarker);
 if (endIdx === -1) {
@@ -77,7 +77,7 @@ const wrappedCode = `
   ${cleanCode}
   return {
     EntityDecoder, HtmlTokenizer, BlockBuilder, DocxRenderer,
-    PdfListContext, PdfRenderer, PlainTextStructurer
+    PlainTextStructurer
   };
 })()
 `;
@@ -100,7 +100,7 @@ for (const file of ['document-model.js', 'render-markdown.js']) {
 const convert = (html, text) => (html || text
   ? markdownModules.FlashDocMarkdown.render(markdownModules.FlashDocDocument.fromSelection({ html, text }), { text }) : '');
 
-console.log(`Modules loaded: EntityDecoder, HtmlTokenizer, BlockBuilder, PlainTextStructurer, PdfListContext, FlashDocDocument, FlashDocMarkdown\n`);
+console.log(`Modules loaded: EntityDecoder, HtmlTokenizer, BlockBuilder, PlainTextStructurer, FlashDocDocument, FlashDocMarkdown\n`);
 
 // ============================================================================
 // TEST SUITE 1: EntityDecoder
@@ -526,45 +526,7 @@ console.log('\n\x1b[1m[6] Complete Pipeline: HTML to Blocks Quality\x1b[0m');
     tableText.includes('Row 1 data') && tableText.includes('Row 2 data'));
 }
 
-// ============================================================================
-// TEST SUITE 7: PdfListContext
-// ============================================================================
-console.log('\n\x1b[1m[7] PdfListContext\x1b[0m');
-{
-  const ctx = sandbox.PdfListContext;
-
-  ctx.reset();
-
-  // Bullet list
-  test('Bullet prefix is bullet character',
-    ctx.getPrefix({ type: 'list-item', listType: 'bullet', listLevel: 0, listIndex: 0 }).includes('\u2022'));
-
-  // Ordered list
-  ctx.reset();
-  const p1 = ctx.getPrefix({ type: 'list-item', listType: 'ordered', listLevel: 0, listIndex: 0 });
-  test('Ordered list first item is "1. "',
-    p1 === '1. ', `Actual: "${p1}"`);
-
-  const p2 = ctx.getPrefix({ type: 'list-item', listType: 'ordered', listLevel: 0, listIndex: 1 });
-  test('Ordered list second item is "2. "',
-    p2 === '2. ', `Actual: "${p2}"`);
-
-  // Non-list block
-  test('Non-list block returns null',
-    ctx.getPrefix({ type: 'paragraph' }) === null);
-
-  // New list resets counter
-  ctx.reset();
-  ctx.getPrefix({ type: 'list-item', listType: 'ordered', listLevel: 0, listIndex: 0 });
-  ctx.getPrefix({ type: 'list-item', listType: 'ordered', listLevel: 0, listIndex: 1 });
-  ctx.getPrefix({ type: 'paragraph' }); // Exit list context
-  // This should NOT be a fresh PdfListContext since getPrefix resets on non-list.
-  // Create a fresh one through reset:
-  ctx.reset();
-  const p3 = ctx.getPrefix({ type: 'list-item', listType: 'ordered', listLevel: 0, listIndex: 0 });
-  test('New list after reset starts at 1',
-    p3 === '1. ', `Actual: "${p3}"`);
-}
+// Suite 7 (PDF list numbers) moved to pdf-contract-test.cjs, which reads real files.
 
 // ============================================================================
 // TEST SUITE 8: Edge Cases & Regression Tests
@@ -736,10 +698,6 @@ console.log('\n\x1b[1m[9] Format Completeness Check\x1b[0m');
     typeof markdownModules.FlashDocDocument.fromSelection === 'function');
   test('Markdown renderer has render method',
     typeof markdownModules.FlashDocMarkdown.render === 'function');
-  test('PdfListContext has getPrefix method',
-    typeof sandbox.PdfListContext.getPrefix === 'function');
-  test('PdfListContext has reset method',
-    typeof sandbox.PdfListContext.reset === 'function');
 
   // Verify service-worker.js contains all needed components
   const sw = fs.readFileSync(path.join(__dirname, '..', 'service-worker.js'), 'utf-8');
@@ -747,14 +705,14 @@ console.log('\n\x1b[1m[9] Format Completeness Check\x1b[0m');
     sw.includes('const PlainTextStructurer'));
   test('Service worker loads the one Markdown renderer and has no second one',
     sw.includes("importScripts('./export/render-markdown.js')") && !/HtmlToMarkdown|MarkdownRenderer|createMdBlob/.test(sw));
-  test('Service worker uses PlainTextStructurer in PDF',
-    sw.includes('PlainTextStructurer.structure(content)'));
+  test('Service worker loads the one PDF renderer and has no second one',
+    sw.includes("importScripts('./export/render-pdf.js')") && !/PdfRenderer|PdfListContext|createPdfBlob|sanitizeTextForPdf/.test(sw));
   test('Service worker uses PlainTextStructurer in DOCX',
     sw.includes('PlainTextStructurer.structure(content)'));
   test('Service worker renders MD from the document model',
     sw.includes('FlashDocMarkdown.render(FlashDocDocument.fromSelection('));
-  test('PDF renderer has word-wrap across runs',
-    sw.includes('renderBlockRuns'));
+  test('Service worker renders PDF from the document model',
+    sw.includes('FlashDocPdf.render(FlashDocDocument.fromSelection('));
   test('DOCX renderer has professional styling',
     sw.includes('heading1:') || sw.includes("heading1'"));
 }
