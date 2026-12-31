@@ -25,7 +25,7 @@ function chromeStub(overrides = {}) {
   };
   const chrome = {
     runtime: {
-      onMessage: event(), onInstalled: event(), onStartup: event(), lastError: null,
+      onMessage: event(), onInstalled: { addListener(run) { calls.installed = run; } }, onStartup: event(), lastError: null,
       getURL: (p) => 'chrome-extension://test/' + p, getManifest: () => ({ version: '0' })
     },
     contextMenus: {
@@ -34,7 +34,7 @@ function chromeStub(overrides = {}) {
       create(item) { calls.menus.push(item); }
     },
     commands: { onCommand: event() },
-    tabs: { onUpdated: event(), onRemoved: event(), onActivated: event(), query: async () => [], sendMessage: async () => {} },
+    tabs: { create: async () => ({}), onUpdated: event(), onRemoved: event(), onActivated: event(), query: async () => [], sendMessage: async () => {} },
     downloads: {
       onChanged: event(),
       async download(options) { calls.downloads.push(options); return calls.downloads.length; },

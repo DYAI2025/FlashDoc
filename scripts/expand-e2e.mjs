@@ -21,7 +21,14 @@ const ARTICLE = `<nav><h2>Menü</h2><a href="/x">Start</a></nav>
 const site = await servePages({
   '/a': doc(`<main>${A}</main>`), '/article': doc(ARTICLE), '/frame': doc('<h1>außen</h1><iframe src="/a" width="900" height="600"></iframe>'),
   '/big': doc(`<h2>Groß</h2><p id="p">klein</p><p>${'Wort '.repeat(60000)}</p>`), '/plain': doc('<textarea id="t">nur ein Feld</textarea>'),
-  '/dialog': doc(`<dialog id="d"><p id="p">im <b id="b">Dialog</b> Text</p></dialog><script>d.showModal()</script>`)
+  '/dialog': doc(`<dialog id="d"><p id="p">im <b id="b">Dialog</b> Text</p></dialog><script>d.showModal()</script>`),
+  '/parts': doc(`<main><h2>Kapitel</h2><p id="p1">Davor.</p><aside>Merke: Kasten.</aside><p id="p2">Danach.</p><blockquote><p>Zitat.</p><footer>Jana Muster</footer></blockquote><p>Schluss.</p><h2>Nächstes</h2><p>x</p></main><aside>Werbung</aside><footer>Impressum</footer>`),
+  '/loose': doc(`<div><h1>Artikel</h1><p id="p">Kurz.</p></div><aside>Werbung</aside><footer>Impressum</footer><script type="application/json">${'x'.repeat(250000)}</script>`),
+  '/ends': doc(`<main><h1>Buch</h1><h2>Eins</h2><p id="e1">Letzter Satz.</p><h2>Zwei</h2><blockquote><p>a</p><p id="e2">Ende Zitat.</p></blockquote><p>b</p><ul><li>c</li><li id="e3">Letzter Punkt.</li></ul><p>d</p></main>`),
+  '/clock': doc(`<h1>T</h1><p>Jetzt: <span id="c">0</span></p><p id="p">Worte</p><script>setInterval(() => { c.textContent = Number(c.textContent) + 1; }, 50)</script>`),
+  '/hot': doc(`<h2>H</h2><p id="p">Ein <b id="b">Wort</b> hier.</p><script>window.seen = []; document.addEventListener('keydown', (e) => { seen.push(e.key); if (e.key === 's') e.preventDefault(); if (/^( |Enter)$/.test(e.key) && !e.target.closest('button')) { e.preventDefault(); document.title = 'weiter'; } }, true); document.addEventListener('paste', (e) => { seen.push('paste'); e.preventDefault(); });</script>`),
+  '/zoom': doc(`<style>html { zoom: 1.5 }</style><p>x</p><p id="p">Ein <b id="b">Wort</b> hier.</p>`),
+  '/high': doc('<iframe src="/a" width="900" height="2500"></iframe>'), '/low': doc('<iframe src="/article" width="600" height="250"></iframe>')
 });
 const ext = await launchExtension(process.argv[2] || '.', { settings: { showNotifications: false } });
 const { ctx, sw } = ext;
@@ -119,6 +126,63 @@ await run('Limits', async () => {
   await open('/dialog', '#b'); await act('accept'); check('inside a modal dialog', await marked() === 'im Dialog Text', await marked());
   await visit('/a'); await page.evaluate(() => getSelection().removeAllRanges()); await menu('expand'); await sleep(200);
   check('nothing marked: only a message', await panel.locator('[data-kind]').count() === 0);
+});
+
+await run('Notes, quotes and adverts in a chapter', async () => {
+  const whole = 'Kapitel Davor. Merke: Kasten. Danach. Zitat. Jana Muster Schluss.';
+  for (const id of ['#p1', '#p2']) { const text = await accept('/parts', id, 'section'); check(`${id}: the chapter up to the next heading`, text === whole, text); }
+  await open('/loose', '#p'); await level('section').click();
+  const text = await panel.locator('.message').textContent();
+  check('data in scripts does not count', !/too large/i.test(text), text);
+  await act('accept'); const words = await marked();
+  check('advert and imprint after the text stay out', words === 'Artikel Kurz.', words.slice(0, 80));
+});
+
+await run('Marked by a triple click', async () => {
+  for (const [id, kind, name] of [['#e1', 'section', /Eins/], ['#e2', 'quote', /./], ['#e3', 'list', /./]]) {
+    await visit('/ends'); await page.locator(id).click({ clickCount: 3 }); await sleep(100); await menu('expand'); await panel.locator('[data-act="cancel"]').waitFor();
+    const text = await panel.locator('.message').textContent();
+    check(`last part of a ${kind}: that ${kind} comes next`, await active() === kind && name.test(text), `${await kinds()} ${text}`);
+    await page.keyboard.press('Escape');
+  }
+});
+
+await run('Nothing taken away from the user', async () => {
+  await visit('/plain'); await page.evaluate(() => { const t = document.querySelector('#t'); t.focus(); t.setSelectionRange(4, 7); });
+  await menu('expand'); await sleep(200); await page.keyboard.press('Escape'); await page.keyboard.type('X');
+  check('Escape: the place in the text field is kept', await page.locator('#t').inputValue() === 'nur X Feld', await page.locator('#t').inputValue());
+  await visit('/a'); await page.evaluate(() => getSelection().removeAllRanges()); await menu('expand'); await sleep(200);
+  await select(cell); await menu('expand'); await sleep(200);
+  check('opened again with a new selection', (await kinds()).includes('row') && await marked() === 'iPhone 15', String(await kinds()));
+  await page.keyboard.press('Escape');
+  await open('/clock', '#p'); await level('section').click(); await sleep(200);
+  await act('accept'); await sleep(300);
+  check('text that keeps changing: asked once', await panel.count() === 1 && await marked() === 'Worte');
+  await act('accept'); await sleep(50);
+  check('... then taken', /^T Jetzt: \d+ Worte$/.test(await marked()), await marked());
+});
+
+await run('Pages with their own keys, zoom, small and tall frames', async () => {
+  for (const key of ['Space', 'Enter']) {
+    await open('/hot', '#b'); await panel.locator('[data-act="accept"]').focus(); await page.keyboard.press(key); await sleep(100);
+    check(`${key} presses the button, not the page's shortcut`, await panel.count() === 0 && await marked() === 'Ein Wort hier.' && await page.title() !== 'weiter', await page.title());
+  }
+  await open('/zoom', '#b');
+  const [frame, part] = [await panel.locator('.area').boundingBox(), await page.locator('#p').boundingBox()];
+  check('zoomed page: the frame is on the part', ['x', 'y', 'width', 'height'].every((k) => Math.abs(frame[k] - part[k]) <= 8), JSON.stringify([frame, part]));
+  for (const [path, inner, selector] of [['/high', '/a', cell], ['/low', '/article', '#li']]) {
+    await page.goto(site.origin + path); await sleep(500);
+    const target = page.frames()[1]; await select(selector, target);
+    const frameId = await sw.evaluate(async ([url, name]) => { const tab = (await chrome.tabs.query({})).find((t) => t.url === url); return (await chrome.scripting.executeScript({ target: { tabId: tab.id, allFrames: true }, func: () => location.pathname })).find((r) => r.result === name).frameId; }, [page.url(), inner]);
+    await menu('expand', frameId); await sleep(400);
+    const boxes = await Promise.all(['.message', '[data-act="accept"]'].map((s) => target.locator('#flashdoc-expand').locator(s).boundingBox()));
+    const edge = await page.locator('iframe').boundingBox();
+    const [top, bottom] = [Math.max(0, edge.y), Math.min(page.viewportSize().height, edge.y + edge.height)];
+    check(`${path}: name and size are in sight`, boxes[0].y >= top && boxes[0].y + boxes[0].height <= bottom, JSON.stringify([boxes, top, bottom]));
+    check('... and so is the button', boxes[1].y >= top && boxes[1].y + boxes[1].height <= bottom, JSON.stringify(boxes[1]));
+    await target.locator('#flashdoc-expand').locator('[data-act="accept"]').click();
+    check('... and the button can be reached', await target.locator('#flashdoc-expand').count() === 0);
+  }
 });
 
 await run('Embedded page', async () => {

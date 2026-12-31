@@ -148,6 +148,24 @@ await run('Favourite in the options', async () => {
   check('the favourite acts without a question', (await clipboard()).includes('Pixel 8\t2.4.1'));
 });
 
+await run('Favourite that cannot be shown', async () => {
+  await set({ sourcePolicy: 'never', favoriteAction: 'copy-source' });
+  const options = await ctx.newPage(); await options.goto(`chrome-extension://${ext.extId}/options.html`); await sleep(500);
+  const shown = await options.locator('#favoriteAction').inputValue(); const [first] = await sw.evaluate(() => globalThis.__flashDoc.menuLayout().first);
+  check('the options show the entry that is first in the menu', shown === first && await options.locator('#favoriteAction option[value="copy-source"]').count() === 0, `${shown} ${first}`);
+  await options.close(); await set({ sourcePolicy: 'explicit', favoriteAction: 'copy-txt' });
+});
+
+await run('Narrow window', async () => {
+  await page.setViewportSize({ width: 320, height: 600 });
+  for (const dir of ['ltr', 'rtl']) {
+    await visit('/a'); await page.evaluate((d) => { document.documentElement.dir = d; getSelection().selectAllChildren(document.querySelector('td')); document.querySelector('td').dispatchEvent(new MouseEvent('mouseup', { bubbles: true, clientX: 200, clientY: 200 })); }, dir); await sleep(500);
+    const out = await page.locator('.flashdoc-contextual button').evaluateAll((all) => all.map((b) => [b.textContent.trim(), b.getBoundingClientRect()]).filter(([, r]) => r.width && (r.left < 0 || r.right > innerWidth)).map(([name, r]) => `${name} ${Math.round(r.left)}-${Math.round(r.right)}`));
+    check(`${dir}: every button beside the text is inside`, out.length === 0, String(out));
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+});
+
 await run('Nothing marked', async () => {
   await visit('/a'); await page.evaluate(() => getSelection().removeAllRanges()); await clear(); const before = await writes();
   await menu('copy-md');

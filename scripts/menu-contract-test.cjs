@@ -66,6 +66,12 @@ test('update keeps the entry first that was first before', async () => {
     assert.equal(m.calls.menus.find((e) => e.parentId === 'flashdoc-parent').id, 'flashdoc-' + first);
   }
 });
+test('new installation: the next update leaves Markdown first', async () => {
+  const m = await menu();
+  await m.calls.installed({ reason: 'install' });
+  await m.calls.installed({ reason: 'update' });
+  assert.deepEqual([...m.flashDoc.menuLayout().first], ['md', 'copy-md', 'pdf']);
+});
 test('menu switched off stays off', async () => assert.equal((await menu({ enableContextMenu: false })).all.length, 0));
 test('own shortcuts stay below, with their ids', async () => {
   const { top } = await menu({ categoryShortcuts: [{ id: 'a1', name: 'Recherche', format: 'md' }] });

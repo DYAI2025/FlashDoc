@@ -145,7 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (safeStats.lastAction?.type) {
       const lastAction = safeStats.lastAction || {};
       const typeIcon = FORMAT_ICONS[lastAction.type] || '📄';
-      const typeLabel = `.${lastAction.type === 'label' ? 'pdf' : lastAction.type.split('-')[0]}`;
+      const typeLabel = `.${{ label: 'pdf', 'ai-context': 'md' }[lastAction.type] || lastAction.type.split('-')[0]}`;
       const savedTime = msg('popup_savedTime', [formatRelativeTime(safeStats.lastTimestamp)]);
       const item = document.createElement('button');
       item.type = 'button';
@@ -173,7 +173,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // Store and show repeat button
       if (lastAction.type) {
         lastActionData = lastAction;
-        repeatTypeEl.textContent = `.${lastAction.type}`;
+        repeatTypeEl.textContent = typeLabel;
         repeatActionBtn.classList.remove('hidden');
       }
     } else {

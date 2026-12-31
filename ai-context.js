@@ -10,12 +10,14 @@
 
   const LIMIT = 20000; // characters of the part around the selection
   const text = (key, args) => chrome.i18n.getMessage('ai_' + key, args) || key;
-  const number = (value) => value.toLocaleString(chrome.i18n.getUILanguage());
+  const language = chrome.i18n.getUILanguage();
+  const number = (value) => value.toLocaleString(language);
   const STYLE = `
     .levels { margin-bottom: 12px; }
     .area[hidden] { display: none; }
     label { display: block; margin: 8px 0 4px; }
     textarea { box-sizing: border-box; display: block; width: 100%; height: 64px; margin: 4px 0 12px; padding: 6px; border: 1px solid #5d6f7e; border-radius: 6px; background: #fff; color: inherit; font: inherit; resize: vertical; }
+    section:focus { outline: none; }
     textarea:focus-visible, input:focus-visible { outline: 3px solid #f5a524; outline-offset: 2px; }`;
 
   let current = null;
@@ -62,6 +64,9 @@
     const sourceLabel = make('label', '');
     sourceLabel.append(source, ' ' + text('source'));
 
+    // Read now: not available any more once the extension is updated.
+    const say = { title: text('title'), busy: text('busy'), failed: text('failed'), gone: chrome.i18n.getMessage('expand_gone') };
+
     // The first choice adds nothing. A part is read when it is chosen, so what
     // was shown is what is used, whatever the page does afterwards.
     const levels = [{ kind: 'none' }, ...(original ? levelsAround(original).slice(1) : [])];
@@ -69,10 +74,11 @@
     let context = null;
 
     const job = (run) => ({ action: 'aiContext', run, selection, context, note: note.value, source: source.checked });
+    const ask = async (run) => { try { return await chrome.runtime.sendMessage(job(run)); } catch { return null; } };
     let asked = 0;
     async function count() {
       const mine = ++asked;
-      const answer = await chrome.runtime.sendMessage(job('measure')).catch(() => null);
+      const answer = await ask('measure');
       if (mine === asked && answer) size.textContent = text('size', [number(answer.characters), number(answer.tokens)]);
     }
     let timer = 0;
@@ -91,9 +97,10 @@
         message.textContent = text('tooLarge', [nameOf(level), number(part.text.length), number(LIMIT)]);
         return;
       }
+      if (part && !part.text.trim()) { message.textContent = say.gone; return; }
       at = index;
       context = part;
-      message.textContent = text('title');
+      message.textContent = say.title;
       excerpt.textContent = part ? excerptOf(part.text) : '';
       area.hidden = !part;
       [...group.children].forEach((radio, i) => { radio.setAttribute('aria-checked', String(i === at)); radio.tabIndex = i === at ? 0 : -1; });
@@ -103,13 +110,16 @@
 
     async function send(run) {
       const buttons = [...actions.children].slice(0, 2);
+      const pressed = root.activeElement;
+      panel.focus({ preventScroll: true }); // a disabled button would lose it
       buttons.forEach((one) => { one.disabled = true; });
-      message.textContent = text('busy');
-      const answer = await chrome.runtime.sendMessage(job(run)).catch(() => null);
+      message.textContent = say.busy;
+      const answer = await ask(run);
       if (current?.box !== box) return; // closed meanwhile
       buttons.forEach((one) => { one.disabled = false; });
-      message.textContent = answer?.message || answer?.error || text('failed');
-      if (!answer?.success) return;
+      message.textContent = answer?.message || answer?.error || say.failed;
+      if (!answer?.success) { if (pressed?.isConnected) box.focus(pressed); return; }
+      box.returnFocus();
       [size, noteLabel, around, group, excerpt, sourceLabel, actions, area].forEach((part) => part.remove());
       setTimeout(() => { if (current?.box === box) close(); }, 1500);
     }
@@ -130,25 +140,24 @@
 
     const { signal } = stop;
     host.addEventListener('mousedown', (event) => { if (event.composedPath()[0] !== note) event.preventDefault(); });
-    note.addEventListener('input', countSoon);
+    box.onInput = countSoon;
+    panel.tabIndex = -1;
     source.addEventListener('change', count);
-    addEventListener('keydown', (event) => {
-      if (!event.isTrusted) return;
+    box.onKey = (event) => {
       if (event.key === 'Escape' && !event.isComposing) { event.preventDefault(); event.stopImmediatePropagation(); close(); return; }
       const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
       if (step && root.activeElement?.dataset.kind) {
         event.preventDefault();
-        if (levels[at + step]) { choose(at + step); group.children[at].focus({ preventScroll: true }); }
+        if (levels[at + step]) { choose(at + step); box.focus(group.children[at]); }
       }
-    }, { capture: true, signal });
-    // Letters typed into the note are not shortcuts of the page.
-    for (const type of ['keydown', 'keypress', 'keyup']) host.addEventListener(type, (event) => event.stopPropagation());
+    };
     addEventListener('scroll', place, { capture: true, passive: true, signal });
     addEventListener('resize', place, { signal });
     addEventListener('pagehide', close, { signal });
 
     choose(0);
-    actions.firstChild.focus({ preventScroll: true });
+    box.focus(actions.firstChild);
+    panel.scrollTop = 0;
   }
 
   globalThis.FlashDocAiPanel = Object.freeze({ start });

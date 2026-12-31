@@ -88,7 +88,7 @@
       buttons.append(globalThis.FlashDocPanel.button(act, text(act === 'copy' && job.copyText ? 'copyNow' : act), ACTIONS[act], act === 'retry' || (act === 'copy' && Boolean(job.copyText))));
     }
     panel.append(line, hint, buttons);
-    panel.addEventListener('keydown', (event) => { if (event.isTrusted && event.key === 'Escape') drop(); });
+    box.onKey = (event) => { if (event.key === 'Escape' && event.target === box.host) drop(); };
     const size = panel.getBoundingClientRect();
     if (!size.width || !size.height) { box.close(); return false; }
     current = { job, box, message: line, hint, buttons };

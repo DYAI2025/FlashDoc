@@ -1447,14 +1447,21 @@ class FlashDocContent {
 
       .flashdoc-ctx-copy, .flashdoc-ctx-copy [role="group"] {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: 4px;
+      }
+
+      .flashdoc-ctx-copy [role="group"] {
+        display: contents;
       }
 
       .flashdoc-ctx-copy {
         margin-top: 4px;
         padding: 2px 4px 2px 8px;
         width: max-content;
+        max-width: calc(100vw - 24px);
+        box-sizing: border-box;
         background: white;
         border-radius: 16px;
         box-shadow: 0 2px 6px rgba(0,0,0,0.1);

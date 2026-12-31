@@ -70,6 +70,10 @@ test('300,000 characters: nothing is cut', async () => {
   const text = 'Wort '.repeat(60000).trim() + ' ENDE';
   assert.equal((await read(await make(text))).fields.Selection, text);
 });
+test('200,000 pieces of inline code: no limit is hit', async () => {
+  const text = '`a` '.repeat(200000).trim();
+  assert.equal((await read(await make(text))).fields.Selection, text);
+});
 test('the same content gives the same context', async () => {
   const options = { source: SOURCE, note: 'n', context: { text: 'c', html: '' } };
   assert.equal(await make('a', '', options), await make('a', '', options));

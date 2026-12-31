@@ -1407,7 +1407,7 @@ class FlashDoc {
     } catch (error) {
       const failure = error instanceof SaveFailure ? error : new SaveFailure('errorRender');
       console.error('Saving failed:', error instanceof SaveFailure ? failure.code : error?.name);
-      const reported = options.ownBox || await this.reportFailure(failure, content, type, tab, options);
+      const reported = (options.ownBox && await this.boxIsOpen(tab, options.selection?.frameId)) || await this.reportFailure(failure, content, type, tab, options);
       return { success: false, state: failure.state, code: failure.code, error: failure.message, reported };
     }
   }
@@ -1431,7 +1431,7 @@ class FlashDoc {
     } catch (error) {
       const failure = error instanceof SaveFailure ? error : new SaveFailure('errorRender');
       console.error('Copying failed:', error instanceof SaveFailure ? failure.code : error?.name);
-      const reported = options.ownBox || await this.reportFailure(failure, content, type, tab, { ...options, copyText });
+      const reported = (options.ownBox && await this.boxIsOpen(tab, options.selection?.frameId)) || await this.reportFailure(failure, content, type, tab, { ...options, copyText });
       return { success: false, state: failure.state, code: failure.code, error: failure.message, reported };
     }
   }
@@ -1450,6 +1450,12 @@ class FlashDoc {
     }
     const { blob } = await this.createBlob(content, /ai/.test(type) ? 'ai-context' : 'md', html, { source, context, note });
     return { text: await blob.text() };
+  }
+
+  // The AI context box tells its own failures, unless it was closed meanwhile.
+  async boxIsOpen(tab, frameId) {
+    const [open] = await chrome.scripting.executeScript({ target: { tabId: tab?.id, frameIds: [frameId || 0] }, func: () => Boolean(document.getElementById('flashdoc-ai')) }).catch(() => []);
+    return open?.result === true;
   }
 
   // The worker has no clipboard. The frame with the selection has the focus; a
@@ -1971,8 +1977,8 @@ class FlashDoc {
   // Before there was a favourite, the first ticked entry stood first. After an
   // update it stays there; only new installations start with Markdown.
   async keepFirstEntry() {
-    const { contextMenuFormats, favoriteAction } = await chrome.storage.sync.get(['contextMenuFormats', 'favoriteAction']);
-    if (favoriteAction) return;
+    const { contextMenuFormats, favoriteAction, offeredFormats } = await chrome.storage.sync.get(['contextMenuFormats', 'favoriteAction', 'offeredFormats']);
+    if (favoriteAction || offeredFormats?.includes('copy-md')) return; // installed with a favourite
     const first = DEFAULT_CONTEXT_MENU_FORMATS.find((id) => !contextMenuFormats?.length || contextMenuFormats.includes(id)) || 'auto';
     await chrome.storage.sync.set({ favoriteAction: first });
     this.settings.favoriteAction = first;

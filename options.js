@@ -179,6 +179,7 @@ function setupForm() {
 
   renderContextMenuFormatOptions(DEFAULT_SETTINGS.contextMenuFormats);
   document.getElementById('context-menu-formats').addEventListener('change', () => renderFavoriteOptions());
+  document.getElementById('sourcePolicy').addEventListener('change', () => renderFavoriteOptions());
 
   if (namingPattern && customPatternRow) {
     namingPattern.addEventListener('change', () => {
@@ -646,16 +647,17 @@ function renderContextMenuFormatOptions(selectedFormats = []) {
   });
 }
 
-// Only what is ticked can be the favourite. If the favourite is unticked, the
-// first remaining entry takes its place, visibly in the list.
+// Only what the menu shows can be the favourite. If it is not there, the entry
+// that is first in the menu then takes its place (menuLayout in the worker).
 function renderFavoriteOptions(wanted = document.getElementById('favoriteAction').value) {
   const select = document.getElementById('favoriteAction');
-  const ticked = getSelectedContextMenuFormats(document).filter((id) => !['expand', 'ai-context'].includes(id)); // these ask first
+  const ticked = getSelectedContextMenuFormats(document).filter((id) => !['expand', 'ai-context'].includes(id) // these ask first
+    && (id !== 'copy-source' || document.getElementById('sourcePolicy').value !== 'never'));
   select.replaceChildren(...CONTEXT_MENU_OPTIONS.filter(({ id }) => ticked.includes(id)).map(({ id }) => {
     const label = t(`contextMenu_${id.replace(/-/g, '_')}Label`);
     return new Option(/^(auto|saveas|copy-)/.test(id) ? label : t('menu_saveAs', [label]), id);
   }));
-  select.value = ticked.includes(wanted) ? wanted : select.options[0]?.value ?? '';
+  select.value = [wanted, 'md', 'copy-md', 'pdf'].find((id) => ticked.includes(id)) ?? select.options[0]?.value ?? '';
 }
 
 function setContextMenuFormatSelections(selectedFormats = []) {

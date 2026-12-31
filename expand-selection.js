@@ -16,7 +16,9 @@
     p: 'paragraph', dt: 'paragraph', dd: 'paragraph', figcaption: 'paragraph', address: 'paragraph',
     h1: 'paragraph', h2: 'paragraph', h3: 'paragraph', h4: 'paragraph', h5: 'paragraph', h6: 'paragraph'
   };
-  const text = (key, args) => chrome.i18n.getMessage('expand_' + key, args) || key;
+  // Nothing once the extension was updated while the box is open.
+  const text = (key, args) => { try { return chrome.i18n.getMessage('expand_' + key, args); } catch { return ''; } };
+  const language = chrome.i18n.getUILanguage();
   const squash = (value) => value.replace(/\s+/g, ' ').trim();
   const isShown = (element) => element.getClientRects().length > 0;
 
@@ -30,7 +32,8 @@
   }
 
   // From a heading to the next one of the same or a higher rank, at most to the
-  // end of the article, section or page part they are in.
+  // end of the article, section or page part they are in. Notes inside belong to
+  // it; menus, adverts and imprints beside or after it do not.
   function sectionOf(heading, headings, start) {
     let area = heading.parentElement;
     while (area !== document.body && !(area.matches('article,main,section,[role="main"]') && area.contains(start))) area = area.parentElement;
@@ -38,9 +41,22 @@
     range.setStartBefore(heading);
     range.setEnd(area, area.childNodes.length);
     const follows = (node) => heading.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING && area.contains(node);
-    const next = [...headings.filter((other) => other.localName <= heading.localName && follows(other)),
-      ...[...area.querySelectorAll('nav,aside,footer')].filter((part) => follows(part) && !part.contains(start))]
-      .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))[0];
+    let next = headings.find((other) => other.localName <= heading.localName && follows(other));
+    if (next) range.setEndBefore(next);
+    const common = document.createRange();
+    common.setStart(heading, 0);
+    if (follows(start)) common.setEnd(start, 0);
+    const shared = common.commonAncestorContainer;
+    for (const part of [...area.querySelectorAll('nav,aside,footer')].reverse()) {
+      if (!follows(part) || part.contains(start) || !range.intersectsNode(part) || part.parentElement.closest('blockquote,figure,nav,aside,footer')) continue;
+      const rest = range.cloneRange();
+      rest.setStartAfter(part);
+      const own = part.localName === 'aside' && area.matches('article,section');
+      const last = !next && !own && !read(rest).text.trim();
+      if (shared.contains(part) && !last) continue;
+      range.setEndBefore(part);
+      next = part;
+    }
     if (!next) return range;
     // Leave out the box around the next heading unless this section reaches into it.
     let edge = next;
@@ -57,9 +73,26 @@
 
   const contains = (outer, inner) => outer.compareBoundaryPoints(Range.START_TO_START, inner) <= 0 && outer.compareBoundaryPoints(Range.END_TO_END, inner) >= 0;
 
+  // A triple click ends at the start of the next block. For what lies around the
+  // marked text only its words count.
+  function wordsOf(original) {
+    const end = original.endContainer;
+    if (end.nodeType === 3 && original.endOffset > 0) return original;
+    const walker = document.createTreeWalker(original.commonAncestorContainer, NodeFilter.SHOW_TEXT);
+    let last = null;
+    while (walker.nextNode()) if (original.intersectsNode(walker.currentNode) && walker.currentNode !== end && walker.currentNode.data.trim()) last = walker.currentNode;
+    if (!last || last === original.startContainer && !last.data.slice(original.startOffset).trim()) return original;
+    const range = original.cloneRange();
+    range.setEnd(last, last.length);
+    const rest = original.cloneRange();
+    rest.setStart(last, last.length);
+    return rest.cloneContents().querySelector('img,svg,video,canvas,input,hr') ? original : range;
+  }
+
   /** The parts of the page around a range, from small to large, the range first. */
   function levelsAround(original) {
-    const node = original.commonAncestorContainer;
+    const words = wordsOf(original);
+    const node = words.commonAncestorContainer;
     const found = [];
     for (let element = node.nodeType === 1 ? node : node.parentElement; element && element !== document.body; element = element.parentElement) {
       const kind = kindOf(element);
@@ -80,9 +113,11 @@
     const size = (level) => level.range.toString().length;
     for (const level of found.sort((a, b) => size(a) - size(b))) {
       const last = levels[levels.length - 1];
-      if (contains(level.range, last.range) && squash(level.range.toString()) !== squash(last.range.toString())) levels.push(level);
+      if (contains(level.range, levels.length > 1 ? last.range : words) && squash(level.range.toString()) !== squash(last.range.toString())) levels.push(level);
     }
-    for (const level of levels) level.tooLarge = level.kind !== 'selection' && size(level) > LIMIT;
+    // Measured exactly only where it matters: data in scripts is text, too.
+    for (const level of levels.slice(1)) if (size(level) > LIMIT) level.length = read(level.range).text.length;
+    for (const level of levels) level.tooLarge = level.length > LIMIT;
     return levels;
   }
 
@@ -112,7 +147,7 @@
     current = null;
     stop.abort();
     box.close();
-    if (restore && original.toString() === words) mark(original);
+    if (restore && original && original.toString() === words) mark(original);
   }
 
   function mark(range) {
@@ -123,7 +158,7 @@
   }
 
   function start() {
-    close(true);
+    close(false);
     const selection = getSelection();
     const field = /^(textarea|input)$/.test(document.activeElement?.localName);
     const usable = selection.rangeCount && selection.toString().trim() && !field;
@@ -131,7 +166,6 @@
     const box = globalThis.FlashDocPanel.open('flashdoc-expand', STYLE);
     const stop = new AbortController();
     current = { box, stop, original, words: original ? original.toString() : '' };
-    if (!original) current.original = document.createRange();
     const { panel, root, host } = box;
     const { button } = globalThis.FlashDocPanel;
     panel.setAttribute('role', 'dialog');
@@ -155,20 +189,22 @@
     const levels = original ? levelsAround(original) : [];
     let at = 0;
     let seen = null; // what the preview showed
+    let warned = false; // the user was told that this part changes
 
     const place = () => {
       const rect = levels[at].range.getBoundingClientRect();
       Object.assign(area.style, { left: rect.left - 3 + 'px', top: rect.top - 3 + 'px', width: rect.width + 6 + 'px', height: rect.height + 6 + 'px' });
     };
-    const number = (value) => value.toLocaleString(chrome.i18n.getUILanguage());
+    const number = (value) => value.toLocaleString(language);
 
     function show(index, notice = '', focus = false) {
       const level = levels[index];
       if (level.tooLarge) {
-        message.textContent = text('tooLarge', [nameOf(level), number(level.range.toString().length), number(LIMIT)]);
+        message.textContent = text('tooLarge', [nameOf(level), number(level.length), number(LIMIT)]);
         return;
       }
       at = index;
+      warned = Boolean(notice);
       seen = read(level.range);
       const words = squash(seen.text);
       message.textContent = (notice ? notice + ' ' : '') + text('size', [nameOf(level), number(words.length)]);
@@ -176,14 +212,16 @@
       [...group.children].forEach((radio, i) => { radio.setAttribute('aria-checked', String(i === at)); radio.tabIndex = i === at ? 0 : -1; });
       narrower.disabled = at === 0;
       wider.disabled = at === levels.length - 1;
-      if (focus) group.children[at].focus({ preventScroll: true });
+      if (focus) box.focus(group.children[at]);
       place();
     }
 
     function accept() {
       const { kind, range, title } = levels[at];
       const now = read(range);
-      const same = range.startContainer.isConnected && now.html === seen.html && now.text === seen.text;
+      // A clock never stands still: after one warning only digits may differ.
+      const plain = (value) => (warned ? value.replace(/\d+/g, '0') : value);
+      const same = range.startContainer.isConnected && plain(now.html) === plain(seen.html) && plain(now.text) === plain(seen.text);
       if (same) {
         close(false);
         mark(range);
@@ -204,7 +242,7 @@
       message.textContent = sentence;
       excerpt.remove(); choice.remove(); area.remove();
       actions.replaceChildren(button('cancel', text('close'), () => close(false), true));
-      actions.firstChild.focus({ preventScroll: true });
+      box.focus(actions.firstChild);
     }
 
     const narrower = button('narrower', '−', () => show(at - 1));
@@ -226,15 +264,14 @@
     // A click in the box must not take the page's selection away.
     host.addEventListener('mousedown', (event) => event.preventDefault());
     const { signal } = stop;
-    addEventListener('keydown', (event) => {
-      if (!event.isTrusted) return;
+    box.onKey = (event) => {
       if (event.key === 'Escape') { event.preventDefault(); event.stopImmediatePropagation(); close(true); return; }
       const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
       if (!step || !root.activeElement?.dataset.kind) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       if (levels[at + step]) show(at + step, '', true);
-    }, { capture: true, signal });
+    };
     addEventListener('pointerdown', (event) => { if (event.isTrusted && !event.composedPath().includes(host) && event.target !== document.documentElement) close(false); }, { capture: true, signal });
     addEventListener('scroll', () => { if (area.isConnected) place(); }, { capture: true, passive: true, signal });
     addEventListener('resize', () => { if (area.isConnected) place(); }, { signal });
@@ -242,7 +279,8 @@
 
     if (levels.length < 2) { onlySay(text('nothing')); return; }
     show(levels[1].tooLarge ? 0 : 1);
-    group.children[at].focus({ preventScroll: true });
+    box.focus(group.children[at]);
+    panel.scrollTop = 0; // name and size first
   }
 
   globalThis.FlashDocExpand = Object.freeze({ start, levelsAround, nameOf, excerptOf, read, mark, STYLE });
