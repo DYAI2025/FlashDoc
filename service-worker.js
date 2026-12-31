@@ -5,6 +5,7 @@
 importScripts('./lib/jspdf.umd.min.js');
 importScripts('./lib/docx.umd.min.js');
 importScripts('./selection-payload.js');
+importScripts('./export/document-model.js');
 
 // Shared detection helpers (also used in content script and tests)
 try {

@@ -46,6 +46,9 @@ jobs:
           bash scripts/install-test-deps.sh "$RUNNER_TEMP/flashdoc-deps"
           node scripts/export-contract-test.cjs "$RUNNER_TEMP/flashdoc-zip"
 
+      - name: Document model on the extracted ZIP
+        run: node scripts/document-model-test.cjs "$RUNNER_TEMP/flashdoc-zip"
+
       - name: Install Playwright Chromium for browser E2E
         run: |
           npm install --prefix "$RUNNER_TEMP/flashdoc-pw" playwright@1.55.0
@@ -65,6 +68,11 @@ jobs:
         env:
           FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
         run: node scripts/selection-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
+
+      - name: Content privacy browser E2E
+        env:
+          FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
+        run: node scripts/privacy-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
 
       - name: Native right-click browser E2E
         env:

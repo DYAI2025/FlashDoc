@@ -121,10 +121,23 @@ for (const [name, format] of [['popup', 'smart'], ['popup', 'code'], ['floating'
 console.log('\n== Capture fidelity');
 await page.goto(site.origin + '/edge');
 await page.waitForSelector('.flashdoc-floating', { state: 'attached' });
+await page.evaluate(() => {
+  const box = document.createElement('div'); box.id = 'css';
+  box.innerHTML = '<p>x <span style="font-weight:700">cssbold</span> <span style="font-style:italic">cssit</span> <button>BTNTEXT</button></p>'
+    + '<div style="display:flex"><span>flexa</span><span>flexb</span></div><span style="display:block">blk1</span><span style="display:block">blk2</span>'
+    + '<details><summary>SUM</summary>CLOSEDTEXT<p>CLOSEDP</p></details><svg width="90" height="20"><text y="15">SVGTEXT</text></svg>';
+  document.body.appendChild(box);
+});
 const captured = async (sel, chars, via = 'contextMenu') => {
   await page.bringToFront(); await select(page, sel, chars);
   return (await run(via, 'txt')).saves[0];
 };
+{
+  const h = (await captured('#css')).html;
+  check('bold and italic set by CSS survive as formatting', /<strong>(<span>)?cssbold/.test(h) && /<em>(<span>)?cssit/.test(h), h);
+  check('spans laid out as blocks do not run together', !/blk1(<\/span>)?(<span>)?blk2/.test(h) && !/flexa(<\/span>)?(<span>)?flexb/.test(h), h);
+  check('visible button and SVG text is kept, a collapsed section is not', h.includes('BTNTEXT') && h.includes('SVGTEXT') && h.includes('SUM') && !/CLOSED/.test(h), h);
+}
 for (const via of ['contextMenu', 'floating', 'popup']) {
   let s = await captured('#code code', null, via);
   check(`${via}: selection inside <pre> stays code with blank line and indent`, /<pre/.test(s.html) && s.html.includes('def f():\n\n    return 1') && /language-py/.test(s.html), JSON.stringify(s));

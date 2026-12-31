@@ -102,3 +102,27 @@ Ticket: [FLAS-10](https://dyai2026.atlassian.net/browse/FLAS-10). Prüfung `priv
 Inkognito: Standardverhalten von Chrome, nur nach Freigabe durch den Nutzer. Zähler werden dann mit dem normalen Profil geteilt, Inhalte nicht.
 
 Abnahme I02: Console, Storage, Sync, Netzwerk, Wiederholen, gesperrte Seite, Migration, Neustart PASS. Downloadliste **BLOCKED** (Berechtigungsentscheidung). Rückweg: keine entfernten Vorschauen wiederherstellen.
+
+## CI-Blocker (OBSERVED, 2026-12-31)
+
+GitHub Actions startet auf diesem Repository keinen Job: „The job was not started because your account is locked due to a billing issue.“ Betroffen sind `03f171e` auf `main` und alle Commits dieses Branches, jeweils mit 0 ausgeführten Schritten. Es gibt also **kein** CI-Ergebnis, weder grün noch rot. Behebung nur durch den Kontoinhaber. Bis dahin gelten ausschließlich lokale Läufe am gebauten und entpackten ZIP.
+
+## I03 · Dokumentmodell v1
+
+Tickets: [FLAS-27](https://dyai2026.atlassian.net/browse/FLAS-27), [FLAS-12](https://dyai2026.atlassian.net/browse/FLAS-12). ZIP-SHA-256 `35aeca6c8b566c76532d4a42a562d303372a9405e48428faaf921c4cee579efe`.
+
+- Neues Modul `export/document-model.js`: eine reine Umwandlung `{text, html, sourceUrl}` → `{schemaVersion: 1, blocks}`. Keine DOM-, Chrome- oder Netzabhängigkeit. Renderer lesen nur das Modell. Abhängigkeitsrichtung: Erfassung → Modell → Renderer → Ausgabe.
+- Unsichere Fälle: Enthält das HTML nicht jedes markierte Zeichen in Reihenfolge, gewinnt der reine Text. Weniger Struktur, kein Verlust, keine erfundene Überschrift.
+- Nummernsprünge und absteigende Listen werden als getrennte Listenblöcke mit eigenem Start geführt. Verbundene Zellen werden als `complex` markiert.
+- Unsichere Linkziele (`javascript:`, `data:`, ohne Basis relative) entfallen, der Linktext bleibt.
+
+**Dabei gefundene Lücken der Erfassung**, zuerst rot im Browser (3 Fälle), jetzt grün: Fett und Kursiv per CSS (**Regression aus I01**), aneinanderklebende Block-Spans, fehlender Text aus Schaltflächen und SVG, exportierter Inhalt eingeklappter Bereiche.
+
+| Prüfung am ZIP | Exit | Ergebnis | Klasse |
+|---|---|---|---|
+| `document-model-test.cjs` | 0 | 29/29 | unit-only |
+| `selection-e2e.mjs` | 0 | 52/52 | real-boundary-smoke |
+| `export-contract-test.cjs` | 0 | 9 grün, 9 bekannt rot (I04, I05) | integration |
+| übrige Suiten | 0 | grün, TXT/DOCX/Code/Label unverändert | gemischt |
+
+Abnahme I03: PASS für Modell und Fallback. Der erste Verbraucher folgt in I04.

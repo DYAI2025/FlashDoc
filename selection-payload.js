@@ -35,12 +35,14 @@
   // only from inside the range; ancestors add structure (code, list number,
   // link), never additional text. The live page is not modified.
   const SKIPPED = new Set(['script', 'style', 'noscript', 'template', 'textarea', 'select', 'option',
-    'button', 'iframe', 'object', 'embed', 'svg', 'canvas', 'video', 'audio', 'head', 'title', 'meta', 'link']);
-  const UNWRAPPED = new Set(['font', 'center']);
+    'iframe', 'object', 'embed', 'canvas', 'video', 'audio', 'head', 'title', 'meta', 'link']);
+  const UNWRAPPED = new Set(['font', 'center', 'button', 'svg', 'g', 'text', 'tspan', 'foreignobject']);
   const KEPT_ATTRIBUTES = {
     ol: ['start', 'reversed'], li: ['value'], td: ['colspan', 'rowspan', 'align'], th: ['colspan', 'rowspan', 'align', 'scope']
   };
   const INLINE_CONTEXT = new Set(['a', 'strong', 'b', 'em', 'i', 'u', 's', 'del', 'strike', 'code', 'kbd', 'samp', 'sub', 'sup', 'mark']);
+
+  const INLINE_TAGS = new Set([...INLINE_CONTEXT, 'span', 'label', 'button', 'svg', 'time', 'small', 'big', 'q', 'cite', 'abbr', 'var', 'font', 'ins']);
 
   function copyElement(source, doc) {
     const tag = source.localName;
@@ -107,15 +109,34 @@
       }
       const style = win.getComputedStyle(node);
       if (style.display === 'none' || style.visibility === 'hidden' || style.userSelect === 'none') return null;
+      const parentStyle = node.parentElement ? win.getComputedStyle(node.parentElement) : style;
       // Remember each item's visible number; a cut-off list must not restart.
       const copy = UNWRAPPED.has(tag) ? inert.createDocumentFragment() : copyElement(node, inert);
       if (tag === 'li' && node.parentElement?.localName === 'ol') copy.setAttribute('data-number', String(itemNumber(node)));
       const breaks = tag !== 'pre' && !node.closest('pre') && /^(pre|pre-wrap|pre-line|break-spaces)$/.test(style.whiteSpace);
+      const closed = tag === 'details' && !node.open;
       for (const child of node.childNodes) {
+        if (closed && child.localName !== 'summary') continue;
         const part = copyNode(child, breaks);
         if (part) copy.appendChild(part);
       }
-      return copy;
+      return node.closest('pre') ? copy : applyLayout(node, tag, style, parentStyle, copy);
+    }
+
+    // The page's CSS is not copied. What it means for the text is: emphasis
+    // becomes an element, and an inline element laid out as a block a <div>.
+    function applyLayout(node, tag, style, parentStyle, copy) {
+      if (!copy.childNodes.length) return copy;
+      let result = copy;
+      const enclose = (name) => { const outer = inert.createElement(name); outer.appendChild(result); result = outer; };
+      const inline = style.display.startsWith('inline');
+      if ((inline || node.hasAttribute('style')) && !/^(h[1-6]|t[hdr]|table|thead|tbody|tfoot|strong|b|em|i)$/.test(tag) && !node.closest('h1,h2,h3,h4,h5,h6,th')) {
+        if (Number(style.fontWeight) >= 600 && Number(parentStyle.fontWeight) < 600) enclose('strong');
+        if (/italic|oblique/.test(style.fontStyle) && !/italic|oblique/.test(parentStyle.fontStyle)) enclose('em');
+        if (style.textDecorationLine.includes('line-through') && !/^(s|del|strike)$/.test(tag)) enclose('s');
+      }
+      if (INLINE_TAGS.has(tag) && !inline && style.display !== 'contents') enclose('div');
+      return result;
     }
 
     let root = range.commonAncestorContainer;
