@@ -94,7 +94,9 @@ const NEIGHBOURS = ['Pixel', '2.4', 'Offen', 'Bestanden', 'Gerät', 'Version', '
   for (const format of ['md', 'txt', 'html', 'html-document', 'json-document', 'docx', 'pdf']) {
     test(`B/${format} contains no neighbouring cell`, async () => {
       const bytes = await produce(B, format);
-      const text = format === 'docx' ? readDocx(bytes).text : format === 'pdf' ? (await parsePdf(bytes)).text : bytes.toString('utf8');
+      const text = format === 'docx' ? readDocx(bytes).text : format === 'pdf' ? (await parsePdf(bytes)).text
+        // The content only: the field name "schemaVersion" is no neighbour.
+        : format === 'json-document' ? JSON.stringify(JSON.parse(bytes.toString('utf8')).blocks) : bytes.toString('utf8');
       assert.ok(text.includes('iPhone 15'), text);
       for (const word of NEIGHBOURS) assert.ok(!text.includes(word), `neighbour "${word}" leaked: ${text}`);
     });

@@ -266,5 +266,6 @@ Tickets: [FLAS-31](https://dyai2026.atlassian.net/browse/FLAS-31), Fehlerfall f�
 | Leere Auswahl und abgebrochene Eingabe ohne Erfolg | PASS | Browser, Zähler unverändert |
 
 - Alle übrigen Suiten am selben ZIP Exit 0. `export-contract-test.cjs` lief zuerst rot: Er erwartete „iPhone 15“ als JSON-Datei. Das widerspricht I08. Der Test prüft jetzt die Ablehnung und zusätzlich beide neuen Formate (20/20).
+- Korrektur: Commit `de90953` enthielt diesen Test noch rot (19/20), das Protokoll nannte schon 20/20. Ursache war die Prüfung selbst: Das Pflichtfeld `schemaVersion` enthält das gesuchte Nachbarwort „Version“. Behoben im Folgecommit. Lehre: Commit nur nach grünem Lauf in derselben Befehlskette.
 - Geändertes Verhalten für Bestandsnutzer: Automatisch erkanntes JSON wird jetzt eingerückt gespeichert. Ungültiges JSON ergibt keine `.json`-Datei mehr.
 - `validate-extension.cjs` liefert jetzt den ganzen Ordner `export/` aus.
