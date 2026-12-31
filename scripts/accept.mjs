@@ -46,7 +46,7 @@ const suites = [
   ['package-probe-test.cjs', 'package', ['package-probe-test.cjs', root]],
   ...['detection-check.js', 'v3-features-test.cjs', 'format-quality-test.cjs'].map((f) => [f, 'source', [f]]),
   ...['flas-6-contract-test.cjs', 'document-model-test.cjs', 'export-contract-test.cjs', 'markdown-contract-test.cjs', 'markdown-roundtrip-contract-test.cjs', 'pdf-contract-test.cjs', 'json-contract-test.cjs', 'file-name-contract-test.cjs', 'source-contract-test.cjs', 'locale-contract-test.cjs', 'menu-contract-test.cjs'].map((f) => [f, 'produced data', [f, root]]),
-  ...['e2e-smoke.mjs', 'flas-6-e2e.mjs', 'selection-e2e.mjs', 'capture-cases-e2e.mjs', 'html-document-e2e.mjs', 'json-e2e.mjs', 'privacy-e2e.mjs', 'names-source-e2e.mjs', 'content-edge-e2e.mjs', 'settings-reach-e2e.mjs', 'clipboard-e2e.mjs'].map((f) => [f, 'browser', [f, root]]),
+  ...['e2e-smoke.mjs', 'flas-6-e2e.mjs', 'selection-e2e.mjs', 'capture-cases-e2e.mjs', 'html-document-e2e.mjs', 'json-e2e.mjs', 'privacy-e2e.mjs', 'names-source-e2e.mjs', 'content-edge-e2e.mjs', 'settings-reach-e2e.mjs', 'clipboard-e2e.mjs', 'expand-e2e.mjs'].map((f) => [f, 'browser', [f, root]]),
   ...parts(2, 'save-states-e2e.mjs'), ...parts(10, 'ui-e2e.mjs'),
   ...['native-menu-e2e.mjs', 'tab-change-e2e.mjs'].map((f) => [f, 'browser, real mouse and menus', [f, root], XVFB])
 ];

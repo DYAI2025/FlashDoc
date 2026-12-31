@@ -26,7 +26,7 @@ class FlashDocContent {
       saveas: 'contextMenu_saveasLabel', json: 'contextMenu_jsonLabel', jsonDocument: 'contextMenu_json_documentLabel',
       html: 'contextMenu_htmlLabel', htmlDocument: 'contextMenu_html_documentLabel',
       copyMd: 'contextMenu_copy_mdLabel', copyTxt: 'contextMenu_copy_txtLabel', copyCode: 'contextMenu_copy_codeLabel', copySource: 'contextMenu_copy_sourceLabel',
-      copyRow: 'content_copy', copyTxtShort: 'content_copyText', copyCodeShort: 'content_copyCode', copySourceShort: 'content_copySource'
+      copyRow: 'content_copy', expand: 'contextMenu_expandLabel', copyTxtShort: 'content_copyText', copyCodeShort: 'content_copyCode', copySourceShort: 'content_copySource'
     }).map(([name, key]) => [name, chrome.i18n?.getMessage(key, ['{value}']) || key]));
     this.floatingButton = null;
     this.cornerBall = null; // F3: Separate corner ball element
@@ -354,7 +354,7 @@ class FlashDocContent {
     const isLongEnough = (text) => text.length > 0 && text.length >= this.settings.selectionThreshold;
 
     // Using FlashDoc's own controls is not marking text.
-    const isOurs = (target) => Boolean(target.closest?.('[class^="flashdoc-"]'));
+    const isOurs = (target) => Boolean(target.closest?.('[class^="flashdoc-"],[id^="flashdoc-"]'));
 
     // Monitor selection changes
     document.addEventListener('selectionchange', () => {
@@ -663,6 +663,10 @@ class FlashDocContent {
           this.saveWithShortcut(btn.dataset);
         } else if (btn.dataset.format) {
           this.saveWithFormat(btn.dataset.format);
+        } else if (btn.dataset.act === 'expand') {
+          this.safeSendMessage({ action: 'expandSelection' })
+            .then((answer) => { if (!answer?.success && !answer?.reported) this.showToast(answer?.error || this.feedback.errorUnknown, 'warning'); })
+            .catch(() => this.showToast(this.feedback.errorUnavailable, 'warning'));
         }
         this.hideContextualButton();
       });
@@ -698,7 +702,10 @@ class FlashDocContent {
     const buttons = [['copy-md', 'Markdown'], ['copy-txt', this.text.copyTxtShort], ['copy-code', this.text.copyCodeShort], ['copy-source', this.text.copySourceShort]]
       .filter(([type]) => (!Array.isArray(shown) || shown.includes(type)) && (type !== 'copy-source' || !['never', undefined].includes(this.settings.sourcePolicy)))
       .map(([type, short]) => `<button type="button" data-format="${type}" title="${this.escapeHtml(this.FORMAT_LABELS[type])}" aria-label="${this.escapeHtml(this.FORMAT_LABELS[type])}">${this.escapeHtml(short)}</button>`);
-    return buttons.length ? `<div class="flashdoc-ctx-copy" role="group" aria-label="${this.escapeHtml(this.text.copyRow)}"><span aria-hidden="true">📋</span>${buttons.join('')}</div>` : '';
+    const expand = !Array.isArray(shown) || shown.includes('expand')
+      ? `<button type="button" data-act="expand" title="${this.escapeHtml(this.text.expand)}" aria-label="${this.escapeHtml(this.text.expand)}">⤢</button>` : '';
+    const copies = buttons.length ? `<span role="group" aria-label="${this.escapeHtml(this.text.copyRow)}"><span aria-hidden="true">📋</span>${buttons.join('')}</span>` : '';
+    return copies || expand ? `<div class="flashdoc-ctx-copy">${copies}${expand}</div>` : '';
   }
 
   renderSlotButtons() {
@@ -1438,10 +1445,13 @@ class FlashDocContent {
         box-shadow: 0 4px 10px rgba(0,0,0,0.2);
       }
 
-      .flashdoc-ctx-copy {
+      .flashdoc-ctx-copy, .flashdoc-ctx-copy [role="group"] {
         display: flex;
         align-items: center;
         gap: 4px;
+      }
+
+      .flashdoc-ctx-copy {
         margin-top: 4px;
         padding: 2px 4px 2px 8px;
         width: max-content;
@@ -1759,6 +1769,12 @@ if (typeof globalThis !== 'undefined') {
 // Initialize FlashDoc when DOM APIs are available
 if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
   const flashDocContent = new FlashDocContent();
+  // Called by expand-selection.js after the user has accepted a larger selection.
+  FlashDocContent.onExpanded = (x, y) => {
+    if (!flashDocContent.listeners || flashDocContent.listeners.signal.aborted) return;
+    flashDocContent.readSelection();
+    flashDocContent.showContextualButton(x, y, flashDocContent.selectedText);
+  };
 
   // Page visibility listener for stats refresh
   document.addEventListener('visibilitychange', () => {

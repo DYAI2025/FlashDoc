@@ -1710,5 +1710,98 @@
   },
   "options_favoriteHelp": {
     "message": "Darunter stehen Markdown, Als Markdown kopieren und PDF, alles andere unter „Weitere Formate“. Die Reihenfolge ändert sich nie von selbst."
+  },
+  "contextMenu_expandLabel": {
+    "message": "Auswahl erweitern …"
+  },
+  "contextMenu_expandDesc": {
+    "message": "Zeile, Tabelle, Liste, Code oder Abschnitt, mit Vorschau. Es wird noch nichts gespeichert."
+  },
+  "expand_title": {
+    "message": "Auswahl erweitern"
+  },
+  "expand_selection": {
+    "message": "Markierter Text"
+  },
+  "expand_paragraph": {
+    "message": "Absatz"
+  },
+  "expand_item": {
+    "message": "Listenpunkt"
+  },
+  "expand_list": {
+    "message": "Ganze Liste"
+  },
+  "expand_row": {
+    "message": "Tabellenzeile"
+  },
+  "expand_table": {
+    "message": "Ganze Tabelle"
+  },
+  "expand_code": {
+    "message": "Codeblock"
+  },
+  "expand_quote": {
+    "message": "Zitat"
+  },
+  "expand_section": {
+    "message": "Abschnitt"
+  },
+  "expand_wider": {
+    "message": "Eine Ebene größer"
+  },
+  "expand_narrower": {
+    "message": "Eine Ebene kleiner"
+  },
+  "expand_accept": {
+    "message": "Auswahl übernehmen"
+  },
+  "expand_cancel": {
+    "message": "Abbrechen"
+  },
+  "expand_close": {
+    "message": "Schließen"
+  },
+  "expand_nothing": {
+    "message": "Um den markierten Text herum gibt es nichts, worauf sich die Auswahl erweitern lässt. Markiere zuerst Text auf der Seite."
+  },
+  "expand_changed": {
+    "message": "Die Seite hat sich geändert. Prüfe die neue Vorschau:"
+  },
+  "expand_gone": {
+    "message": "Die Seite hat sich geändert, der markierte Text ist nicht mehr da. Markiere ihn neu."
+  },
+  "expand_sectionNamed": {
+    "message": "Abschnitt „$TITLE$“",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "expand_size": {
+    "message": "$NAME$, $COUNT$ Zeichen",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "expand_tooLarge": {
+    "message": "$NAME$ ist mit $COUNT$ Zeichen zu groß. Möglich sind höchstens $LIMIT$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "limit": {
+        "content": "$3"
+      }
+    }
   }
 }

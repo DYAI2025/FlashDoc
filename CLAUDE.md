@@ -16,7 +16,7 @@ One direction, no way back: **capture → model → renderer → output**.
 - **`export/source.js`** (`FlashDocSource`), **`file-name.js`** (`FlashDocNames`) – source line and file name. The options preview and the download use the same function.
 - **`service-worker.js`** (`FlashDoc`) – menus, `createBlob`, downloads, save states, retry, settings, privacy mode. No DOM, no `URL.createObjectURL` there. DOCX, TXT and labels still use the older `HtmlTokenizer` → `BlockBuilder` pipeline in this file.
 - **`clipboard.js`** (`FlashDocClipboard`) – the only place that writes to the clipboard, injected on demand. `copy-md`, `copy-txt`, `copy-code` and `copy-source` go through `handleCopy`, never through a download.
-- **`content.js`** (`FlashDocContent`), **`failure-panel.js`** – UI in the page.
+- **`content.js`** (`FlashDocContent`) – buttons in the page. **`panel.js`** (`FlashDocPanel`) – the box used by **`failure-panel.js`** and **`expand-selection.js`**, all three injected on demand. Expanding changes the page's selection only after the user accepts the preview.
 - **`options.*`, `popup.*`, `sync-manager.js`** – settings, popup, sync and backup. A new setting also belongs in `SYNCED_KEYS`.
 - **`i18n.js`, `_locales/`** – every visible text, all seven languages complete.
 - **`detection-utils.js`** – format detection for worker and page.

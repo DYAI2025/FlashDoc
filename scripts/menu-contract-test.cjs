@@ -22,7 +22,7 @@ const menu = async (sync = {}) => {
 test('new installation: Markdown, copy Markdown, PDF, more formats', async () => {
   const { top, more } = await menu();
   assert.deepEqual(top, ['md', 'copy-md', 'pdf', 'more']);
-  assert.deepEqual([...top, ...more].filter((id) => id !== 'more').sort(), [...OLD, 'copy-md', 'copy-txt', 'copy-code'].sort());
+  assert.deepEqual([...top, ...more].filter((id) => id !== 'more').sort(), [...OLD, 'copy-md', 'copy-txt', 'copy-code', 'expand'].sort());
 });
 for (const favorite of ['pdf', 'copy-md', 'copy-txt', 'csv', 'saveas']) test(`favourite ${favorite}: first, and nowhere else`, async () => {
   const { top, more, all } = await menu({ favoriteAction: favorite });
@@ -52,7 +52,7 @@ test('update from the full old list adds the copies once', async () => {
   const m = await menu({ contextMenuFormats: OLD, offeredFormats: ['html-document', 'json-document'] });
   await m.flashDoc.offerNewFormats();
   let stored = await m.chrome.storage.sync.get(null);
-  assert.deepEqual([...stored.contextMenuFormats], [...OLD, ...COPIES]);
+  assert.deepEqual([...stored.contextMenuFormats], [...OLD, ...COPIES, 'expand']);
   await m.chrome.storage.sync.set({ contextMenuFormats: OLD });
   await m.flashDoc.offerNewFormats();
   stored = await m.chrome.storage.sync.get(null);

@@ -9,40 +9,24 @@
 
   const HOST_ID = 'flashdoc-failure';
   const text = (key) => { try { return chrome.i18n.getMessage('feedback_' + key); } catch { return ''; } };
-  const STYLE = `
-    :host { all: initial; position: fixed; inset: auto 20px 20px auto; margin: 0; padding: 0; border: 0; background: none; overflow: visible; z-index: 2147483647; }
-    section { box-sizing: border-box; width: 340px; max-width: calc(100vw - 40px); padding: 16px; border: 1px solid #b42318; border-radius: 8px; background: #fff; color: #172b3a; font: 14px/1.45 system-ui, sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.24); }
-    p { margin: 0 0 8px; } .message { font-weight: 600; } .hint { color: #475766; }
-    div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    button { font: inherit; min-height: 32px; padding: 4px 12px; border: 1px solid #00725d; border-radius: 6px; background: #fff; color: #006b5b; cursor: pointer; }
-    button[data-act="retry"] { background: #006b5b; color: #fff; }
-    button:focus-visible { outline: 3px solid #f5a524; outline-offset: 2px; }
-    button:disabled { opacity: .55; cursor: default; }`;
-
-  let current = null; // { job, host, message, hint, buttons, before }
+  let current = null; // { job, box, message, hint, buttons }
   let pageUrl = '';
 
   function drop() {
     if (!current) return;
-    returnFocus();
-    current.host.remove();
+    current.box.close();
     current = null;
-  }
-
-  // Back to where the user was before going into the message.
-  function returnFocus() {
-    if (document.activeElement === current.host && current.before?.isConnected) current.before.focus({ preventScroll: true });
   }
 
   function finish(message) {
     // The job, and with it the marked text, goes first.
     current.job = null;
     current.message.textContent = message;
-    returnFocus();
+    current.box.returnFocus();
     current.hint.remove();
     current.buttons.remove();
-    const { host } = current;
-    setTimeout(() => { if (current?.host === host) drop(); }, 1500);
+    const { box } = current;
+    setTimeout(() => { if (current?.box === box) drop(); }, 1500);
   }
 
   function say(message) {
@@ -85,30 +69,13 @@
   // Invalid data fails again in the same way, so a retry is not offered.
   const CHOICES = { errorJson: ['text', 'document', 'copy', 'close'], errorCopy: ['copy', 'text', 'close'] };
 
-  // While a modal dialog of the page is open, only its content can be used. The
-  // message goes inside and moves out again when the dialog is closed.
-  function attach(host) {
-    const dialog = [...document.querySelectorAll('dialog:modal')].findLast((open) => open !== host);
-    (dialog || document.documentElement).append(host);
-    // The top layer keeps the message above everything else.
-    try { host.popover = 'manual'; host.showPopover(); } catch { /* older Chrome: z-index */ }
-    dialog?.addEventListener('close', () => { if (current?.host === host) attach(host); }, { once: true });
-  }
-
   function show({ code, message, url, job }) {
     drop();
     // The user may have moved on while the file was being made.
     if (document.visibilityState !== 'visible' || location.href.replace(/#$/, '') !== url) return false;
     pageUrl = location.href;
-    const before = document.activeElement;
-    const host = document.createElement('div');
-    host.id = HOST_ID;
-    const root = host.attachShadow({ mode: 'open' });
-    const sheet = new CSSStyleSheet();
-    sheet.replaceSync(STYLE);
-    root.adoptedStyleSheets = [sheet];
-    const panel = document.createElement('section');
-    panel.dir = chrome.i18n.getMessage('@@bidi_dir') || 'ltr';
+    const box = globalThis.FlashDocPanel.open(HOST_ID);
+    const { panel } = box;
     const line = document.createElement('p');
     line.className = 'message';
     line.setAttribute('role', 'alert');
@@ -116,24 +83,15 @@
     hint.className = 'hint';
     hint.textContent = text('keep');
     const buttons = document.createElement('div');
+    buttons.className = 'actions';
     for (const act of CHOICES[code] || ['retry', 'copy', 'close']) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.dataset.act = act;
-      button.textContent = text(act === 'copy' && job.copyText ? 'copyNow' : act);
-      // Only the user may act here, not a script of the page.
-      button.addEventListener('click', (event) => { if (event.isTrusted) ACTIONS[act](); });
-      buttons.append(button);
+      buttons.append(globalThis.FlashDocPanel.button(act, text(act === 'copy' && job.copyText ? 'copyNow' : act), ACTIONS[act], act === 'retry' || (act === 'copy' && Boolean(job.copyText))));
     }
     panel.append(line, hint, buttons);
     panel.addEventListener('keydown', (event) => { if (event.isTrusted && event.key === 'Escape') drop(); });
-    root.append(panel);
-    // Rules of the page, such as "div:empty", must not hide the message.
-    for (const [name, value] of [['display', 'block'], ['visibility', 'visible'], ['opacity', '1']]) host.style.setProperty(name, value, 'important');
-    attach(host);
-    const box = panel.getBoundingClientRect();
-    if (!box.width || !box.height) { host.remove(); return false; }
-    current = { job, host, message: line, hint, buttons, before };
+    const size = panel.getBoundingClientRect();
+    if (!size.width || !size.height) { box.close(); return false; }
+    current = { job, box, message: line, hint, buttons };
     say(message);
     return true;
   }

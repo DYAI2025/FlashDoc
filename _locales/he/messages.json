@@ -1688,5 +1688,98 @@
   },
   "options_favoriteHelp": {
     "message": "מתחתיו Markdown, העתקה כ-Markdown ו-PDF. כל השאר תחת \"פורמטים נוספים\". הסדר לעולם לא משתנה מעצמו."
+  },
+  "contextMenu_expandLabel": {
+    "message": "הרחבת הבחירה…"
+  },
+  "contextMenu_expandDesc": {
+    "message": "שורה, טבלה, רשימה, קוד או קטע, עם תצוגה מקדימה. עדיין לא נשמר דבר."
+  },
+  "expand_title": {
+    "message": "הרחבת הבחירה"
+  },
+  "expand_selection": {
+    "message": "הטקסט המסומן"
+  },
+  "expand_paragraph": {
+    "message": "פסקה"
+  },
+  "expand_item": {
+    "message": "פריט ברשימה"
+  },
+  "expand_list": {
+    "message": "כל הרשימה"
+  },
+  "expand_row": {
+    "message": "שורה בטבלה"
+  },
+  "expand_table": {
+    "message": "כל הטבלה"
+  },
+  "expand_code": {
+    "message": "בלוק קוד"
+  },
+  "expand_quote": {
+    "message": "ציטוט"
+  },
+  "expand_section": {
+    "message": "קטע"
+  },
+  "expand_wider": {
+    "message": "רמה אחת למעלה"
+  },
+  "expand_narrower": {
+    "message": "רמה אחת למטה"
+  },
+  "expand_accept": {
+    "message": "שימוש בבחירה"
+  },
+  "expand_cancel": {
+    "message": "ביטול"
+  },
+  "expand_close": {
+    "message": "סגירה"
+  },
+  "expand_nothing": {
+    "message": "אין סביב הטקסט המסומן למה להרחיב. יש לסמן תחילה טקסט בדף."
+  },
+  "expand_changed": {
+    "message": "הדף השתנה. יש לבדוק את התצוגה החדשה:"
+  },
+  "expand_gone": {
+    "message": "הדף השתנה והטקסט המסומן כבר לא קיים. יש לסמן שוב."
+  },
+  "expand_sectionNamed": {
+    "message": "קטע \"$TITLE$\"",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "expand_size": {
+    "message": "$NAME$, $COUNT$ תווים",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "expand_tooLarge": {
+    "message": "$NAME$: גדול מדי, $COUNT$ תווים. לכל היותר $LIMIT$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "limit": {
+        "content": "$3"
+      }
+    }
   }
 }

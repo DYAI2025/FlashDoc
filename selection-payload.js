@@ -377,11 +377,9 @@
     return { html: holder.textContent.trim() || holder.querySelector('hr,img') ? holder.innerHTML : '', formulas: Boolean(holder.querySelector('[data-shown]')) };
   }
 
-  // The browser's plain text holds such a formula twice and in pieces. If the
-  // copy is otherwise complete, its text with the readable formula replaces it.
-  function readableText(text, html, doc) {
-    const holder = doc.implementation.createHTMLDocument('').createElement('div');
-    holder.innerHTML = html;
+  // Reads a copy: `plain` with line breaks between blocks, `shown` as the page
+  // has it, with formulas in pieces.
+  function readCopy(holder) {
     let shown = '';
     let plain = '';
     const visit = (node) => {
@@ -395,9 +393,31 @@
       if (block && !plain.endsWith('\n')) plain += '\n';
     };
     holder.childNodes.forEach(visit);
+    return { shown, plain: plain.trim() };
+  }
+
+  const holderOf = (html, doc) => {
+    const holder = doc.implementation.createHTMLDocument('').createElement('div');
+    holder.innerHTML = html;
+    return holder;
+  };
+
+  // The same reading for a part of the page that is not marked.
+  function captureUnmarked(range, win) {
+    const holder = holderOf(captureRange(range, win).html, win.document);
+    const text = readCopy(holder).plain;
+    holder.querySelectorAll('[data-shown]').forEach((node) => node.removeAttribute('data-shown'));
+    return { text, html: holder.innerHTML };
+  }
+
+  // The browser's plain text holds such a formula twice and in pieces. If the
+  // copy is otherwise complete, its text with the readable formula replaces it.
+  function readableText(text, html, doc) {
+    const holder = holderOf(html, doc);
+    const { shown, plain } = readCopy(holder);
     if (!isPartOf(squash(text), squash(shown))) return { text, html };
     holder.querySelectorAll('[data-shown]').forEach((node) => node.removeAttribute('data-shown'));
-    return { text: plain.trim(), html: holder.innerHTML };
+    return { text: plain, html: holder.innerHTML };
   }
 
   // Returns {text, html, sourceUrl} plus the focus facts needed to pick the
@@ -442,6 +462,7 @@
 
   globalThis.FlashDocSelection = Object.freeze({
     captureFromWindow,
+    captureRange: captureUnmarked,
     pageAddress,
     pickActiveFrame,
     createSelectionPayload,

@@ -783,6 +783,7 @@ const CONTEXT_MENU_ITEMS = [
   { id: 'pdf', icon: '\uD83D\uDCD5' },
   { id: 'label', icon: '\uD83C\uDFF7\uFE0F' },
   { id: 'saveas', icon: '\uD83D\uDCC1' },
+  { id: 'expand', icon: '\u2922' },
   { id: 'copy-md', icon: '\uD83D\uDCCB' },
   { id: 'copy-txt', icon: '\uD83D\uDCCB' },
   { id: 'copy-code', icon: '\uD83D\uDCCB' },
@@ -790,7 +791,7 @@ const CONTEXT_MENU_ITEMS = [
 ];
 const COPY_ACTIONS = ['copy-md', 'copy-txt', 'copy-code', 'copy-source'];
 const MENU_GROUPS = [
-  ['auto', 'saveas'],
+  ['auto', 'saveas', 'expand'],
   ['md', 'pdf', 'docx', 'html-document', 'txt', 'json-document', 'label'],
   COPY_ACTIONS,
   ['json', 'csv', 'yaml', 'xml', 'html', 'css', 'js', 'ts', 'py', 'sql', 'sh']
@@ -800,7 +801,7 @@ const MENU_ICONS = Object.fromEntries(CONTEXT_MENU_ITEMS.map((item) => [item.id,
 // "Save as Markdown (.md)". The entries of the list are complete sentences already.
 function menuTitle(id) {
   const label = translate(`contextMenu_${id.replace(/-/g, '_')}Label`);
-  return ['auto', 'saveas', ...COPY_ACTIONS].includes(id) ? label : translate('menu_saveAs', [label]);
+  return ['auto', 'saveas', 'expand', ...COPY_ACTIONS].includes(id) ? label : translate('menu_saveAs', [label]);
 }
 
 const DEFAULT_CONTEXT_MENU_FORMATS = CONTEXT_MENU_ITEMS.map(item => item.id);
@@ -1131,6 +1132,9 @@ class FlashDoc {
     if (message.action === 'saveContent') {
       this.saveFromMessage(message, sender).then(sendResponse);
       return true;
+    } else if (message.action === 'expandSelection') {
+      this.expandSelection(sender.tab, sender.frameId).then(sendResponse);
+      return true;
     } else if (message.action === 'getStats') {
       // Loaded at the start and only changed here. Reading them again could
       // bring back a number from before a save that is still being stored.
@@ -1213,6 +1217,8 @@ class FlashDoc {
 
     const menuId = info.menuItemId.replace('flashdoc-', '');
 
+    if (menuId === 'expand') return this.expandSelection(tab, info.frameId);
+
     // Check if it's a shortcut (prefix combo)
     let type = menuId;
     let prefix = null;
@@ -1232,6 +1238,20 @@ class FlashDoc {
 
   // `readable` is false when Chrome keeps extensions off the page.
   // `plainTextOnly` marks a selection known only from the menu event.
+  // Shows the preview in the frame the user is working in (FLAS-22).
+  async expandSelection(tab, frameId) {
+    try {
+      const target = { tabId: tab.id, frameIds: [Number.isInteger(frameId) && frameId >= 0 ? frameId : 0] };
+      await chrome.scripting.executeScript({ target, files: ['selection-payload.js', 'panel.js', 'expand-selection.js'] });
+      await chrome.scripting.executeScript({ target, func: () => globalThis.FlashDocExpand.start() });
+      return { success: true };
+    } catch (error) {
+      console.warn('Selection preview unavailable:', error?.name);
+      const failure = new SaveFailure('errorRestricted');
+      return { success: false, error: failure.message, reported: await this.reportFailure(failure, '', 'expand', tab, {}) };
+    }
+  }
+
   async captureFromTab(tab, frameId = null, fallbackText = '') {
     const runtimeFrameId = Number.isInteger(frameId) && frameId >= 0 ? frameId : null;
     let entry = null;
@@ -1503,7 +1523,7 @@ class FlashDoc {
       };
       try {
         const target = { tabId: tab.id };
-        await chrome.scripting.executeScript({ target, files: ['clipboard.js', 'failure-panel.js'] });
+        await chrome.scripting.executeScript({ target, files: ['clipboard.js', 'panel.js', 'failure-panel.js'] });
         const [shown] = await chrome.scripting.executeScript({
           target,
           func: (data) => globalThis.FlashDocFailurePanel.show(data),
@@ -1915,7 +1935,7 @@ class FlashDoc {
   // Once per format: whoever switches it off afterwards keeps it off.
   async offerNewFormats() {
     const { contextMenuFormats: stored, offeredFormats = [] } = await chrome.storage.sync.get(['contextMenuFormats', 'offeredFormats']);
-    const added = [...Object.keys(DOCUMENT_FORMATS), ...COPY_ACTIONS].filter(id => !offeredFormats.includes(id));
+    const added = [...Object.keys(DOCUMENT_FORMATS), ...COPY_ACTIONS, 'expand'].filter(id => !offeredFormats.includes(id));
     if (!added.length) return;
     const update = { offeredFormats: [...offeredFormats, ...added] };
     const before = DEFAULT_CONTEXT_MENU_FORMATS.filter(id => !added.includes(id));

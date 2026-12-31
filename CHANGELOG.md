@@ -9,6 +9,7 @@ Not in the Chrome Web Store. The version number is still 3.2.
 ### Added
 - Copy instead of save: as Markdown, as plain text, as code block, and as Markdown with source. In the right-click menu and beside the marked text, without a file
 - A favourite as the first entry of the right-click menu
+- Expand the selection to a paragraph, list, row, table, code block or section, with a preview on the page. Nothing changes until it is accepted
 - HTML document: a reading page for offline use and print
 - JSON document: the marked content as ordered blocks with a schema
 - Source line for documents, off by default

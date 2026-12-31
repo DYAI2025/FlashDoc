@@ -1610,5 +1610,98 @@
   },
   "options_favoriteHelp": {
     "message": "En dessous : Markdown, copier en Markdown et PDF. Le reste est sous « Autres formats ». L’ordre ne change jamais tout seul."
+  },
+  "contextMenu_expandLabel": {
+    "message": "Étendre la sélection…"
+  },
+  "contextMenu_expandDesc": {
+    "message": "Ligne, tableau, liste, code ou section, avec aperçu. Rien n’est encore enregistré."
+  },
+  "expand_title": {
+    "message": "Étendre la sélection"
+  },
+  "expand_selection": {
+    "message": "Texte sélectionné"
+  },
+  "expand_paragraph": {
+    "message": "Paragraphe"
+  },
+  "expand_item": {
+    "message": "Élément de liste"
+  },
+  "expand_list": {
+    "message": "Liste entière"
+  },
+  "expand_row": {
+    "message": "Ligne du tableau"
+  },
+  "expand_table": {
+    "message": "Tableau entier"
+  },
+  "expand_code": {
+    "message": "Bloc de code"
+  },
+  "expand_quote": {
+    "message": "Citation"
+  },
+  "expand_section": {
+    "message": "Section"
+  },
+  "expand_wider": {
+    "message": "Un niveau plus large"
+  },
+  "expand_narrower": {
+    "message": "Un niveau plus étroit"
+  },
+  "expand_accept": {
+    "message": "Utiliser cette sélection"
+  },
+  "expand_cancel": {
+    "message": "Annuler"
+  },
+  "expand_close": {
+    "message": "Fermer"
+  },
+  "expand_nothing": {
+    "message": "Il n’y a rien autour du texte sélectionné. Sélectionnez d’abord du texte sur la page."
+  },
+  "expand_changed": {
+    "message": "La page a changé. Vérifiez le nouvel aperçu :"
+  },
+  "expand_gone": {
+    "message": "La page a changé et le texte sélectionné a disparu. Sélectionnez-le à nouveau."
+  },
+  "expand_sectionNamed": {
+    "message": "Section « $TITLE$ »",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "expand_size": {
+    "message": "$NAME$, $COUNT$ caractères",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "expand_tooLarge": {
+    "message": "$NAME$ est trop grand : $COUNT$ caractères. Le maximum est $LIMIT$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "limit": {
+        "content": "$3"
+      }
+    }
   }
 }

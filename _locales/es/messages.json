@@ -1617,5 +1617,98 @@
   },
   "options_favoriteHelp": {
     "message": "Debajo están Markdown, copiar como Markdown y PDF. Lo demás está en «Más formatos». El orden nunca cambia por sí solo."
+  },
+  "contextMenu_expandLabel": {
+    "message": "Ampliar la selección…"
+  },
+  "contextMenu_expandDesc": {
+    "message": "Fila, tabla, lista, código o sección, con vista previa. Aún no se guarda nada."
+  },
+  "expand_title": {
+    "message": "Ampliar la selección"
+  },
+  "expand_selection": {
+    "message": "Texto marcado"
+  },
+  "expand_paragraph": {
+    "message": "Párrafo"
+  },
+  "expand_item": {
+    "message": "Elemento de lista"
+  },
+  "expand_list": {
+    "message": "Lista completa"
+  },
+  "expand_row": {
+    "message": "Fila de la tabla"
+  },
+  "expand_table": {
+    "message": "Tabla completa"
+  },
+  "expand_code": {
+    "message": "Bloque de código"
+  },
+  "expand_quote": {
+    "message": "Cita"
+  },
+  "expand_section": {
+    "message": "Sección"
+  },
+  "expand_wider": {
+    "message": "Un nivel más"
+  },
+  "expand_narrower": {
+    "message": "Un nivel menos"
+  },
+  "expand_accept": {
+    "message": "Usar esta selección"
+  },
+  "expand_cancel": {
+    "message": "Cancelar"
+  },
+  "expand_close": {
+    "message": "Cerrar"
+  },
+  "expand_nothing": {
+    "message": "No hay nada alrededor del texto marcado a lo que ampliar. Marca primero texto en la página."
+  },
+  "expand_changed": {
+    "message": "La página ha cambiado. Revisa la nueva vista previa:"
+  },
+  "expand_gone": {
+    "message": "La página ha cambiado y el texto marcado ya no está. Márcalo de nuevo."
+  },
+  "expand_sectionNamed": {
+    "message": "Sección «$TITLE$»",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "expand_size": {
+    "message": "$NAME$, $COUNT$ caracteres",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "expand_tooLarge": {
+    "message": "$NAME$ es demasiado grande: $COUNT$ caracteres. El máximo es $LIMIT$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "limit": {
+        "content": "$3"
+      }
+    }
   }
 }

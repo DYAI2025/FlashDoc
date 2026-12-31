@@ -1610,5 +1610,98 @@
   },
   "options_favoriteHelp": {
     "message": "其下依次为 Markdown、复制为 Markdown 和 PDF，其余在“更多格式”中。顺序不会自行改变。"
+  },
+  "contextMenu_expandLabel": {
+    "message": "扩大选区…"
+  },
+  "contextMenu_expandDesc": {
+    "message": "行、表格、列表、代码或章节，带预览。此时不会保存。"
+  },
+  "expand_title": {
+    "message": "扩大选区"
+  },
+  "expand_selection": {
+    "message": "所选文本"
+  },
+  "expand_paragraph": {
+    "message": "段落"
+  },
+  "expand_item": {
+    "message": "列表项"
+  },
+  "expand_list": {
+    "message": "整个列表"
+  },
+  "expand_row": {
+    "message": "表格行"
+  },
+  "expand_table": {
+    "message": "整个表格"
+  },
+  "expand_code": {
+    "message": "代码块"
+  },
+  "expand_quote": {
+    "message": "引用"
+  },
+  "expand_section": {
+    "message": "章节"
+  },
+  "expand_wider": {
+    "message": "扩大一级"
+  },
+  "expand_narrower": {
+    "message": "缩小一级"
+  },
+  "expand_accept": {
+    "message": "使用此选区"
+  },
+  "expand_cancel": {
+    "message": "取消"
+  },
+  "expand_close": {
+    "message": "关闭"
+  },
+  "expand_nothing": {
+    "message": "所选文本周围没有可扩大的范围。请先在页面上选择文本。"
+  },
+  "expand_changed": {
+    "message": "页面已更改。请查看新的预览："
+  },
+  "expand_gone": {
+    "message": "页面已更改，所选文本已不存在。请重新选择。"
+  },
+  "expand_sectionNamed": {
+    "message": "章节“$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "expand_size": {
+    "message": "$NAME$，$COUNT$ 个字符",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "expand_tooLarge": {
+    "message": "$NAME$ 过大，共 $COUNT$ 个字符，最多 $LIMIT$ 个。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "limit": {
+        "content": "$3"
+      }
+    }
   }
 }

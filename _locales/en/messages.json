@@ -1824,5 +1824,98 @@
   },
   "options_favoriteHelp": {
     "message": "Below it are Markdown, copy as Markdown and PDF. Everything else is under “More formats”. The order never changes by itself."
+  },
+  "contextMenu_expandLabel": {
+    "message": "Expand selection …"
+  },
+  "contextMenu_expandDesc": {
+    "message": "Row, table, list, code or section, with a preview. Nothing is saved yet."
+  },
+  "expand_title": {
+    "message": "Expand selection"
+  },
+  "expand_selection": {
+    "message": "Marked text"
+  },
+  "expand_paragraph": {
+    "message": "Paragraph"
+  },
+  "expand_item": {
+    "message": "List item"
+  },
+  "expand_list": {
+    "message": "Whole list"
+  },
+  "expand_row": {
+    "message": "Table row"
+  },
+  "expand_table": {
+    "message": "Whole table"
+  },
+  "expand_code": {
+    "message": "Code block"
+  },
+  "expand_quote": {
+    "message": "Quote"
+  },
+  "expand_section": {
+    "message": "Section"
+  },
+  "expand_wider": {
+    "message": "One level up"
+  },
+  "expand_narrower": {
+    "message": "One level down"
+  },
+  "expand_accept": {
+    "message": "Use this selection"
+  },
+  "expand_cancel": {
+    "message": "Cancel"
+  },
+  "expand_close": {
+    "message": "Close"
+  },
+  "expand_nothing": {
+    "message": "There is nothing around the marked text to expand to. Mark some text on the page first."
+  },
+  "expand_changed": {
+    "message": "The page has changed. Check the new preview:"
+  },
+  "expand_gone": {
+    "message": "The page has changed and the marked text is gone. Mark it again."
+  },
+  "expand_sectionNamed": {
+    "message": "Section “$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "expand_size": {
+    "message": "$NAME$, $COUNT$ characters",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "expand_tooLarge": {
+    "message": "$NAME$ is too large with $COUNT$ characters. At most $LIMIT$ are possible.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "limit": {
+        "content": "$3"
+      }
+    }
   }
 }

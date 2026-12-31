@@ -1610,5 +1610,98 @@
   },
   "options_favoriteHelp": {
     "message": "その下に Markdown、Markdown としてコピー、PDF が並びます。その他は「その他の形式」にあります。順序が自動で変わることはありません。"
+  },
+  "contextMenu_expandLabel": {
+    "message": "選択範囲を広げる…"
+  },
+  "contextMenu_expandDesc": {
+    "message": "行、表、リスト、コード、セクションをプレビュー付きで。まだ保存されません。"
+  },
+  "expand_title": {
+    "message": "選択範囲を広げる"
+  },
+  "expand_selection": {
+    "message": "選択したテキスト"
+  },
+  "expand_paragraph": {
+    "message": "段落"
+  },
+  "expand_item": {
+    "message": "リスト項目"
+  },
+  "expand_list": {
+    "message": "リスト全体"
+  },
+  "expand_row": {
+    "message": "表の行"
+  },
+  "expand_table": {
+    "message": "表全体"
+  },
+  "expand_code": {
+    "message": "コードブロック"
+  },
+  "expand_quote": {
+    "message": "引用"
+  },
+  "expand_section": {
+    "message": "セクション"
+  },
+  "expand_wider": {
+    "message": "1 段階広く"
+  },
+  "expand_narrower": {
+    "message": "1 段階狭く"
+  },
+  "expand_accept": {
+    "message": "この範囲を選択"
+  },
+  "expand_cancel": {
+    "message": "キャンセル"
+  },
+  "expand_close": {
+    "message": "閉じる"
+  },
+  "expand_nothing": {
+    "message": "選択したテキストの周りに広げられる範囲がありません。先にページ上のテキストを選択してください。"
+  },
+  "expand_changed": {
+    "message": "ページが変わりました。新しいプレビューを確認してください："
+  },
+  "expand_gone": {
+    "message": "ページが変わり、選択したテキストがなくなりました。もう一度選択してください。"
+  },
+  "expand_sectionNamed": {
+    "message": "セクション「$TITLE$」",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "expand_size": {
+    "message": "$NAME$、$COUNT$ 文字",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "expand_tooLarge": {
+    "message": "$NAME$は $COUNT$ 文字あり、大きすぎます。上限は $LIMIT$ 文字です。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "limit": {
+        "content": "$3"
+      }
+    }
   }
 }

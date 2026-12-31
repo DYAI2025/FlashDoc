@@ -29,6 +29,7 @@ Limits: formulas are saved as their TeX source. The PDF fonts have no glyphs for
 - File name patterns with a preview that shows the requested path. If the file exists already, Chrome adds a number
 - Privacy mode: on all pages, only after activation, or off on pages that match your patterns
 - Copy as Markdown, plain text, code block or Markdown with source, without a file
+- Expand the selection to a row, table, list, code block or section, with a preview
 - One favourite as the first entry of the right-click menu
 - A failed save says why and offers text, HTML document or copy instead
 - English, German, Spanish, French, Hebrew, Japanese, Simplified Chinese (the last five translated by machine and not yet checked by native speakers)

@@ -26,6 +26,7 @@ const CONTEXT_MENU_OPTIONS = [
   { id: 'pdf', emoji: '📕' },
   { id: 'label', emoji: '🏷️' },
   { id: 'saveas', emoji: '📁' },
+  { id: 'expand', emoji: '⤢' },
   { id: 'copy-md', emoji: '📋' },
   { id: 'copy-txt', emoji: '📋' },
   { id: 'copy-code', emoji: '📋' },
@@ -215,7 +216,7 @@ function setupForm() {
         // Which formats were offered once is no setting: they must not come back.
         const { offeredFormats } = await chrome.storage.sync.get('offeredFormats');
         await chrome.storage.sync.clear();
-        await chrome.storage.sync.set({ ...DEFAULT_SETTINGS, offeredFormats: offeredFormats || CONTEXT_MENU_OPTIONS.map((option) => option.id).filter((id) => /-/.test(id)) });
+        await chrome.storage.sync.set({ ...DEFAULT_SETTINGS, offeredFormats: offeredFormats || CONTEXT_MENU_OPTIONS.map((option) => option.id) });
         applySettings(DEFAULT_SETTINGS);
         renderSlotDropdowns();
         renderPresetSelector();
@@ -648,7 +649,7 @@ function renderContextMenuFormatOptions(selectedFormats = []) {
 // first remaining entry takes its place, visibly in the list.
 function renderFavoriteOptions(wanted = document.getElementById('favoriteAction').value) {
   const select = document.getElementById('favoriteAction');
-  const ticked = getSelectedContextMenuFormats(document);
+  const ticked = getSelectedContextMenuFormats(document).filter((id) => id !== 'expand'); // makes no document
   select.replaceChildren(...CONTEXT_MENU_OPTIONS.filter(({ id }) => ticked.includes(id)).map(({ id }) => {
     const label = t(`contextMenu_${id.replace(/-/g, '_')}Label`);
     return new Option(/^(auto|saveas|copy-)/.test(id) ? label : t('menu_saveAs', [label]), id);
