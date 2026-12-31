@@ -19,6 +19,106 @@
     "message": "Verbundene Zellen (Zeilen × Spalten)",
     "description": "Note below an exported table whose merged cells the format cannot show"
   },
+  "feedback_saved": {
+    "message": "$1 gespeichert.",
+    "description": "Save feedback: saved"
+  },
+  "feedback_savedAs": {
+    "message": "Als $1 gespeichert.",
+    "description": "Save feedback: savedAs"
+  },
+  "feedback_accepted": {
+    "message": "Download gestartet. Chrome hat die fertige Datei noch nicht bestätigt.",
+    "description": "Save feedback: accepted"
+  },
+  "feedback_cancelled": {
+    "message": "Speichern abgebrochen. Es wurde keine Datei angelegt.",
+    "description": "Save feedback: cancelled"
+  },
+  "feedback_errorRender": {
+    "message": "Aus dieser Auswahl konnte keine Datei erstellt werden.",
+    "description": "Save feedback: errorRender"
+  },
+  "feedback_errorRejected": {
+    "message": "Chrome hat den Download nicht angenommen. Prüfe den Ordner in den FlashDoc-Einstellungen.",
+    "description": "Save feedback: errorRejected"
+  },
+  "feedback_errorInterrupted": {
+    "message": "Der Download wurde unterbrochen. Es wurde keine vollständige Datei gespeichert.",
+    "description": "Save feedback: errorInterrupted"
+  },
+  "feedback_errorFolder": {
+    "message": "Chrome konnte die Datei nicht schreiben. Prüfe, ob der Downloadordner vorhanden und beschreibbar ist.",
+    "description": "Save feedback: errorFolder"
+  },
+  "feedback_errorNoSpace": {
+    "message": "Für die Datei ist nicht genug Speicherplatz frei.",
+    "description": "Save feedback: errorNoSpace"
+  },
+  "feedback_errorBlocked": {
+    "message": "Chrome oder ein Schutzprogramm hat die Datei blockiert.",
+    "description": "Save feedback: errorBlocked"
+  },
+  "feedback_errorRestricted": {
+    "message": "FlashDoc konnte diese Seite nicht lesen. Chrome sperrt Erweiterungen auf manchen Seiten.",
+    "description": "Save feedback: errorRestricted"
+  },
+  "feedback_errorNoSelection": {
+    "message": "Markiere zuerst Text.",
+    "description": "Save feedback: errorNoSelection"
+  },
+  "feedback_errorNoTab": {
+    "message": "Kein aktiver Tab.",
+    "description": "Save feedback: errorNoTab"
+  },
+  "feedback_errorUnavailable": {
+    "message": "FlashDoc wurde aktualisiert oder ausgeschaltet. Lade diese Seite neu und versuche es noch einmal.",
+    "description": "Save feedback: errorUnavailable"
+  },
+  "feedback_errorUnknown": {
+    "message": "FlashDoc wurde beendet, bevor die Datei bestätigt war. Prüfe deine Downloads, bevor du es noch einmal versuchst.",
+    "description": "Save feedback: errorUnknown"
+  },
+  "feedback_chooseFolder": {
+    "message": "Wähle, wo die Datei gespeichert werden soll.",
+    "description": "Save feedback: chooseFolder"
+  },
+  "feedback_plainText": {
+    "message": "Die Formatierung war auf dieser Seite nicht lesbar, deshalb wurde nur der Text gespeichert.",
+    "description": "Save feedback: plainText"
+  },
+  "feedback_missingGlyphs": {
+    "message": "Nicht darstellbare Zeichen: $1. Siehe Hinweis im PDF.",
+    "description": "Save feedback: missingGlyphs"
+  },
+  "feedback_keep": {
+    "message": "Deine Auswahl bleibt hier verfügbar, bis du diese Meldung schließt oder den Tab verlässt.",
+    "description": "Save feedback: keep"
+  },
+  "feedback_retry": {
+    "message": "Erneut versuchen",
+    "description": "Save feedback: retry"
+  },
+  "feedback_copy": {
+    "message": "Als Text kopieren",
+    "description": "Save feedback: copy"
+  },
+  "feedback_close": {
+    "message": "Schließen",
+    "description": "Save feedback: close"
+  },
+  "feedback_copied": {
+    "message": "Als Text kopiert.",
+    "description": "Save feedback: copied"
+  },
+  "feedback_copyFailed": {
+    "message": "Das Kopieren wurde blockiert. Deine Auswahl ist hier weiter verfügbar.",
+    "description": "Save feedback: copyFailed"
+  },
+  "feedback_busy": {
+    "message": "Wird gespeichert …",
+    "description": "Save feedback: busy"
+  },
   "popup_title": {
     "message": "FlashDoc",
     "description": "Popup title (DE)"

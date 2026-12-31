@@ -6,7 +6,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-import { launchExtension, servePages, createChecks, sleep } from './lib/browser.mjs';
+import { launchExtension, servePages, createChecks, sleep, until } from './lib/browser.mjs';
 
 const { check, state } = createChecks();
 const fixture = fs.readFileSync(new URL('./fixtures/release-check.html', import.meta.url), 'utf8');
@@ -60,6 +60,55 @@ for (const format of ['md', 'pdf', 'txt']) {
   if (format === 'md') check('native md holds only the clicked cell', fs.readFileSync(files[0].filename, 'utf8').trim() === 'iPhone 15', fs.readFileSync(files[0].filename, 'utf8'));
 }
 
-await ext.close(); site.close();
+// ---- Real save dialog -------------------------------------------------------
+await sw.evaluate(() => {
+  globalThis.__notes = [];
+  const create = chrome.notifications.create.bind(chrome.notifications);
+  chrome.notifications.create = (...args) => { globalThis.__notes.push(args[args.length - 1].message); return create(...args); };
+});
+const helper = await ctx.newPage();
+await helper.goto(`chrome-extension://${ext.extId}/options.html`);
+const count = () => helper.evaluate(async () => (await chrome.storage.local.get('stats')).stats?.totalFiles || 0);
+const windows = () => execFileSync('sh', ['-c', 'xdotool search --onlyvisible --name "." 2>/dev/null | sort || true']).toString().trim().split('\n');
+const startSaveAs = async () => {
+  await page.bringToFront();
+  await page.locator('tbody tr:nth-child(2) td:first-child').click({ clickCount: 3 });
+  await sleep(400);
+  const before = windows();
+  await page.evaluate(() => document.querySelector('.flashdoc-fab-option[data-format="saveas"]').click());
+  const dialog = await until(() => windows().find((id) => id && !before.includes(id)), 'save dialog', 5000);
+  execFileSync('xdotool', ['windowfocus', dialog]);
+  await sleep(300);
+};
+const finished = () => helper.evaluate(async () => (await chrome.downloads.search({ state: 'complete' })).length);
+{
+  const files = ext.files().length; const counted = await count();
+  await startSaveAs();
+  key('Escape'); await sleep(700);
+  const said = await sw.evaluate(() => globalThis.__notes.splice(0));
+  check('cancelled dialog: no file, not counted, no failure panel, said as cancelled', ext.files().length === files && await count() === counted
+    && await page.locator('#flashdoc-failure').count() === 0 && said.length === 1 && /cancelled/i.test(said[0]), JSON.stringify(said));
+}
+{
+  const done = await finished(); const counted = await count();
+  await startSaveAs();
+  key('Return');
+  await until(async () => await finished() === done + 1, 'confirmed dialog', 5000); await sleep(400);
+  check('confirmed dialog: one file, counted once', await finished() === done + 1 && await count() === counted + 1);
+}
+{
+  const done = await finished(); const counted = await count();
+  await startSaveAs();
+  const cdp = await ctx.newCDPSession(helper);
+  await cdp.send('ServiceWorker.enable'); await cdp.send('ServiceWorker.stopAllWorkers'); await sleep(500);
+  key('Return');
+  await until(async () => await finished() === done + 1, 'dialog after worker stop', 5000);
+  await until(async () => await count() === counted + 1, 'count after worker stop', 3000).catch(() => {});
+  await sleep(400);
+  check('worker stopped while the dialog is open: one file, counted once', await finished() === done + 1 && await count() === counted + 1, `${await count()} after ${counted}`);
+}
+
+await ext.close();
+site.close();
 console.log(`\n${state.passed} passed, ${state.failures} failed`);
 process.exit(state.failures ? 1 : 0);

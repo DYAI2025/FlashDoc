@@ -19,6 +19,106 @@
     "message": "תאים ממוזגים (שורות × עמודות)",
     "description": "Note below an exported table whose merged cells the format cannot show"
   },
+  "feedback_saved": {
+    "message": "הקובץ $1 נשמר.",
+    "description": "Save feedback: saved"
+  },
+  "feedback_savedAs": {
+    "message": "נשמר בתור $1.",
+    "description": "Save feedback: savedAs"
+  },
+  "feedback_accepted": {
+    "message": "ההורדה התחילה. Chrome עדיין לא אישר שהקובץ הושלם.",
+    "description": "Save feedback: accepted"
+  },
+  "feedback_cancelled": {
+    "message": "השמירה בוטלה. לא נוצר קובץ.",
+    "description": "Save feedback: cancelled"
+  },
+  "feedback_errorRender": {
+    "message": "לא ניתן היה ליצור קובץ מהבחירה הזו.",
+    "description": "Save feedback: errorRender"
+  },
+  "feedback_errorRejected": {
+    "message": "‏Chrome לא קיבל את ההורדה. בדקו את התיקייה בהגדרות FlashDoc.",
+    "description": "Save feedback: errorRejected"
+  },
+  "feedback_errorInterrupted": {
+    "message": "ההורדה הופסקה. לא נשמר קובץ שלם.",
+    "description": "Save feedback: errorInterrupted"
+  },
+  "feedback_errorFolder": {
+    "message": "‏Chrome לא הצליח לכתוב את הקובץ. בדקו שתיקיית ההורדות קיימת וניתנת לשינוי.",
+    "description": "Save feedback: errorFolder"
+  },
+  "feedback_errorNoSpace": {
+    "message": "אין מספיק מקום בדיסק עבור הקובץ.",
+    "description": "Save feedback: errorNoSpace"
+  },
+  "feedback_errorBlocked": {
+    "message": "‏Chrome או תוכנת אבטחה חסמו את הקובץ.",
+    "description": "Save feedback: errorBlocked"
+  },
+  "feedback_errorRestricted": {
+    "message": "‏FlashDoc לא הצליח לקרוא את הדף הזה. Chrome חוסם תוספים בחלק מהדפים.",
+    "description": "Save feedback: errorRestricted"
+  },
+  "feedback_errorNoSelection": {
+    "message": "יש לבחור טקסט תחילה.",
+    "description": "Save feedback: errorNoSelection"
+  },
+  "feedback_errorNoTab": {
+    "message": "אין כרטיסייה פעילה.",
+    "description": "Save feedback: errorNoTab"
+  },
+  "feedback_errorUnavailable": {
+    "message": "‏FlashDoc עודכן או כובה. טענו מחדש את הדף ונסו שוב.",
+    "description": "Save feedback: errorUnavailable"
+  },
+  "feedback_errorUnknown": {
+    "message": "‏FlashDoc נעצר לפני שאישר את הקובץ. בדקו את ההורדות לפני ניסיון נוסף.",
+    "description": "Save feedback: errorUnknown"
+  },
+  "feedback_chooseFolder": {
+    "message": "בחרו היכן לשמור את הקובץ.",
+    "description": "Save feedback: chooseFolder"
+  },
+  "feedback_plainText": {
+    "message": "לא ניתן היה לקרוא את העיצוב בדף הזה, ולכן נשמר רק הטקסט.",
+    "description": "Save feedback: plainText"
+  },
+  "feedback_missingGlyphs": {
+    "message": "תווים שלא ניתן להציג: $1. ראו את ההערה בקובץ PDF.",
+    "description": "Save feedback: missingGlyphs"
+  },
+  "feedback_keep": {
+    "message": "הבחירה שלכם נשארת זמינה כאן עד שתסגרו את ההודעה או תעזבו את הכרטיסייה.",
+    "description": "Save feedback: keep"
+  },
+  "feedback_retry": {
+    "message": "ניסיון נוסף",
+    "description": "Save feedback: retry"
+  },
+  "feedback_copy": {
+    "message": "העתקה כטקסט",
+    "description": "Save feedback: copy"
+  },
+  "feedback_close": {
+    "message": "סגירה",
+    "description": "Save feedback: close"
+  },
+  "feedback_copied": {
+    "message": "הועתק כטקסט.",
+    "description": "Save feedback: copied"
+  },
+  "feedback_copyFailed": {
+    "message": "ההעתקה נחסמה. הבחירה שלכם עדיין זמינה כאן.",
+    "description": "Save feedback: copyFailed"
+  },
+  "feedback_busy": {
+    "message": "שומר…",
+    "description": "Save feedback: busy"
+  },
   "popup_title": {
     "message": "FlashDoc",
     "description": "Popup title (HE)"

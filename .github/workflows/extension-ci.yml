@@ -77,12 +77,19 @@ jobs:
           FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
         run: node scripts/privacy-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
 
+      - name: Save states browser E2E (mounts a tiny file system for a full disk)
+        env:
+          FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
+          FLASHDOC_TEST_DEPS: ${{ runner.temp }}/flashdoc-deps/node_modules
+        run: node scripts/save-states-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
+
       - name: Native right-click browser E2E
         env:
           FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
         run: |
           sudo apt-get install -y xvfb xdotool imagemagick
           xvfb-run -a -s "-screen 0 1280x900x24" node scripts/native-menu-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
+          xvfb-run -a -s "-screen 0 1280x900x24" node scripts/tab-change-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
 
       - name: Upload store artifact
         uses: actions/upload-artifact@v4

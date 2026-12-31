@@ -14,6 +14,9 @@ class FlashDocContent {
   constructor() {
     this.selectedText = '';
     this.selectedHtml = ''; // HTML content of selection for formatting
+    // Read now: after an update of the extension this page can no longer ask.
+    this.feedback = Object.fromEntries(['errorNoSelection', 'errorUnavailable', 'errorUnknown', 'chooseFolder']
+      .map((key) => [key, chrome.i18n?.getMessage('feedback_' + key) || key]));
     this.floatingButton = null;
     this.cornerBall = null; // F3: Separate corner ball element
     this.settings = {
@@ -913,130 +916,46 @@ class FlashDocContent {
     });
   }
 
-  async quickSave() {
+  async save(type, { prefix = null, keepSelection = false } = {}) {
     if (!this.selectedText) {
-      this.showToast('⚠️ No text selected', 'warning');
+      this.showToast(this.feedback.errorNoSelection, 'warning');
+      return;
+    }
+    if (type === 'saveas') this.showToast(this.feedback.chooseFolder, 'info');
+
+    let response;
+    try {
+      response = await this.safeSendMessage({ action: 'saveContent', selection: this.createSelectionPayload(), type, prefix });
+    } catch (error) {
+      // Either nothing was sent, or FlashDoc stopped before it could answer.
+      const unanswered = String(error?.message).includes('message port closed');
+      this.showToast(unanswered ? this.feedback.errorUnknown : this.feedback.errorUnavailable, 'warning');
       return;
     }
 
-    try {
-      const response = await this.safeSendMessage({
-        action: 'saveContent',
-        selection: this.createSelectionPayload(),
-        type: 'auto'
-      });
-
-      if (response && response.success) {
-        this.showToast(`✅ Saved: ${this.selectedText.substring(0, 30)}...`, 'success');
-        this.updateButtonStats();
-        this.addSaveAnimation();
-        this.selectedText = '';
-        this.updateFloatingButton(false);
-      } else {
-        this.showToast('❌ Save failed', 'error');
-      }
-    } catch (error) {
-      console.error('Save error:', error);
-      const ignorable = this.isIgnorableRuntimeError(error);
-      const message = ignorable ? '⚠️ Extension unavailable' : '❌ Save failed';
-      this.showToast(message, ignorable ? 'warning' : 'error');
+    if (!response?.success) {
+      // A reported failure is already on screen, with retry and copy.
+      if (!response?.reported) this.showToast(response?.error || this.feedback.errorUnknown, response?.state === 'cancelled' ? 'info' : 'error');
+      return;
+    }
+    this.showToast(response.message, 'success');
+    this.updateButtonStats();
+    this.addSaveAnimation();
+    if (!keepSelection) {
+      this.selectedText = '';
+      this.updateFloatingButton(false);
     }
   }
+
+  quickSave() { return this.save('auto'); }
 
   // Save with specific type (for type override feature)
-  async quickSaveWithType(type) {
-    if (!this.selectedText) {
-      this.showToast('⚠️ No text selected', 'warning');
-      return;
-    }
+  quickSaveWithType(type) { return this.save(type || 'auto'); }
 
-    try {
-      const response = await this.safeSendMessage({
-        action: 'saveContent',
-        selection: this.createSelectionPayload(),
-        type: type || 'auto'
-      });
-
-      if (response && response.success) {
-        this.showToast(`✅ Saved: ${this.selectedText.substring(0, 30)}...`, 'success');
-        this.updateButtonStats();
-        this.addSaveAnimation();
-        this.selectedText = '';
-        this.updateFloatingButton(false);
-      } else {
-        this.showToast('❌ Save failed', 'error');
-      }
-    } catch (error) {
-      console.error('Save error:', error);
-      const ignorable = this.isIgnorableRuntimeError(error);
-      const message = ignorable ? '⚠️ Extension unavailable' : '❌ Save failed';
-      this.showToast(message, ignorable ? 'warning' : 'error');
-    }
-  }
-
-  async saveWithFormat(format) {
-    if (!this.selectedText) {
-      this.showToast('⚠️ No text selected', 'warning');
-      return;
-    }
-
-    try {
-      const response = await this.safeSendMessage({
-        action: 'saveContent',
-        selection: this.createSelectionPayload(),
-        type: format === 'smart' ? 'auto' : format
-      });
-
-      if (response && response.success) {
-        const formatLabel = format === 'smart'
-          ? 'Auto'
-          : format === 'saveas'
-            ? 'Save As'
-            : format.toUpperCase();
-        const toastMessage = format === 'saveas'
-          ? '📁 Choose where to save your file'
-          : `✅ Saved as ${formatLabel}`;
-        this.showToast(toastMessage, 'success');
-        this.updateButtonStats();
-        this.addSaveAnimation();
-      }
-    } catch (error) {
-      console.error('Save error:', error);
-      const ignorable = this.isIgnorableRuntimeError(error);
-      const message = ignorable ? '⚠️ Extension unavailable' : '❌ Save failed';
-      this.showToast(message, ignorable ? 'warning' : 'error');
-    }
-  }
+  saveWithFormat(format) { return this.save(format === 'smart' ? 'auto' : format, { keepSelection: true }); }
 
   // Save with category shortcut (prefix + format)
-  async saveWithShortcut(categoryName, format) {
-    if (!this.selectedText) {
-      this.showToast('⚠️ No text selected', 'warning');
-      return;
-    }
-
-    try {
-      const response = await this.safeSendMessage({
-        action: 'saveContent',
-        selection: this.createSelectionPayload(),
-        type: format,
-        prefix: categoryName // Pass the category name as prefix
-      });
-
-      if (response && response.success) {
-        this.showToast(`✅ Saved as ${categoryName}_save.${format}`, 'success');
-        this.updateButtonStats();
-        this.addSaveAnimation();
-        this.selectedText = '';
-        this.updateFloatingButton(false);
-      }
-    } catch (error) {
-      console.error('Save error:', error);
-      const ignorable = this.isIgnorableRuntimeError(error);
-      const message = ignorable ? '⚠️ Extension unavailable' : '❌ Save failed';
-      this.showToast(message, ignorable ? 'warning' : 'error');
-    }
-  }
+  saveWithShortcut(categoryName, format) { return this.save(format, { prefix: categoryName }); }
 
   // Visual Feedback
   showToast(message, type = 'info') {

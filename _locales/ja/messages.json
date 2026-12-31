@@ -19,6 +19,106 @@
     "message": "結合セル（行 × 列）",
     "description": "Note below an exported table whose merged cells the format cannot show"
   },
+  "feedback_saved": {
+    "message": "$1 を保存しました。",
+    "description": "Save feedback: saved"
+  },
+  "feedback_savedAs": {
+    "message": "$1 として保存しました。",
+    "description": "Save feedback: savedAs"
+  },
+  "feedback_accepted": {
+    "message": "ダウンロードを開始しました。完了はまだ確認できていません。",
+    "description": "Save feedback: accepted"
+  },
+  "feedback_cancelled": {
+    "message": "保存をキャンセルしました。ファイルは作成されていません。",
+    "description": "Save feedback: cancelled"
+  },
+  "feedback_errorRender": {
+    "message": "この選択範囲からファイルを作成できませんでした。",
+    "description": "Save feedback: errorRender"
+  },
+  "feedback_errorRejected": {
+    "message": "Chrome がダウンロードを受け付けませんでした。FlashDoc の設定でフォルダーを確認してください。",
+    "description": "Save feedback: errorRejected"
+  },
+  "feedback_errorInterrupted": {
+    "message": "ダウンロードが中断されました。完全なファイルは保存されていません。",
+    "description": "Save feedback: errorInterrupted"
+  },
+  "feedback_errorFolder": {
+    "message": "Chrome がファイルを書き込めませんでした。ダウンロードフォルダーが存在し、書き込み可能か確認してください。",
+    "description": "Save feedback: errorFolder"
+  },
+  "feedback_errorNoSpace": {
+    "message": "ディスクの空き容量が足りません。",
+    "description": "Save feedback: errorNoSpace"
+  },
+  "feedback_errorBlocked": {
+    "message": "Chrome またはセキュリティソフトがファイルをブロックしました。",
+    "description": "Save feedback: errorBlocked"
+  },
+  "feedback_errorRestricted": {
+    "message": "FlashDoc はこのページを読み取れませんでした。Chrome は一部のページで拡張機能を制限しています。",
+    "description": "Save feedback: errorRestricted"
+  },
+  "feedback_errorNoSelection": {
+    "message": "先にテキストを選択してください。",
+    "description": "Save feedback: errorNoSelection"
+  },
+  "feedback_errorNoTab": {
+    "message": "アクティブなタブがありません。",
+    "description": "Save feedback: errorNoTab"
+  },
+  "feedback_errorUnavailable": {
+    "message": "FlashDoc が更新されたか、無効になっています。このページを再読み込みしてもう一度お試しください。",
+    "description": "Save feedback: errorUnavailable"
+  },
+  "feedback_errorUnknown": {
+    "message": "ファイルの確認前に FlashDoc が停止しました。再試行する前にダウンロードを確認してください。",
+    "description": "Save feedback: errorUnknown"
+  },
+  "feedback_chooseFolder": {
+    "message": "ファイルの保存先を選択してください。",
+    "description": "Save feedback: chooseFolder"
+  },
+  "feedback_plainText": {
+    "message": "このページでは書式を読み取れなかったため、テキストのみ保存しました。",
+    "description": "Save feedback: plainText"
+  },
+  "feedback_missingGlyphs": {
+    "message": "表示できない文字: $1。PDF 内の注記を参照してください。",
+    "description": "Save feedback: missingGlyphs"
+  },
+  "feedback_keep": {
+    "message": "このメッセージを閉じるかタブを離れるまで、選択内容はここで利用できます。",
+    "description": "Save feedback: keep"
+  },
+  "feedback_retry": {
+    "message": "再試行",
+    "description": "Save feedback: retry"
+  },
+  "feedback_copy": {
+    "message": "テキストとしてコピー",
+    "description": "Save feedback: copy"
+  },
+  "feedback_close": {
+    "message": "閉じる",
+    "description": "Save feedback: close"
+  },
+  "feedback_copied": {
+    "message": "テキストとしてコピーしました。",
+    "description": "Save feedback: copied"
+  },
+  "feedback_copyFailed": {
+    "message": "コピーがブロックされました。選択内容はまだここで利用できます。",
+    "description": "Save feedback: copyFailed"
+  },
+  "feedback_busy": {
+    "message": "保存中…",
+    "description": "Save feedback: busy"
+  },
   "popup_title": {
     "message": "FlashDoc",
     "description": "Popup title (JA)"

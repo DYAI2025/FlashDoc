@@ -1,0 +1,132 @@
+/**
+ * Shown in the tab where a save failed (FLAS-23). The marked text stays in this
+ * script's memory only, never in the page, and is dropped on success, on close,
+ * when the tab is left and when the page changes. Injected on demand.
+ */
+(function () {
+  'use strict';
+  if (globalThis.FlashDocFailurePanel) return;
+
+  const HOST_ID = 'flashdoc-failure';
+  const text = (key) => { try { return chrome.i18n.getMessage('feedback_' + key); } catch { return ''; } };
+  const STYLE = `
+    :host { all: initial; position: fixed; inset: auto 20px 20px auto; margin: 0; padding: 0; border: 0; background: none; overflow: visible; z-index: 2147483647; }
+    section { box-sizing: border-box; width: 340px; max-width: calc(100vw - 40px); padding: 16px; border: 1px solid #b42318; border-radius: 8px; background: #fff; color: #172b3a; font: 14px/1.45 system-ui, sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.24); }
+    p { margin: 0 0 8px; } .message { font-weight: 600; } .hint { color: #475766; }
+    div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    button { font: inherit; min-height: 32px; padding: 4px 12px; border: 1px solid #00725d; border-radius: 6px; background: #fff; color: #006b5b; cursor: pointer; }
+    button[data-act="retry"] { background: #006b5b; color: #fff; }
+    button:focus-visible { outline: 3px solid #f5a524; outline-offset: 2px; }
+    button:disabled { opacity: .55; cursor: default; }`;
+
+  let current = null; // { job, host, message, hint, buttons }
+  let pageUrl = '';
+
+  function drop() {
+    if (!current) return;
+    current.host.remove();
+    current = null;
+  }
+
+  function finish(message) {
+    // The job, and with it the marked text, goes first.
+    current.job = null;
+    current.message.textContent = message;
+    current.hint.remove();
+    current.buttons.remove();
+    const { host } = current;
+    setTimeout(() => { if (current?.host === host) drop(); }, 1500);
+  }
+
+  function say(message) {
+    // Emptied first so that a repeated message is announced again.
+    const { message: line } = current;
+    line.textContent = '';
+    setTimeout(() => { line.textContent = message; }, 30);
+  }
+
+  const busy = (on) => { for (const button of current.buttons.children) if (button.dataset.act !== 'close') button.disabled = on; };
+
+  async function retry() {
+    const shown = current;
+    busy(true);
+    say(text('busy'));
+    let response = null;
+    let code = 'errorUnknown';
+    try { response = await chrome.runtime.sendMessage({ action: 'saveContent', ...shown.job }); }
+    catch { if (!globalThis.chrome?.runtime?.id) code = 'errorUnavailable'; }
+    if (current !== shown) return; // closed meanwhile, or replaced by the next failure
+    if (response?.success) return finish(response.message || '');
+    busy(false);
+    say(response?.error || text(code));
+  }
+
+  async function copy() {
+    const shown = current;
+    const value = shown.job.selection.text;
+    let copied = false;
+    try { await navigator.clipboard.writeText(value); copied = true; }
+    catch {
+      // Pages without https have no clipboard API.
+      const area = document.createElement('textarea');
+      area.value = value;
+      shown.host.shadowRoot.append(area);
+      area.select();
+      try { copied = document.execCommand('copy'); } catch { /* reported below */ }
+      area.remove();
+    }
+    if (current !== shown) return;
+    if (copied) finish(text('copied')); else say(text('copyFailed'));
+  }
+
+  const ACTIONS = { retry, copy, close: drop };
+
+  function show({ code, message, url, job }) {
+    drop();
+    // The user may have moved on while the file was being made.
+    if (document.visibilityState !== 'visible' || location.href !== url) return false;
+    pageUrl = url;
+    const host = document.createElement('div');
+    host.id = HOST_ID;
+    const root = host.attachShadow({ mode: 'open' });
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(STYLE);
+    root.adoptedStyleSheets = [sheet];
+    const panel = document.createElement('section');
+    panel.dir = chrome.i18n.getMessage('@@bidi_dir') || 'ltr';
+    const line = document.createElement('p');
+    line.className = 'message';
+    line.setAttribute('role', 'alert');
+    const hint = document.createElement('p');
+    hint.className = 'hint';
+    hint.textContent = text('keep');
+    const buttons = document.createElement('div');
+    for (const act of ['retry', 'copy', 'close']) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.act = act;
+      button.textContent = text(act);
+      // Only the user may act here, not a script of the page.
+      button.addEventListener('click', (event) => { if (event.isTrusted) ACTIONS[act](); });
+      buttons.append(button);
+    }
+    panel.append(line, hint, buttons);
+    panel.addEventListener('keydown', (event) => { if (event.isTrusted && event.key === 'Escape') drop(); });
+    root.append(panel);
+    document.documentElement.append(host);
+    // The top layer keeps the message above dialogs of the page.
+    try { host.popover = 'manual'; host.showPopover(); } catch { /* older Chrome: z-index */ }
+    current = { job, host, message: line, hint, buttons, code };
+    say(message);
+    return true;
+  }
+
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') drop(); });
+  addEventListener('pagehide', drop);
+  const onNavigation = () => { if (current && location.href !== pageUrl) drop(); };
+  addEventListener('popstate', onNavigation);
+  addEventListener('hashchange', onNavigation);
+  globalThis.navigation?.addEventListener('currententrychange', onNavigation);
+
+  globalThis.FlashDocFailurePanel = Object.freeze({ show });
+})();

@@ -13,6 +13,7 @@ catch {
   ({ chromium } = createRequire(path.join(process.env.FLASHDOC_PW_ROOT, 'x.js'))('playwright'));
 }
 
+export { chromium };
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function until(fn, label, timeout = 10000) {
@@ -47,13 +48,14 @@ export async function servePages(pages) {
   return { origin: `http://127.0.0.1:${server.address().port}`, requests, close: () => server.close() };
 }
 
-export async function launchExtension(extDir, { lang = 'en-US', headless = true, settings = {}, args = [] } = {}) {
+export async function launchExtension(extDir, { lang = 'en-US', headless = true, settings = {}, args = [], beforeLaunch = () => {} } = {}) {
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'flashdoc-profile-'));
   const downloadDir = fs.mkdtempSync(path.join(os.tmpdir(), 'flashdoc-downloads-'));
   // Chrome's own download handling (real names, "uniquify") instead of the
   // automation override, which renames everything to "download.*".
   fs.mkdirSync(path.join(userDataDir, 'Default'));
   fs.writeFileSync(path.join(userDataDir, 'Default', 'Preferences'), JSON.stringify({ download: { default_directory: downloadDir, prompt_for_download: false } }));
+  beforeLaunch(downloadDir);
   const ctx = await chromium.launchPersistentContext(userDataDir, {
     channel: process.env.FLASHDOC_PW_CHANNEL || 'chromium',
     headless, ignoreDefaultArgs: ['--disable-extensions'],

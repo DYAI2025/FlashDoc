@@ -738,6 +738,25 @@ const PlainTextStructurer = (function() {
 // END FORMATTING ENGINE v2
 // ============================================================================
 
+const translate = (key, args) => chrome.i18n?.getMessage(key, args) || key;
+
+// Chrome's reasons, reduced to what the user can act on.
+const INTERRUPT_CODES = {
+  USER_CANCELED: 'cancelled',
+  FILE_NO_SPACE: 'errorNoSpace',
+  FILE_FAILED: 'errorFolder', FILE_ACCESS_DENIED: 'errorFolder', FILE_NAME_TOO_LONG: 'errorFolder',
+  FILE_BLOCKED: 'errorBlocked', FILE_SECURITY_CHECK_FAILED: 'errorBlocked', FILE_VIRUS_INFECTED: 'errorBlocked'
+};
+
+class SaveFailure extends Error {
+  constructor(code, state = 'rejected') {
+    super(translate('feedback_' + code));
+    this.name = 'SaveFailure';
+    this.code = code;
+    this.state = code === 'cancelled' ? 'cancelled' : state;
+  }
+}
+
 const CONTEXT_MENU_ITEMS = [
   { id: 'auto', title: '\u26A1 Auto-detect & Save' },
   { id: 'txt', title: '\uD83D\uDCC4 Save as .txt' },
@@ -782,6 +801,9 @@ class FlashDoc {
     // Chrome only delivers the event that woke the worker to listeners that
     // are registered synchronously. Handlers wait for `ready` themselves.
     chrome.contextMenus.onClicked.addListener(this.onContextMenuClicked);
+    this.openDownloads = new Map(); // id -> resolve
+    this.pendingUpdate = Promise.resolve();
+    chrome.downloads.onChanged.addListener((delta) => this.onDownloadChanged(delta));
     this.setupCommandListeners();
     this.setupMessageListeners();
     this.setupSmartInjection();
@@ -1082,29 +1104,7 @@ class FlashDoc {
 
   handleMessage(message, sender, sendResponse) {
     if (message.action === 'saveContent') {
-      const options = {
-        prefix: message.prefix || null,
-        saveAs: message.saveAs || false
-      };
-      const legacySelection = {
-        text: message.content,
-        html: message.html,
-        sourceUrl: sender.tab?.url || null,
-        frameId: Number.isInteger(sender.frameId) ? sender.frameId : null
-      };
-      const selection = FlashDocSelection.withRuntimeContext(
-        message.selection || legacySelection,
-        {
-          sourceUrl: sender.tab?.url || null,
-          frameId: Number.isInteger(sender.frameId) ? sender.frameId : null
-        }
-      );
-      this.saveSelection(selection, message.type, sender.tab, options)
-        .then((result) => sendResponse({ success: true, result }))
-        .catch((error) => {
-          const messageText = error instanceof Error ? error.message : String(error);
-          sendResponse({ success: false, error: messageText });
-        });
+      this.saveFromMessage(message, sender).then(sendResponse);
       return true;
     } else if (message.action === 'getStats') {
       // Ensure stats are loaded from storage before responding
@@ -1167,6 +1167,21 @@ class FlashDoc {
     }
   }
 
+  async saveFromMessage(message, sender) {
+    // The popup is not a tab; it names the tab whose selection it read.
+    const tab = sender.tab || (Number.isInteger(message.tabId) ? await chrome.tabs.get(message.tabId).catch(() => undefined) : undefined);
+    const context = {
+      sourceUrl: sender.tab?.url || null,
+      frameId: Number.isInteger(sender.frameId) ? sender.frameId : null
+    };
+    const selection = FlashDocSelection.withRuntimeContext(
+      message.selection || { text: message.content, html: message.html, ...context }, context);
+    return this.saveSelection(selection, message.type, tab, {
+      prefix: message.prefix || null,
+      saveAs: message.saveAs || false
+    });
+  }
+
   async onContextMenuClicked(info, tab) {
     await this.ready;
     if (!info.menuItemId || !info.menuItemId.startsWith('flashdoc-')) return;
@@ -1174,92 +1189,56 @@ class FlashDoc {
     const menuId = info.menuItemId.replace('flashdoc-', '');
 
     // Check if it's a shortcut (prefix combo)
+    let type = menuId;
+    let prefix = null;
     if (menuId.startsWith('shortcut-')) {
       const shortcutId = menuId.replace('shortcut-', '');
-      const shortcuts = this.settings.categoryShortcuts || [];
-      const shortcut = shortcuts.find(s => s.id === shortcutId);
-
-      if (shortcut) {
-        this.getSelectionPayloadFromTab(tab, info.frameId, info.selectionText)
-          .then((selection) => this.saveSelection(selection, shortcut.format, tab, { prefix: shortcut.name }))
-          .catch((error) => {
-            console.error('Shortcut save failed:', error?.name);
-          });
-      }
-      return;
+      const shortcut = (this.settings.categoryShortcuts || []).find(s => s.id === shortcutId);
+      if (!shortcut) return;
+      type = shortcut.format;
+      prefix = shortcut.name;
     }
 
-    this.getSelectionPayloadFromTab(tab, info.frameId, info.selectionText)
-      .then((selection) => this.saveSelection(selection, menuId, tab))
-      .catch((error) => {
-        console.error('Context menu save failed:', error?.name);
-      });
+    const { selection, plainTextOnly } = await this.captureFromTab(tab, info.frameId, info.selectionText);
+    await this.saveSelection(selection, type, tab, { prefix, plainTextOnly });
   }
 
-  async getSelectionPayloadFromTab(tab, frameId = null, fallbackText = '') {
+  // `readable` is false when Chrome keeps extensions off the page.
+  // `plainTextOnly` marks a selection known only from the menu event.
+  async captureFromTab(tab, frameId = null, fallbackText = '') {
     const runtimeFrameId = Number.isInteger(frameId) && frameId >= 0 ? frameId : null;
-    if (!tab || !tab.id) {
-      return FlashDocSelection.createSelectionPayload({
-        text: fallbackText,
-        html: '',
-        sourceUrl: tab?.url || null,
-        frameId: runtimeFrameId
-      });
+    let entry = null;
+    let readable = false;
+    if (tab?.id) {
+      try {
+        const target = runtimeFrameId !== null
+          ? { tabId: tab.id, frameIds: [runtimeFrameId] }
+          : { tabId: tab.id, allFrames: true };
+        const results = await captureSelectionInTab(target);
+        entry = runtimeFrameId !== null ? results[0] : FlashDocSelection.pickActiveFrame(results);
+        readable = true;
+      } catch (error) {
+        console.warn('[FlashDoc] Structured selection extraction unavailable; plain-text fallback will be used', {
+          hasSourceUrl: Boolean(tab?.url),
+          frameId: runtimeFrameId
+        });
+      }
     }
-
-    try {
-      const target = runtimeFrameId !== null
-        ? { tabId: tab.id, frameIds: [runtimeFrameId] }
-        : { tabId: tab.id, allFrames: true };
-      const results = await captureSelectionInTab(target);
-      const entry = runtimeFrameId !== null ? results[0] : FlashDocSelection.pickActiveFrame(results);
-      const captured = entry?.result || null;
-      return FlashDocSelection.createSelectionPayload({
-        text: captured?.text || fallbackText,
-        // HTML is only valid together with the text it was captured with.
-        html: captured?.text ? captured.html : '',
-        sourceUrl: captured?.sourceUrl || tab.url || null,
-        frameId: Number.isInteger(entry?.frameId) ? entry.frameId : runtimeFrameId
-      });
-    } catch (error) {
-      console.warn('[FlashDoc] Structured selection extraction unavailable; plain-text fallback will be used', {
-        hasSourceUrl: Boolean(tab?.url),
-        frameId: runtimeFrameId
-      });
-      return FlashDocSelection.createSelectionPayload({
-        text: fallbackText,
-        html: '',
-        sourceUrl: tab?.url || null,
-        frameId: runtimeFrameId
-      });
-    }
+    const captured = entry?.result || null;
+    const selection = FlashDocSelection.createSelectionPayload({
+      text: captured?.text || fallbackText,
+      // HTML is only valid together with the text it was captured with.
+      html: captured?.text ? captured.html : '',
+      sourceUrl: captured?.sourceUrl || tab?.url || null,
+      frameId: Number.isInteger(entry?.frameId) ? entry.frameId : runtimeFrameId
+    });
+    return { selection, readable, plainTextOnly: !captured?.text && Boolean(selection.text) };
   }
 
   async getSelectionAndSave(type) {
-    try {
-      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      if (!tab || !tab.id) {
-        const error = new Error('No active tab');
-        error.handled = true;
-        this.showNotification('\u274C No active tab', 'error');
-        throw error;
-      }
-
-      const selection = await this.getSelectionPayloadFromTab(tab);
-      if (selection.text && selection.text.trim()) {
-        await this.saveSelection(selection, type, tab);
-      } else {
-        const error = new Error('No text selected');
-        error.handled = true;
-        this.showNotification('\u274C No text selected', 'error');
-        throw error;
-      }
-    } catch (error) {
-      console.error('Error getting selection:', error?.name);
-      if (!error || !error.handled) {
-        this.showNotification('\u274C No text selected', 'error');
-      }
-    }
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const { selection, readable } = await this.captureFromTab(tab);
+    return this.saveSelection(selection, type, tab, { emptyCode: !tab?.id ? 'errorNoTab' : readable ? 'errorNoSelection' : 'errorRestricted' });
   }
 
   async saveSelection(selectionInput, type, tab, options = {}) {
@@ -1279,85 +1258,167 @@ class FlashDoc {
     });
   }
 
+  /**
+   * One attempt per call. Resolves with what really happened, never rejects:
+   * { success, state, message, error, code, reported, result }
+   * state: complete | accepted | cancelled | interrupted | rejected
+   */
   async handleSave(content, type, tab, options = {}) {
-    if (!content || content.trim().length === 0) {
-      const error = new Error('No content to save');
-      error.handled = true;
-      this.showNotification('\u274C No content to save', 'error');
-      throw error;
-    }
-
     try {
-      const saveAsRequested = options.saveAs || type === 'saveas';
-      let requestedType = type === 'saveas' ? 'auto' : type;
-      // Auto-detect if requested
+      if (!content || content.trim().length === 0) throw new SaveFailure(options.emptyCode || 'errorNoSelection');
+
+      const saveAs = Boolean(options.saveAs || type === 'saveas');
+      const requestedType = type === 'saveas' ? 'auto' : type;
       let targetType = requestedType;
       if (targetType === 'auto') {
-        targetType = this.settings.autoDetectType
-          ? this.detectContentType(content)
-          : 'txt';
+        targetType = this.settings.autoDetectType ? this.detectContentType(content) : 'txt';
       }
 
-      // Generate filename (with optional prefix from category shortcuts)
+      // Optional prefix from category shortcuts, optional folder per type
       const filename = this.generateFilename(content, targetType, tab, options.prefix || null);
-      
-      // Create file path with optional type organization
-      let filepath = this.settings.folderPath;
-      if (this.settings.organizeByType) {
-        filepath += `${targetType}/`;
-      }
-      filepath += filename;
+      const folder = this.settings.folderPath + (this.settings.organizeByType ? `${targetType}/` : '');
 
-      const { blob, mimeType } = await this.createBlob(content, targetType, options.html || '');
-      const { url, revoke } = await this.prepareDownloadUrl(blob, mimeType);
-
-      const downloadId = await chrome.downloads.download({
-        url,
-        filename: filepath,
-        saveAs: saveAsRequested,
-        conflictAction: 'uniquify'
-      });
-
-      // Update stats
-      this.stats.totalFiles++;
-      const now = new Date();
-      const todayKey = now.toISOString().slice(0, 10);
-      if (this.stats.todaysDate !== todayKey) {
-        this.stats.todaysDate = todayKey;
-        this.stats.todayFiles = 0;
-      }
-      this.stats.todayFiles++;
-      this.stats.lastTimestamp = now.getTime();
-      this.stats.lastAction = { type: targetType, prefix: options.prefix || null };
-      await this.saveStats();
-
-      // Track format usage if enabled
-      if (this.settings.trackFormatUsage) {
-        await this.trackFormatUsage(targetType);
+      let output;
+      let source;
+      try {
+        output = await this.createBlob(content, targetType, options.html || '');
+        source = await this.prepareDownloadUrl(output.blob, output.mimeType);
+      } catch (error) {
+        // Messages of libraries can quote content; the type is enough here.
+        console.error('Creating the file failed:', error?.name);
+        throw new SaveFailure('errorRender');
       }
 
-      // Track detection accuracy if enabled and auto-detection was used
-      if (this.settings.trackDetectionAccuracy && requestedType === 'auto') {
-        await this.trackDetectionAccuracy(targetType);
+      const record = { type: targetType, prefix: options.prefix || null, detected: requestedType === 'auto' };
+      let download;
+      try {
+        download = await this.downloadFile({ url: source.url, filename: folder + filename, saveAs, conflictAction: 'uniquify' }, record);
+      } finally {
+        source.revoke();
       }
 
-      // Show success notification
-      if (this.settings.showNotifications) {
-        this.showNotification(`\u2728 ${filename} created!`);
+      const notices = [];
+      if (options.plainTextOnly) notices.push(translate('feedback_plainText'));
+      if (output.missingCharacters) notices.push(translate('feedback_missingGlyphs', [String(output.missingCharacters)]));
+      const message = (key, args) => [translate(key, args), ...notices].join(' ');
+      if (download.state !== 'complete') {
+        this.showNotification(message('feedback_accepted'));
+        return { success: true, state: 'accepted', message: message('feedback_accepted'), result: { downloadId: download.id, type: targetType } };
       }
-
-      // Cleanup
-      setTimeout(() => revoke(), 1000);
-      return { filename, downloadId, type: targetType };
-
+      await this.recordSave(record);
+      this.showNotification(message('feedback_saved', [download.name || filename]));
+      return {
+        success: true,
+        state: 'complete',
+        message: message('feedback_savedAs', [targetType.toUpperCase()]),
+        result: { filename: download.name || filename, downloadId: download.id, type: targetType }
+      };
     } catch (error) {
-      const failure = error instanceof Error ? error : new Error(String(error));
-      // Messages of libraries can quote content; the type is enough here.
-      console.error('Saving failed:', failure.name);
-      this.showNotification(`\u274C Error: ${failure.message}`, 'error');
-      failure.handled = true;
-      throw failure;
+      const failure = error instanceof SaveFailure ? error : new SaveFailure('errorRender');
+      console.error('Saving failed:', error instanceof SaveFailure ? failure.code : error?.name);
+      const reported = await this.reportFailure(failure, content, type, tab, options);
+      return { success: false, state: failure.state, code: failure.code, error: failure.message, reported };
     }
+  }
+
+  // Resolves once Chrome has finished the file; throws a SaveFailure otherwise.
+  async downloadFile(request, record) {
+    let id;
+    try {
+      id = await chrome.downloads.download(request);
+    } catch (error) {
+      throw new SaveFailure(/cancell?ed/i.test(error?.message || '') ? 'cancelled' : 'errorRejected');
+    }
+    // Set in the same step as the answer above, so that no event is missed.
+    const settled = new Promise((resolve) => this.openDownloads.set(id, resolve));
+    // Only for a worker that is stopped while a save dialog is open.
+    await this.updatePendingDownloads((pending) => { pending[id] = record; });
+    const [item] = await chrome.downloads.search({ id });
+    if (!item || item.state !== 'in_progress') this.openDownloads.get(id)?.(item || { state: 'unknown' });
+    const outcome = await settled;
+    this.openDownloads.delete(id);
+    await this.updatePendingDownloads((pending) => { delete pending[id]; });
+    if (outcome.state === 'interrupted') throw new SaveFailure(INTERRUPT_CODES[outcome.error] || 'errorInterrupted', 'interrupted');
+    const [final] = await chrome.downloads.search({ id });
+    return { id, state: outcome.state, name: final?.filename?.split(/[\\/]/).pop() || null };
+  }
+
+  async onDownloadChanged(delta) {
+    const state = delta.state?.current;
+    if (state !== 'complete' && state !== 'interrupted') return;
+    const outcome = { state, error: delta.error?.current };
+    const waiting = this.openDownloads.get(delta.id);
+    if (waiting) { waiting(outcome); return; }
+    // The worker was stopped in between: finish the count and the message. The
+    // marked text is gone by then, so nothing is offered to try again.
+    await this.ready;
+    let record = null;
+    await this.updatePendingDownloads((pending) => { record = pending[delta.id] || null; delete pending[delta.id]; });
+    if (!record) return;
+    if (state === 'complete') {
+      await this.recordSave(record);
+      this.showNotification(translate('feedback_savedAs', [record.type.toUpperCase()]));
+    } else {
+      this.showNotification(translate('feedback_' + (INTERRUPT_CODES[outcome.error] || 'errorInterrupted')), 'error');
+    }
+  }
+
+  // Ids and formats of running downloads, in memory of the browser only.
+  updatePendingDownloads(change) {
+    const area = chrome.storage.session;
+    if (!area) return Promise.resolve();
+    this.pendingUpdate = this.pendingUpdate.then(async () => {
+      const { pendingDownloads = {} } = await area.get('pendingDownloads');
+      change(pendingDownloads);
+      await area.set({ pendingDownloads });
+    }).catch((error) => console.warn('Pending downloads unavailable:', error?.name));
+    return this.pendingUpdate;
+  }
+
+  async recordSave({ type, prefix, detected }) {
+    this.stats.totalFiles++;
+    const now = new Date();
+    const todayKey = now.toISOString().slice(0, 10);
+    if (this.stats.todaysDate !== todayKey) {
+      this.stats.todaysDate = todayKey;
+      this.stats.todayFiles = 0;
+    }
+    this.stats.todayFiles++;
+    this.stats.lastTimestamp = now.getTime();
+    this.stats.lastAction = { type, prefix };
+    await this.saveStats();
+    if (this.settings.trackFormatUsage) await this.trackFormatUsage(type);
+    if (this.settings.trackDetectionAccuracy && detected) await this.trackDetectionAccuracy(type);
+  }
+
+  // One message per failure: in the tab if the selection can be kept there,
+  // otherwise as a notification, otherwise as a mark on the icon.
+  async reportFailure(failure, content, type, tab, options) {
+    const keepsSelection = failure.state !== 'cancelled' && Boolean(content?.trim());
+    if (keepsSelection && tab?.id && tab.url) {
+      const job = {
+        selection: options.selection || FlashDocSelection.createSelectionPayload({ text: content, html: options.html }),
+        type, prefix: options.prefix || null, saveAs: options.saveAs || false
+      };
+      try {
+        const target = { tabId: tab.id };
+        await chrome.scripting.executeScript({ target, files: ['failure-panel.js'] });
+        const [shown] = await chrome.scripting.executeScript({
+          target,
+          func: (data) => globalThis.FlashDocFailurePanel.show(data),
+          args: [{ code: failure.code, message: failure.message, url: tab.url, job }]
+        });
+        if (shown?.result) return true;
+      } catch (error) {
+        console.warn('Failure panel unavailable:', error?.name);
+      }
+    }
+    if (this.settings.showNotifications) this.showNotification(failure.message, 'error');
+    else if (tab?.id && failure.state !== 'cancelled') {
+      await chrome.action.setBadgeText({ tabId: tab.id, text: '!' }).catch(() => {});
+      await chrome.action.setTitle?.({ tabId: tab.id, title: failure.message }).catch(() => {});
+    }
+    return false;
   }
 
   generateFilename(content, extension, tab, prefix = null) {

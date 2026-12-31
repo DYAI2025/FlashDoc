@@ -19,6 +19,106 @@
     "message": "合并单元格（行 × 列）",
     "description": "Note below an exported table whose merged cells the format cannot show"
   },
+  "feedback_saved": {
+    "message": "已保存 $1。",
+    "description": "Save feedback: saved"
+  },
+  "feedback_savedAs": {
+    "message": "已保存为 $1。",
+    "description": "Save feedback: savedAs"
+  },
+  "feedback_accepted": {
+    "message": "下载已开始。Chrome 尚未确认文件已完成。",
+    "description": "Save feedback: accepted"
+  },
+  "feedback_cancelled": {
+    "message": "已取消保存，未创建文件。",
+    "description": "Save feedback: cancelled"
+  },
+  "feedback_errorRender": {
+    "message": "无法根据所选内容创建文件。",
+    "description": "Save feedback: errorRender"
+  },
+  "feedback_errorRejected": {
+    "message": "Chrome 未接受下载。请检查 FlashDoc 设置中的文件夹。",
+    "description": "Save feedback: errorRejected"
+  },
+  "feedback_errorInterrupted": {
+    "message": "下载已中断，未保存完整文件。",
+    "description": "Save feedback: errorInterrupted"
+  },
+  "feedback_errorFolder": {
+    "message": "Chrome 无法写入文件。请检查下载文件夹是否存在且可写。",
+    "description": "Save feedback: errorFolder"
+  },
+  "feedback_errorNoSpace": {
+    "message": "磁盘空间不足，无法保存文件。",
+    "description": "Save feedback: errorNoSpace"
+  },
+  "feedback_errorBlocked": {
+    "message": "Chrome 或安全软件阻止了该文件。",
+    "description": "Save feedback: errorBlocked"
+  },
+  "feedback_errorRestricted": {
+    "message": "FlashDoc 无法读取此页面。Chrome 在某些页面上禁用扩展程序。",
+    "description": "Save feedback: errorRestricted"
+  },
+  "feedback_errorNoSelection": {
+    "message": "请先选择文本。",
+    "description": "Save feedback: errorNoSelection"
+  },
+  "feedback_errorNoTab": {
+    "message": "没有活动标签页。",
+    "description": "Save feedback: errorNoTab"
+  },
+  "feedback_errorUnavailable": {
+    "message": "FlashDoc 已更新或被停用。请重新加载此页面后再试。",
+    "description": "Save feedback: errorUnavailable"
+  },
+  "feedback_errorUnknown": {
+    "message": "FlashDoc 在确认文件之前已停止。重试前请先检查下载内容。",
+    "description": "Save feedback: errorUnknown"
+  },
+  "feedback_chooseFolder": {
+    "message": "请选择文件的保存位置。",
+    "description": "Save feedback: chooseFolder"
+  },
+  "feedback_plainText": {
+    "message": "无法读取此页面的格式，因此仅保存了文本。",
+    "description": "Save feedback: plainText"
+  },
+  "feedback_missingGlyphs": {
+    "message": "无法显示的字符：$1。请查看 PDF 中的说明。",
+    "description": "Save feedback: missingGlyphs"
+  },
+  "feedback_keep": {
+    "message": "在您关闭此消息或离开该标签页之前，所选内容会保留在此处。",
+    "description": "Save feedback: keep"
+  },
+  "feedback_retry": {
+    "message": "重试",
+    "description": "Save feedback: retry"
+  },
+  "feedback_copy": {
+    "message": "复制为文本",
+    "description": "Save feedback: copy"
+  },
+  "feedback_close": {
+    "message": "关闭",
+    "description": "Save feedback: close"
+  },
+  "feedback_copied": {
+    "message": "已复制为文本。",
+    "description": "Save feedback: copied"
+  },
+  "feedback_copyFailed": {
+    "message": "复制被阻止。所选内容仍可在此处使用。",
+    "description": "Save feedback: copyFailed"
+  },
+  "feedback_busy": {
+    "message": "正在保存…",
+    "description": "Save feedback: busy"
+  },
   "popup_title": {
     "message": "FlashDoc",
     "description": "Popup title (ZH)"

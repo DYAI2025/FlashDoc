@@ -281,28 +281,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  const sendSaveRequest = async (selection, type, prefix = null) => {
+  const sendSaveRequest = async (selection, type, prefix, tabId) => {
     try {
-      const response = await sendMessageWithTimeout({
+      // No time limit: a "try again" while the worker is still busy would
+      // lead to a second file.
+      const response = await chrome.runtime.sendMessage({
         action: 'saveContent',
         selection: FlashDocSelection.createSelectionPayload(selection),
         type,
-        prefix
-      }, 5000);
-      return response || { success: false, error: 'No response from service worker' };
+        prefix,
+        tabId
+      });
+      return response || { success: false, error: chrome.i18n.getMessage('feedback_errorUnknown') };
     } catch (error) {
-      const isConnectionError =
-        error && (
-          error.message === 'Service worker timeout' ||
-          error.message?.includes('Receiving end does not exist') ||
-          error.message?.includes('Could not establish connection')
-        );
-
-      const errorMessage = isConnectionError
-        ? 'Service worker unavailable. Please try again.'
-        : (error instanceof Error ? error.message : String(error));
-
-      return { success: false, error: errorMessage };
+      const unanswered = String(error?.message).includes('message port closed');
+      return { success: false, error: chrome.i18n.getMessage(unanswered ? 'feedback_errorUnknown' : 'feedback_errorUnavailable') };
     }
   };
 
@@ -328,12 +321,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const type = resolveActionType(action, text);
-    const response = await sendSaveRequest(selection, type);
+    const response = await sendSaveRequest(selection, type, null, tab.id);
 
     if (response.success) {
-      const label = type === 'auto' ? 'smart' : type;
       await loadStats(true);
-      setStatus(`Saved as ${label.toUpperCase()}`, 'ok');
+      setStatus(response.message, 'ok');
     } else {
       setStatus(response.error || 'Save failed', 'error');
     }
@@ -485,11 +477,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       // Send save request with the last used type
-      const response = await sendSaveRequest(selection, lastActionData.type, lastActionData.prefix);
+      const response = await sendSaveRequest(selection, lastActionData.type, lastActionData.prefix, tab.id);
 
       if (response.success) {
         await loadStats(true);
-        setStatus(`Saved as ${lastActionData.type.toUpperCase()}`, 'ok');
+        setStatus(response.message, 'ok');
 
         // Visual feedback
         repeatActionBtn.classList.add('success');

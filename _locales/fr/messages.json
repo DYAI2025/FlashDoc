@@ -19,6 +19,106 @@
     "message": "Cellules fusionnées (lignes × colonnes)",
     "description": "Note below an exported table whose merged cells the format cannot show"
   },
+  "feedback_saved": {
+    "message": "$1 enregistré.",
+    "description": "Save feedback: saved"
+  },
+  "feedback_savedAs": {
+    "message": "Enregistré au format $1.",
+    "description": "Save feedback: savedAs"
+  },
+  "feedback_accepted": {
+    "message": "Téléchargement lancé. Chrome n’a pas encore confirmé le fichier terminé.",
+    "description": "Save feedback: accepted"
+  },
+  "feedback_cancelled": {
+    "message": "Enregistrement annulé. Aucun fichier n’a été créé.",
+    "description": "Save feedback: cancelled"
+  },
+  "feedback_errorRender": {
+    "message": "Impossible de créer le fichier à partir de cette sélection.",
+    "description": "Save feedback: errorRender"
+  },
+  "feedback_errorRejected": {
+    "message": "Chrome n’a pas accepté le téléchargement. Vérifiez le dossier dans les paramètres de FlashDoc.",
+    "description": "Save feedback: errorRejected"
+  },
+  "feedback_errorInterrupted": {
+    "message": "Le téléchargement a été interrompu. Aucun fichier complet n’a été enregistré.",
+    "description": "Save feedback: errorInterrupted"
+  },
+  "feedback_errorFolder": {
+    "message": "Chrome n’a pas pu écrire le fichier. Vérifiez que le dossier de téléchargement existe et est modifiable.",
+    "description": "Save feedback: errorFolder"
+  },
+  "feedback_errorNoSpace": {
+    "message": "L’espace disque est insuffisant pour ce fichier.",
+    "description": "Save feedback: errorNoSpace"
+  },
+  "feedback_errorBlocked": {
+    "message": "Chrome ou un logiciel de sécurité a bloqué le fichier.",
+    "description": "Save feedback: errorBlocked"
+  },
+  "feedback_errorRestricted": {
+    "message": "FlashDoc n’a pas pu lire cette page. Chrome bloque les extensions sur certaines pages.",
+    "description": "Save feedback: errorRestricted"
+  },
+  "feedback_errorNoSelection": {
+    "message": "Sélectionnez d’abord du texte.",
+    "description": "Save feedback: errorNoSelection"
+  },
+  "feedback_errorNoTab": {
+    "message": "Aucun onglet actif.",
+    "description": "Save feedback: errorNoTab"
+  },
+  "feedback_errorUnavailable": {
+    "message": "FlashDoc a été mis à jour ou désactivé. Rechargez cette page et réessayez.",
+    "description": "Save feedback: errorUnavailable"
+  },
+  "feedback_errorUnknown": {
+    "message": "FlashDoc s’est arrêté avant de confirmer le fichier. Vérifiez vos téléchargements avant de réessayer.",
+    "description": "Save feedback: errorUnknown"
+  },
+  "feedback_chooseFolder": {
+    "message": "Choisissez où enregistrer le fichier.",
+    "description": "Save feedback: chooseFolder"
+  },
+  "feedback_plainText": {
+    "message": "La mise en forme n’a pas pu être lue sur cette page ; seul le texte a été enregistré.",
+    "description": "Save feedback: plainText"
+  },
+  "feedback_missingGlyphs": {
+    "message": "Caractères non affichables : $1. Voir la note dans le PDF.",
+    "description": "Save feedback: missingGlyphs"
+  },
+  "feedback_keep": {
+    "message": "Votre sélection reste disponible ici jusqu’à ce que vous fermiez ce message ou quittiez l’onglet.",
+    "description": "Save feedback: keep"
+  },
+  "feedback_retry": {
+    "message": "Réessayer",
+    "description": "Save feedback: retry"
+  },
+  "feedback_copy": {
+    "message": "Copier en texte",
+    "description": "Save feedback: copy"
+  },
+  "feedback_close": {
+    "message": "Fermer",
+    "description": "Save feedback: close"
+  },
+  "feedback_copied": {
+    "message": "Copié en texte.",
+    "description": "Save feedback: copied"
+  },
+  "feedback_copyFailed": {
+    "message": "La copie a été bloquée. Votre sélection reste disponible ici.",
+    "description": "Save feedback: copyFailed"
+  },
+  "feedback_busy": {
+    "message": "Enregistrement…",
+    "description": "Save feedback: busy"
+  },
   "popup_title": {
     "message": "FlashDoc",
     "description": "Popup title (FR)"

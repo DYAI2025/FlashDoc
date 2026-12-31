@@ -19,6 +19,106 @@
     "message": "Merged cells (rows × columns)",
     "description": "Note below an exported table whose merged cells the format cannot show"
   },
+  "feedback_saved": {
+    "message": "$1 saved.",
+    "description": "Save feedback: saved"
+  },
+  "feedback_savedAs": {
+    "message": "Saved as $1.",
+    "description": "Save feedback: savedAs"
+  },
+  "feedback_accepted": {
+    "message": "Download started. Chrome has not confirmed the finished file.",
+    "description": "Save feedback: accepted"
+  },
+  "feedback_cancelled": {
+    "message": "Save cancelled. No file was created.",
+    "description": "Save feedback: cancelled"
+  },
+  "feedback_errorRender": {
+    "message": "The file could not be created from this selection.",
+    "description": "Save feedback: errorRender"
+  },
+  "feedback_errorRejected": {
+    "message": "Chrome did not accept the download. Check the folder in the FlashDoc settings.",
+    "description": "Save feedback: errorRejected"
+  },
+  "feedback_errorInterrupted": {
+    "message": "The download was interrupted. No complete file was saved.",
+    "description": "Save feedback: errorInterrupted"
+  },
+  "feedback_errorFolder": {
+    "message": "Chrome could not write the file. Check whether the download folder exists and can be changed.",
+    "description": "Save feedback: errorFolder"
+  },
+  "feedback_errorNoSpace": {
+    "message": "There is not enough disk space for the file.",
+    "description": "Save feedback: errorNoSpace"
+  },
+  "feedback_errorBlocked": {
+    "message": "Chrome or a security program blocked the file.",
+    "description": "Save feedback: errorBlocked"
+  },
+  "feedback_errorRestricted": {
+    "message": "FlashDoc could not read this page. Chrome keeps extensions off some pages.",
+    "description": "Save feedback: errorRestricted"
+  },
+  "feedback_errorNoSelection": {
+    "message": "Select text first.",
+    "description": "Save feedback: errorNoSelection"
+  },
+  "feedback_errorNoTab": {
+    "message": "No active tab.",
+    "description": "Save feedback: errorNoTab"
+  },
+  "feedback_errorUnavailable": {
+    "message": "FlashDoc was updated or turned off. Reload this page and try again.",
+    "description": "Save feedback: errorUnavailable"
+  },
+  "feedback_errorUnknown": {
+    "message": "FlashDoc stopped before it could confirm the file. Check your downloads before you try again.",
+    "description": "Save feedback: errorUnknown"
+  },
+  "feedback_chooseFolder": {
+    "message": "Choose where to save the file.",
+    "description": "Save feedback: chooseFolder"
+  },
+  "feedback_plainText": {
+    "message": "Formatting could not be read on this page, so only the text was saved.",
+    "description": "Save feedback: plainText"
+  },
+  "feedback_missingGlyphs": {
+    "message": "Characters that could not be drawn: $1. See the note in the PDF.",
+    "description": "Save feedback: missingGlyphs"
+  },
+  "feedback_keep": {
+    "message": "Your selection stays available here until you close this message or leave the tab.",
+    "description": "Save feedback: keep"
+  },
+  "feedback_retry": {
+    "message": "Try again",
+    "description": "Save feedback: retry"
+  },
+  "feedback_copy": {
+    "message": "Copy as text",
+    "description": "Save feedback: copy"
+  },
+  "feedback_close": {
+    "message": "Close",
+    "description": "Save feedback: close"
+  },
+  "feedback_copied": {
+    "message": "Copied as text.",
+    "description": "Save feedback: copied"
+  },
+  "feedback_copyFailed": {
+    "message": "Copying was blocked. Your selection is still available here.",
+    "description": "Save feedback: copyFailed"
+  },
+  "feedback_busy": {
+    "message": "Saving …",
+    "description": "Save feedback: busy"
+  },
   "popup_title": {
     "message": "FlashDoc",
     "description": "Popup title"

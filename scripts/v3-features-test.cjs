@@ -60,7 +60,7 @@ try {
     contentJs.includes('flashdoc-ctx-type-menu'));
 
   test('quickSaveWithType method exists',
-    contentJs.includes('async quickSaveWithType(type)'));
+    /^  quickSaveWithType\(type\) \{ return this\.save\(/m.test(contentJs));
 
   test('Type display element exists',
     contentJs.includes('flashdoc-ctx-type'));
