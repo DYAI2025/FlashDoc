@@ -37,25 +37,25 @@ const NEIGHBOURS = ['Pixel', '2.4', 'Offen', 'Bestanden', 'Gerät', 'Version', '
 
   // ---- Case A, Markdown -------------------------------------------------
   const mdA = await parseMarkdown(await produceText(A, 'md'));
-  test('A/md table has 3 columns and 2 data rows in order', { red: 'I04' }, () => {
+  test('A/md table has 3 columns and 2 data rows in order', () => {
     const tables = findAll(mdA, 'table');
     assert.equal(tables.length, 1);
     assert.deepEqual(tables[0].children.map((r) => r.children.map(nodeText)), [
       ['Gerät', 'Version', 'Ergebnis'], ['Pixel 8', '2.4.1', 'Bestanden'], ['iPhone 15', '2.4.0', 'Offen']]);
   });
-  test('A/md link keeps its target', { red: 'I04' }, () => {
+  test('A/md link keeps its target', () => {
     assert.deepEqual(findAll(mdA, 'link').map((l) => [nodeText(l), l.url]), [['Testleitfaden', 'https://example.org/leitfaden']]);
   });
-  test('A/md ordered list starts at 3', { red: 'I04' }, () => {
+  test('A/md ordered list starts at 3', () => {
     const lists = findAll(mdA, 'list');
     assert.equal(lists.length, 1);
     assert.equal(lists[0].start, 3);
     assert.deepEqual(lists[0].children.map(nodeText), ['Testgerät verbinden.', 'Prüflauf starten.']);
   });
-  test('A/md quote is a blockquote', { red: 'I04' }, () => {
+  test('A/md quote is a blockquote', () => {
     assert.deepEqual(findAll(mdA, 'blockquote').map(nodeText), ['Die Freigabe wartet auf den zweiten Test.']);
   });
-  test('A/md code is a separate block', { red: 'I04' }, () => {
+  test('A/md code is a separate block', () => {
     assert.deepEqual(findAll(mdA, 'code').map((c) => c.value), ['npm run test:mobile -- --device ios']);
     assert.equal(findAll(mdA, 'inlineCode').length, 0);
   });
@@ -88,7 +88,7 @@ const NEIGHBOURS = ['Pixel', '2.4', 'Offen', 'Bestanden', 'Gerät', 'Version', '
   test('B/md contains exactly the selected text', async () => {
     assert.equal((await produceText(B, 'md')).trim(), 'iPhone 15');
   });
-  test('B/md without HTML invents no heading and repeats nothing', { red: 'I03' }, async () => {
+  test('B/md without HTML invents no heading and repeats nothing', async () => {
     assert.equal((await produceText({ text: B.text, html: '' }, 'md')).trim(), 'iPhone 15');
   });
   for (const format of ['md', 'txt', 'html', 'json', 'docx', 'pdf']) {

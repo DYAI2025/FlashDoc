@@ -7,6 +7,10 @@
     "message": "⚡ Select → Save → Done. Instant file creation from any text. PDF, Markdown, Code, YAML - all formats, zero friction.",
     "description": "Extension description"
   },
+  "exportMergedCells": {
+    "message": "Merged cells (rows × columns)",
+    "description": "Note below an exported table whose merged cells the format cannot show"
+  },
   "popup_title": {
     "message": "FlashDoc",
     "description": "Popup title"

@@ -6,6 +6,7 @@ importScripts('./lib/jspdf.umd.min.js');
 importScripts('./lib/docx.umd.min.js');
 importScripts('./selection-payload.js');
 importScripts('./export/document-model.js');
+importScripts('./export/render-markdown.js');
 
 // Shared detection helpers (also used in content script and tests)
 try {
@@ -1053,133 +1054,6 @@ const PlainTextStructurer = (function() {
 })();
 
 // ============================================================================
-// HTML TO MARKDOWN CONVERTER - Converts HTML token stream to Markdown text
-// ============================================================================
-
-const HtmlToMarkdown = (function() {
-  /**
-   * Convert HTML string to well-formatted Markdown
-   * @param {string} html - HTML content
-   * @param {string} plainText - Fallback plain text
-   * @returns {string} - Markdown formatted string
-   */
-  function convert(html, plainText) {
-    if (!html || !html.trim()) {
-      return convertPlainText(plainText);
-    }
-
-    const tokens = HtmlTokenizer.tokenize(html);
-    if (!tokens || tokens.length === 0) {
-      return convertPlainText(plainText);
-    }
-
-    const blocks = BlockBuilder.build(tokens);
-    if (!blocks || blocks.length === 0) {
-      return convertPlainText(plainText);
-    }
-
-    return blocksToMarkdown(blocks);
-  }
-
-  /**
-   * Convert structured blocks to Markdown text
-   */
-  function blocksToMarkdown(blocks) {
-    const lines = [];
-
-    for (const block of blocks) {
-      if (block.type === 'heading') {
-        const prefix = '#'.repeat(Math.min(block.level || 1, 6));
-        // For headings, strip bold since # already implies heading weight
-        const text = runsToMarkdownInline(block.runs, { stripBold: true });
-        lines.push('');
-        lines.push(`${prefix} ${text}`);
-        lines.push('');
-      } else if (block.type === 'list-item') {
-        const indent = '  '.repeat(block.listLevel || 0);
-        const text = runsToMarkdownInline(block.runs);
-        if (block.listType === 'ordered') {
-          const num = (block.listIndex || 0) + 1;
-          lines.push(`${indent}${num}. ${text}`);
-        } else {
-          lines.push(`${indent}- ${text}`);
-        }
-      } else {
-        // Paragraph
-        const text = runsToMarkdownInline(block.runs);
-        if (text.trim()) {
-          lines.push('');
-          lines.push(text);
-        }
-      }
-    }
-
-    // Clean up: remove leading empty lines, collapse multiple empty lines
-    let result = lines.join('\n');
-    result = result.replace(/^\n+/, '');
-    result = result.replace(/\n{3,}/g, '\n\n');
-    return result.trim() + '\n';
-  }
-
-  /**
-   * Convert runs to inline Markdown (bold, italic, code)
-   * @param {Array} runs - Array of run objects
-   * @param {Object} opts - Options: { stripBold: true } to skip bold (for headings)
-   */
-  function runsToMarkdownInline(runs, opts = {}) {
-    if (!runs || runs.length === 0) return '';
-
-    return runs.map(run => {
-      let text = run.text || '';
-      if (!text) return '';
-
-      const isBold = run.bold && !opts.stripBold;
-      const isItalic = run.italic;
-
-      // Code formatting (must be first - no nesting inside code)
-      if (run.code) {
-        return '`' + text + '`';
-      }
-
-      // Bold + Italic
-      if (isBold && isItalic) {
-        return '***' + text + '***';
-      }
-      if (isBold) {
-        return '**' + text + '**';
-      }
-      if (isItalic) {
-        return '*' + text + '*';
-      }
-      if (run.strikethrough) {
-        return '~~' + text + '~~';
-      }
-
-      return text;
-    }).join('');
-  }
-
-  /**
-   * Convert plain text to structured Markdown using PlainTextStructurer
-   */
-  function convertPlainText(text) {
-    if (!text || !text.trim()) return '';
-
-    const blocks = PlainTextStructurer.structure(text);
-    if (blocks.length === 0) {
-      // Absolute fallback: just return the text as-is
-      return text.trim() + '\n';
-    }
-
-    return blocksToMarkdown(blocks);
-  }
-
-  return { convert, blocksToMarkdown, runsToMarkdownInline, convertPlainText };
-})();
-
-console.log('⚡ FlashDoc PlainTextStructurer & HtmlToMarkdown loaded');
-
-// ============================================================================
 // END FORMATTING ENGINE v2
 // ============================================================================
 
@@ -1203,51 +1077,6 @@ const CONTEXT_MENU_ITEMS = [
   { id: 'label', title: '\uD83C\uDFF7\uFE0F Label 89\u00D728 mm (PDF)' },
   { id: 'saveas', title: '\uD83D\uDCC1 Save As\u2026', saveAs: true }
 ];
-
-// Standalone MarkdownRenderer at module level
-const MarkdownRenderer = (function() {
-  function formatRun(run) {
-    if (!run || !run.text) return '';
-    let text = run.text;
-    if (run.code) text = '`' + text + '`';
-    if (run.bold && run.italic) text = '***' + text + '***';
-    else if (run.bold) text = '**' + text + '**';
-    else if (run.italic) text = '*' + text + '*';
-    if (run.strikethrough) text = '~~' + text + '~~';
-    return text;
-  }
-
-  function renderToMarkdown(blocks) {
-    if (!blocks || blocks.length === 0) return '';
-    const lines = [];
-    for (const block of blocks) {
-      if (!block.runs || block.runs.length === 0) continue;
-      const blockText = block.runs.map(r => r.text).join('');
-      if (!blockText.trim()) continue;
-      const formattedRuns = block.runs.map(formatRun);
-      const formattedText = formattedRuns.join('');
-      switch (block.type) {
-        case 'heading':
-          const headingLevel = block.level || 1;
-          lines.push('#'.repeat(headingLevel) + ' ' + formattedText);
-          break;
-        case 'list-item':
-          const indent = '  '.repeat(Math.max(0, (block.listLevel || 0) - 1));
-          if (block.listType === 'ordered') lines.push(indent + (block.listIndex || 1) + '. ' + formattedText);
-          else lines.push(indent + '- ' + formattedText);
-          break;
-        case 'blockquote':
-          for (const q of formattedText.split('\n')) lines.push('> ' + q);
-          break;
-        default:
-          lines.push(formattedText);
-      }
-      lines.push('');
-    }
-    return lines.join('\n');
-  }
-  return { renderToMarkdown };
-})();
 
 const DEFAULT_CONTEXT_MENU_FORMATS = CONTEXT_MENU_ITEMS.map(item => item.id);
 
@@ -1935,8 +1764,11 @@ class FlashDoc {
     }
 
     if (extension === 'md') {
-      // Convert HTML to proper Markdown, or structure plain text
-      const markdownContent = HtmlToMarkdown.convert(html, content);
+      const markdownContent = FlashDocMarkdown.render(FlashDocDocument.fromSelection({ text: content, html }), {
+        text: content,
+        isMarkdown: (text) => this.detectContentType(text) === 'md',
+        labels: { mergedCells: chrome.i18n?.getMessage('exportMergedCells') || undefined }
+      });
       const blob = new Blob([markdownContent], { type: 'text/markdown;charset=utf-8' });
       return { blob, mimeType: 'text/markdown;charset=utf-8' };
     }
@@ -1951,19 +1783,6 @@ class FlashDoc {
 
     const mimeType = mimeTypes[extension] || 'text/plain;charset=utf-8';
     return { blob: new Blob([content], { type: mimeType }), mimeType };
-  }
-
-  // Create markdown with proper structure preservation
-  createMdBlob(content, html = '') {
-    let markdown;
-    if (html && html.trim()) {
-      const tokens = HtmlTokenizer.tokenize(html);
-      const blocks = BlockBuilder.build(tokens);
-      markdown = MarkdownRenderer.renderToMarkdown(blocks);
-    } else {
-      markdown = content;
-    }
-    return new Blob([markdown.replace(/\r\n/g, '\n').replace(/\r/g, '\n')], { type: 'text/markdown;charset=utf-8' });
   }
 
   async prepareDownloadUrl(blob, mimeType) {

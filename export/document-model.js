@@ -125,6 +125,21 @@
     }, []);
   }
 
+  function splitAtEmptyLines(runs) {
+    const parts = [[]];
+    for (const run of runs) {
+      // The two breaks may sit in neighbouring runs.
+      const previous = parts[parts.length - 1].at(-1);
+      const joined = previous?.text.endsWith('\n') && run.text.startsWith('\n');
+      if (joined) { previous.text = previous.text.slice(0, -1); parts.push([]); }
+      (joined ? run.text.replace(/^\n+/, '') : run.text).split(/\n{2,}/).forEach((text, index) => {
+        if (index) parts.push([]);
+        if (text) parts[parts.length - 1].push({ ...run, text });
+      });
+    }
+    return parts.map((part) => part.filter((run) => run.text)).filter((part) => part.length);
+  }
+
   const plain = (runs) => runs.map((run) => run.text).join('');
   const isPlain = (runs) => runs.every((run) => Object.keys(run).length === 1);
 
@@ -134,9 +149,9 @@
     let pending = [];
     let checkbox = null;
     const flush = () => {
-      const runs = normalizeRuns(pending);
+      // Two breaks in a row are an empty line, so a new paragraph starts.
+      for (const runs of splitAtEmptyLines(normalizeRuns(pending))) blocks.push({ type: 'paragraph', runs });
       pending = [];
-      if (runs.length) blocks.push({ type: 'paragraph', runs });
     };
 
     const visit = (child, style) => {
@@ -159,10 +174,10 @@
       }
       if (/^h[1-6]$/.test(tag)) {
         flush();
-        for (const block of convert(child, base, style)) {
-          if (block.type !== 'paragraph') { blocks.push(block); continue; }
-          blocks.push({ type: 'heading', level: Number(tag[1]), text: plain(block.runs), ...(isPlain(block.runs) ? {} : { runs: block.runs }) });
-        }
+        const inner = convert(child, base, style);
+        const runs = normalizeRuns(inner.filter((block) => block.type === 'paragraph').flatMap((block, index) => (index ? [{ text: ' ' }, ...block.runs] : block.runs)));
+        if (runs.length) blocks.push({ type: 'heading', level: Number(tag[1]), text: plain(runs), ...(isPlain(runs) ? {} : { runs }) });
+        blocks.push(...inner.filter((block) => block.type !== 'paragraph'));
         return;
       }
       if (tag === 'pre') { flush(); blocks.push(codeBlock(child)); return; }
@@ -338,6 +353,42 @@
     if (value.blocks) return value.type === 'quote' || !value.text ? value.blocks : [{ type: 'paragraph', runs: runsOf(value) }, ...value.blocks];
     return typeof value === 'object' || value ? [{ type: 'paragraph', runs: runsOf(value) }] : [];
   }
+  // Table as a rectangle: every cell once at its place, null where a merged
+  // neighbour covers the position. `merged` lists those cells.
+  function gridOf(table) {
+    const source = [table.columns, ...table.rows];
+    const size = (cell, key) => (cell && typeof cell === 'object' && cell[key]) || 1;
+    // A lone colspan="99" means "whole width", not 99 columns.
+    let width = 1;
+    const carried = [];
+    for (const row of source) {
+      const taken = carried.filter((left) => left > 0).length;
+      width = Math.max(width, taken + (row.length === 1 ? 1 : row.reduce((sum, cell) => sum + Math.min(size(cell, 'colspan'), 50), 0)));
+      for (let i = 0; i < carried.length; i++) carried[i]--;
+      let at = 0;
+      for (const cell of row) for (let i = 0; i < Math.min(size(cell, 'colspan'), 50); i++) { while (carried[at] > 0) at++; carried[at++] = size(cell, 'rowspan') - 1; }
+    }
+    const merged = [];
+    const covered = new Set();
+    const grid = source.map((row, y) => {
+      const line = Array(width).fill(y ? null : '');
+      let x = 0;
+      for (const cell of row) {
+        while (covered.has(`${y},${x}`)) x++;
+        if (x >= width) break;
+        const colspan = Math.min(size(cell, 'colspan'), width - x);
+        const rowspan = Math.min(size(cell, 'rowspan'), source.length - y);
+        line[x] = cell;
+        if (colspan > 1 || rowspan > 1) {
+          merged.push({ text: typeof cell === 'string' ? cell : cell.text, colspan, rowspan });
+          for (let dy = 0; dy < rowspan; dy++) for (let dx = 0; dx < colspan; dx++) if (dx || dy) covered.add(`${y + dy},${x + dx}`);
+        }
+        x += colspan;
+      }
+      return line;
+    });
+    return { columns: grid[0], rows: grid.slice(1), merged, headed: table.columns.length > 0 };
+  }
   // All text of a document in reading order.
   function textOf(blocks) {
     const parts = [];
@@ -379,9 +430,11 @@
       delete blocks.checked;
       if (text && !covers(blocks, text)) blocks = [];
     }
+    const origin = blocks.length ? 'html' : 'text';
     if (!blocks.length) blocks = fromText(text);
-    return { schemaVersion: SCHEMA_VERSION, blocks };
+    // `origin` is a hint for renderers and not part of the document.
+    return Object.defineProperty({ schemaVersion: SCHEMA_VERSION, blocks }, 'origin', { value: origin });
   }
 
-  globalThis.FlashDocDocument = Object.freeze({ SCHEMA_VERSION, fromSelection, runsOf, blocksOf, textOf, safeUrl });
+  globalThis.FlashDocDocument = Object.freeze({ SCHEMA_VERSION, fromSelection, runsOf, blocksOf, gridOf, textOf, safeUrl });
 })();

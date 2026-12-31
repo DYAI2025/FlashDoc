@@ -126,3 +126,23 @@ Tickets: [FLAS-27](https://dyai2026.atlassian.net/browse/FLAS-27), [FLAS-12](htt
 | übrige Suiten | 0 | grün, TXT/DOCX/Code/Label unverändert | gemischt |
 
 Abnahme I03: PASS für Modell und Fallback. Der erste Verbraucher folgt in I04.
+
+## I04 · Markdown
+
+Ticket: [FLAS-28](https://dyai2026.atlassian.net/browse/FLAS-28), [FLAS-26](https://dyai2026.atlassian.net/browse/FLAS-26).
+
+- Ein zuständiger Renderer: `export/render-markdown.js`, liest nur das Modell. `HtmlToMarkdown`, `MarkdownRenderer` und das aufruferlose `createMdBlob` sind entfernt.
+- Verbundene Zellen: GFM-Raster, jeder Wert einmal an seinem Platz, darunter ein benannter Hinweis (alle sieben Sprachen).
+- Vorhandenes Markdown (Textfeld, `<pre>`, zeilenweise dargestellt) bleibt unverändert. Sonst werden Sonderzeichen maskiert.
+- **Bewusst geänderte Alttests:** Zwei Erwartungen in `format-quality-test.cjs` verlangten erfundene Überschriften aus reinem Text. Das widerspricht FLAS-27/28 und prüft jetzt das Gegenteil. Die übrigen Fälle laufen unverändert gegen das produktive Modul.
+
+Vorher rot: 33 von 41 Vertragsfällen und die sechs Fälle A/B aus I00. Der Zufallstest fand beim Bau vier weitere Fehler (Liste ab N direkt nach Text, `\|` in Tabellencode, einzelne Tilde, doppelter Umbruch), alle behoben.
+
+| Prüfung am ZIP | Exit | Ergebnis | Klasse |
+|---|---|---|---|
+| `markdown-contract-test.cjs` (mdast + GFM) | 0 | 41/41 | integration |
+| `markdown-roundtrip-contract-test.cjs`, fester Startwert | 0 | 1500/1500, einmalig 25000/25000 | integration |
+| `selection-e2e.mjs`: fünf Wege, identische Datei für A und B | 0 | 52/52 | real-boundary-smoke |
+| Zielansicht: gerendertes GFM in Chromium, Sichtprüfung A und D | – | Tabelle, Link, Start 3, Aufgabenstatus sichtbar | integration |
+
+Abnahme I04: PASS. Offen: Ansicht in Obsidian oder auf github.com nicht geprüft. TXT und DOCX nutzen weiter den bisherigen Weg.

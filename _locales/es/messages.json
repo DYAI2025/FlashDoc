@@ -7,6 +7,10 @@
     "message": "⚡ Seleccionar → Guardar → Listo. Creación instantánea de archivos desde cualquier texto.",
     "description": "Extension description (ES)"
   },
+  "exportMergedCells": {
+    "message": "Celdas combinadas (filas × columnas)",
+    "description": "Note below an exported table whose merged cells the format cannot show"
+  },
   "popup_title": {
     "message": "FlashDoc",
     "description": "Popup title (ES)"

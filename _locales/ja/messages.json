@@ -7,6 +7,10 @@
     "message": "⚡ 選択 → 保存 → 完了。任意テキストから即座にファイルを作成。",
     "description": "Extension description (JA)"
   },
+  "exportMergedCells": {
+    "message": "結合セル（行 × 列）",
+    "description": "Note below an exported table whose merged cells the format cannot show"
+  },
   "popup_title": {
     "message": "FlashDoc",
     "description": "Popup title (JA)"

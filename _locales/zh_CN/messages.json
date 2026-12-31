@@ -7,6 +7,10 @@
     "message": "⚡ 选择 → 保存 → 完成。从任意文本即时创建文件。",
     "description": "Extension description (ZH)"
   },
+  "exportMergedCells": {
+    "message": "合并单元格（行 × 列）",
+    "description": "Note below an exported table whose merged cells the format cannot show"
+  },
   "popup_title": {
     "message": "FlashDoc",
     "description": "Popup title (ZH)"

@@ -7,6 +7,10 @@
     "message": "⚡ בחר → שמור → סיום. יצירת קבצים מיידית מכל טקסט.",
     "description": "Extension description (HE)"
   },
+  "exportMergedCells": {
+    "message": "תאים ממוזגים (שורות × עמודות)",
+    "description": "Note below an exported table whose merged cells the format cannot show"
+  },
   "popup_title": {
     "message": "FlashDoc",
     "description": "Popup title (HE)"

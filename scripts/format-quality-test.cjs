@@ -7,13 +7,14 @@
  * - HtmlTokenizer: whitespace preservation, entity decoding
  * - BlockBuilder: format stack, structure integrity, run merging
  * - PlainTextStructurer: heading detection, list parsing, paragraph grouping
- * - HtmlToMarkdown: HTML-to-Markdown conversion, plain text structuring
+ * - Markdown: export/document-model.js + export/render-markdown.js
  * - PDF blocks: complete text, proper formatting, no lost content
  * - DOCX blocks: structure, headings, lists, formatting
  */
 
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 
 const PASS = '\x1b[32m\u2713\x1b[0m';
 const FAIL = '\x1b[31m\u2717\x1b[0m';
@@ -76,7 +77,7 @@ const wrappedCode = `
   ${cleanCode}
   return {
     EntityDecoder, HtmlTokenizer, BlockBuilder, DocxRenderer,
-    PdfListContext, PdfRenderer, PlainTextStructurer, HtmlToMarkdown
+    PdfListContext, PdfRenderer, PlainTextStructurer
   };
 })()
 `;
@@ -91,7 +92,15 @@ try {
 }
 
 console.log('\n\x1b[1m=== FlashDoc Format Quality Tests ===\x1b[0m');
-console.log(`Modules loaded: EntityDecoder, HtmlTokenizer, BlockBuilder, PlainTextStructurer, HtmlToMarkdown, PdfListContext\n`);
+// Markdown comes from the productive export modules.
+const markdownModules = vm.createContext({ URL });
+for (const file of ['document-model.js', 'render-markdown.js']) {
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'export', file), 'utf-8'), markdownModules);
+}
+const convert = (html, text) => (html || text
+  ? markdownModules.FlashDocMarkdown.render(markdownModules.FlashDocDocument.fromSelection({ html, text }), { text }) : '');
+
+console.log(`Modules loaded: EntityDecoder, HtmlTokenizer, BlockBuilder, PlainTextStructurer, PdfListContext, FlashDocDocument, FlashDocMarkdown\n`);
 
 // ============================================================================
 // TEST SUITE 1: EntityDecoder
@@ -371,11 +380,10 @@ console.log('\n\x1b[1m[4] PlainTextStructurer\x1b[0m');
 }
 
 // ============================================================================
-// TEST SUITE 5: HtmlToMarkdown
+// TEST SUITE 5: Markdown (productive modules export/document-model.js + export/render-markdown.js)
 // ============================================================================
 console.log('\n\x1b[1m[5] HtmlToMarkdown\x1b[0m');
 {
-  const { convert, runsToMarkdownInline, convertPlainText } = sandbox.HtmlToMarkdown;
 
   // Basic HTML to Markdown
   const md1 = convert('<h1>Title</h1><p>Paragraph text.</p>', 'Title\nParagraph text.');
@@ -422,8 +430,9 @@ console.log('\n\x1b[1m[5] HtmlToMarkdown\x1b[0m');
 
   // Plain text fallback (no HTML)
   const md8 = convert('', 'My Title\n\nFirst paragraph.\n\nSecond paragraph.');
-  test('Plain text: title becomes heading',
-    md8.includes('# My Title') || md8.includes('## My Title'));
+  // Contract changed by FLAS-27/FLAS-28: plain text gets no invented heading.
+  test('Plain text: no heading is invented',
+    md8 === 'My Title\n\nFirst paragraph.\n\nSecond paragraph.\n');
   test('Plain text: paragraphs preserved',
     md8.includes('First paragraph.') && md8.includes('Second paragraph.'));
 
@@ -564,7 +573,6 @@ console.log('\n\x1b[1m[8] Edge Cases & Regression\x1b[0m');
 {
   const { tokenize } = sandbox.HtmlTokenizer;
   const { build } = sandbox.BlockBuilder;
-  const { convert } = sandbox.HtmlToMarkdown;
   const { structure } = sandbox.PlainTextStructurer;
 
   // Deeply nested formatting
@@ -702,8 +710,8 @@ The extension supports multiple languages and Unicode text.`;
     plainBlocks.some(b => b.type === 'paragraph' && b.runs[0].text.includes('multiple languages')));
 
   const plainMd = convert('', plainCopied);
-  test('Plain Markdown: has heading markers',
-    (plainMd.match(/^#+\s/gm) || []).length >= 2);
+  test('Plain Markdown: source text is kept as it is, without added markers',
+    plainMd === plainCopied + '\n');
   test('Plain Markdown: has bullet markers',
     (plainMd.match(/^- /gm) || []).length >= 4);
   test('Plain Markdown: has numbered markers',
@@ -724,10 +732,10 @@ console.log('\n\x1b[1m[9] Format Completeness Check\x1b[0m');
     typeof sandbox.BlockBuilder.build === 'function');
   test('PlainTextStructurer has structure method',
     typeof sandbox.PlainTextStructurer.structure === 'function');
-  test('HtmlToMarkdown has convert method',
-    typeof sandbox.HtmlToMarkdown.convert === 'function');
-  test('HtmlToMarkdown has convertPlainText method',
-    typeof sandbox.HtmlToMarkdown.convertPlainText === 'function');
+  test('Document model has fromSelection method',
+    typeof markdownModules.FlashDocDocument.fromSelection === 'function');
+  test('Markdown renderer has render method',
+    typeof markdownModules.FlashDocMarkdown.render === 'function');
   test('PdfListContext has getPrefix method',
     typeof sandbox.PdfListContext.getPrefix === 'function');
   test('PdfListContext has reset method',
@@ -737,14 +745,14 @@ console.log('\n\x1b[1m[9] Format Completeness Check\x1b[0m');
   const sw = fs.readFileSync(path.join(__dirname, '..', 'service-worker.js'), 'utf-8');
   test('Service worker has PlainTextStructurer',
     sw.includes('const PlainTextStructurer'));
-  test('Service worker has HtmlToMarkdown',
-    sw.includes('const HtmlToMarkdown'));
+  test('Service worker loads the one Markdown renderer and has no second one',
+    sw.includes("importScripts('./export/render-markdown.js')") && !/HtmlToMarkdown|MarkdownRenderer|createMdBlob/.test(sw));
   test('Service worker uses PlainTextStructurer in PDF',
     sw.includes('PlainTextStructurer.structure(content)'));
   test('Service worker uses PlainTextStructurer in DOCX',
     sw.includes('PlainTextStructurer.structure(content)'));
-  test('Service worker uses HtmlToMarkdown for MD',
-    sw.includes('HtmlToMarkdown.convert(html, content)'));
+  test('Service worker renders MD from the document model',
+    sw.includes('FlashDocMarkdown.render(FlashDocDocument.fromSelection('));
   test('PDF renderer has word-wrap across runs',
     sw.includes('renderBlockRuns'));
   test('DOCX renderer has professional styling',

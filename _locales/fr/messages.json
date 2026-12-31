@@ -7,6 +7,10 @@
     "message": "⚡ Sélectionner → Enregistrer → Terminé. Création instantanée de fichiers depuis n'importe quel texte.",
     "description": "Extension description (FR)"
   },
+  "exportMergedCells": {
+    "message": "Cellules fusionnées (lignes × colonnes)",
+    "description": "Note below an exported table whose merged cells the format cannot show"
+  },
   "popup_title": {
     "message": "FlashDoc",
     "description": "Popup title (FR)"

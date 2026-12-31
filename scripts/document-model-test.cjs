@@ -57,6 +57,9 @@ test('inline styles combine and whitespace collapses like in the browser', () =>
     { text: 'a ' }, { text: 'b ', bold: true }, { text: 'c', bold: true, italic: true }, { text: ' ' }, { text: 'd', strikethrough: true }, { text: ' ' },
     { text: 'e f', code: true }, { text: ' x' }, { text: '2', subscript: true }, { text: ' ' }, { text: 'u', underline: true }, { text: '\ng' }]);
 });
+test('an empty line made of two breaks separates paragraphs, but not a heading', () => {
+  assert.deepEqual(blocks('<div>a<br> <br><strong>b</strong><br><br>c</div><h2>x<br><br>y</h2>').map((b) => b.text || b.runs.map((r) => r.text).join('')), ['a', 'b', 'c', 'x y']);
+});
 test('nested list from 7 keeps start, depth, kind and task state', () => {
   assert.deepEqual(blocks('<ol start="7"><li>sieben<ul><li><input type="checkbox" checked> fertig</li><li><input type="checkbox"> offen<ol><li>tief</li></ol></li></ul></li><li><p>acht</p><p>zweiter Absatz</p></li></ol>'), [
     { type: 'orderedList', start: 7, items: [
