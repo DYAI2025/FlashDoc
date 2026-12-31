@@ -13,125 +13,38 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Validate manifest, locales and file references
         run: node scripts/validate-extension.cjs
 
-      - name: Detection sanity checks
-        run: node scripts/detection-check.js
-
-      - name: FLAS-6 selection contract suite
-        run: node scripts/flas-6-contract-test.cjs
-
-      - name: v3 feature suite
-        run: node scripts/v3-features-test.cjs
-
-      - name: Format quality suite
-        run: node scripts/format-quality-test.cjs
-
-      - name: Build store ZIP (fail-closed, validates extracted artifact)
+      - name: Build the ZIP once (fails on any missing or empty file)
         run: bash scripts/build-zip.sh
 
-      - name: Extract the built ZIP (all following checks run against it)
+      - name: Install test tools (never part of the ZIP)
         run: |
-          mkdir -p "$RUNNER_TEMP/flashdoc-zip"
-          unzip -q FlashDoc-v*.zip -d "$RUNNER_TEMP/flashdoc-zip"
-          shasum -a 256 FlashDoc-v*.zip
-
-      - name: Export contract on the extracted ZIP
-        env:
-          FLASHDOC_TEST_DEPS: ${{ runner.temp }}/flashdoc-deps/node_modules
-        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xdotool imagemagick
           bash scripts/install-test-deps.sh "$RUNNER_TEMP/flashdoc-deps"
-          node scripts/export-contract-test.cjs "$RUNNER_TEMP/flashdoc-zip"
-          node scripts/markdown-contract-test.cjs "$RUNNER_TEMP/flashdoc-zip"
-          node scripts/pdf-contract-test.cjs "$RUNNER_TEMP/flashdoc-zip"
-          node scripts/markdown-roundtrip-contract-test.cjs "$RUNNER_TEMP/flashdoc-zip"
-          node scripts/json-contract-test.cjs "$RUNNER_TEMP/flashdoc-zip"
-
-      - name: File names, source line and languages on the extracted ZIP
-        env:
-          FLASHDOC_TEST_DEPS: ${{ runner.temp }}/flashdoc-deps/node_modules
-        run: |
-          node scripts/file-name-contract-test.cjs "$RUNNER_TEMP/flashdoc-zip"
-          node scripts/source-contract-test.cjs "$RUNNER_TEMP/flashdoc-zip"
-          node scripts/locale-contract-test.cjs "$RUNNER_TEMP/flashdoc-zip"
-
-      - name: Document model on the extracted ZIP
-        run: node scripts/document-model-test.cjs "$RUNNER_TEMP/flashdoc-zip"
-
-      - name: Install Playwright Chromium for browser E2E
-        run: |
           npm install --prefix "$RUNNER_TEMP/flashdoc-pw" playwright@1.55.0
           "$RUNNER_TEMP/flashdoc-pw/node_modules/.bin/playwright" install --with-deps chromium
 
-      - name: Browser E2E smoke
-        env:
-          FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
-        run: node scripts/e2e-smoke.mjs "$RUNNER_TEMP/flashdoc-zip"
-
-      - name: FLAS-6 structured-selection browser E2E
-        env:
-          FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
-        run: node scripts/flas-6-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
-
-      - name: Selection capture browser E2E
-        env:
-          FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
-        run: node scripts/selection-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
-
-      - name: Difficult pages, capture to Markdown
-        env:
-          FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
-        run: node scripts/capture-cases-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
-
-      - name: HTML reading document and HTML source
+      - name: Check exactly this ZIP with every suite
         env:
           FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
           FLASHDOC_TEST_DEPS: ${{ runner.temp }}/flashdoc-deps/node_modules
-        run: node scripts/html-document-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
+        run: node scripts/accept.mjs FlashDoc-v*.zip "$RUNNER_TEMP/flashdoc-report" 2
 
-      - name: JSON data and JSON document
-        env:
-          FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
-          FLASHDOC_TEST_DEPS: ${{ runner.temp }}/flashdoc-deps/node_modules
-        run: node scripts/json-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
+      - name: Show the report
+        if: always()
+        run: cat "$RUNNER_TEMP/flashdoc-report/report.md" >> "$GITHUB_STEP_SUMMARY" || true
 
-      - name: Content privacy browser E2E
-        env:
-          FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
-        run: node scripts/privacy-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
-
-      - name: Save states browser E2E (mounts a tiny file system for a full disk)
-        env:
-          FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
-          FLASHDOC_TEST_DEPS: ${{ runner.temp }}/flashdoc-deps/node_modules
-        run: node scripts/save-states-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
-
-      - name: File names and source browser E2E
-        env:
-          FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
-          FLASHDOC_TEST_DEPS: ${{ runner.temp }}/flashdoc-deps/node_modules
-        run: node scripts/names-source-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
-
-      - name: Languages, keyboard and contrast browser E2E
-        env:
-          FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
-          FLASHDOC_TEST_DEPS: ${{ runner.temp }}/flashdoc-deps/node_modules
-        run: node scripts/ui-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
-
-      - name: Native right-click browser E2E
-        env:
-          FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
-        run: |
-          sudo apt-get install -y xvfb xdotool imagemagick
-          xvfb-run -a -s "-screen 0 1280x900x24" node scripts/native-menu-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
-          xvfb-run -a -s "-screen 0 1280x900x24" node scripts/tab-change-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
-
-      - name: Upload store artifact
+      - name: Keep the checked ZIP together with its report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: flashdoc-store-zip
-          path: FlashDoc-v*.zip
+          name: flashdoc-candidate-${{ github.sha }}
+          path: |
+            FlashDoc-v*.zip
+            ${{ runner.temp }}/flashdoc-report
           if-no-files-found: error

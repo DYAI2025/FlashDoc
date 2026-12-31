@@ -15,6 +15,8 @@
  *     locale (missing keys are OK — Chrome falls back; unknown keys fail).
  *  5. Every file referenced by the manifest, HTML script/link tags and
  *     service-worker importScripts() exists on disk.
+ *  6. All seven languages, the PDF fonts, their licences, the privacy page and
+ *     the JSON schema are there, no file is empty, every script compiles.
  *
  * --list-files prints the derived runtime file list (used by build-zip.sh)
  * and suppresses the human-readable report on success.
@@ -22,6 +24,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 
 const args = process.argv.slice(2).filter(Boolean);
 const listFiles = args.includes('--list-files');
@@ -200,6 +203,26 @@ for (const dir of ['_locales', 'lib', 'export', 'privacy']) {
     }
   };
   walk(p);
+}
+
+// ---- 6. What no reference names, but the product needs --------------------
+// A missing language or font does not break loading: Chrome falls back to
+// English, the PDF loses glyphs. So the package has to be checked for them.
+const REQUIRED = [
+  ...['de', 'en', 'es', 'fr', 'he', 'ja', 'zh_CN'].map((loc) => `_locales/${loc}/messages.json`),
+  'privacy/index.html', 'export/document.schema.json', 'lib/fonts/LICENSES.txt'
+];
+for (const f of REQUIRED) addRef(f, 'product');
+for (const f of [...runtimeFiles].filter((f) => f.endsWith('.js') && !f.startsWith('lib/'))) {
+  const p = path.join(ROOT, f);
+  if (!fs.existsSync(p)) continue;
+  const src = fs.readFileSync(p, 'utf8');
+  for (const m of src.matchAll(/["'`]([\w-]+\.ttf)["'`]/g)) addRef(`lib/fonts/${m[1]}`, `${f} font`);
+  try { new vm.Script(src, { filename: f }); } catch (e) { fail(`${f} does not compile: ${e.message}`); }
+}
+for (const f of runtimeFiles) {
+  const p = path.join(ROOT, f);
+  if (fs.existsSync(p) && fs.statSync(p).size === 0) fail(`${f} is empty`);
 }
 
 // ---- Report ---------------------------------------------------------------

@@ -2,6 +2,32 @@
 
 All notable changes to FlashDoc are documented in this file.
 
+## Unreleased
+
+Not in the Chrome Web Store. The version number is still 3.2.
+
+### Added
+- HTML document: a reading page for offline use and print
+- JSON document: the marked content as ordered blocks with a schema
+- Source line for documents, off by default
+- File name pattern with local time and title
+- A message in the page when a save fails, with text, HTML document or copy as a way out
+- All texts in all seven languages
+
+### Changed
+- Markdown and PDF keep tables, links, list numbers, quotes and code blocks. PDF embeds its fonts and no longer replaces special characters
+- JSON data is checked and indented. Invalid JSON is no longer saved as `.json`
+- “HTML” in the menu is now named “HTML source”; its content stays the marked text
+- Unusable folder and file names are repaired instead of refused by Chrome. `%` becomes `_`
+- “Repeat” remembers only the format, no text and no file name. Old previews are deleted on update
+- The success message appears after Chrome has finished the file
+
+### Fixed
+- Text next to the selection, hidden text and double files
+- The options page stopped with an error while loading, so sync, import, export and presets did nothing
+- URL patterns for the smart privacy mode could not be set
+- Broken menu symbols, low contrast in the light theme, focus lost after Escape
+
 # FlashDoc Chrome Extension v3.2
 
 FlashDoc turns any selected text into instantly downloadable files. Context menus, keyboard shortcuts, and a floating action button let you save snippets without leaving the page.

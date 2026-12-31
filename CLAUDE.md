@@ -8,81 +8,47 @@ FlashDoc is a Chrome Extension (Manifest V3) that converts selected text into do
 
 ## Architecture
 
-### Core Components
+One direction, no way back: **capture → model → renderer → output**.
 
-- **`service-worker.js`** - Background service worker handling:
-  - File downloads via Chrome Downloads API
-  - PDF generation (jsPDF) and DOCX generation (docx.js)
-  - Context menu management
-  - HTML-to-document formatting pipeline (Formatting Engine v2)
-  - Smart content detection delegation
+- **`selection-payload.js`** – captures the selection in the page. Transport is exactly `{text, html, sourceUrl, frameId}`. Never widen a selection.
+- **`export/document-model.js`** (`FlashDocDocument`) – model v1, ordered blocks. Contract: `export/document.schema.json`.
+- **`export/render-markdown.js`, `render-pdf.js`, `render-html.js`, `json.js`** – one renderer per format. They know neither Chrome nor the UI.
+- **`export/source.js`** (`FlashDocSource`), **`file-name.js`** (`FlashDocNames`) – source line and file name. The options preview and the download use the same function.
+- **`service-worker.js`** (`FlashDoc`) – menus, `createBlob`, downloads, save states, retry, settings, privacy mode. No DOM, no `URL.createObjectURL` there. DOCX, TXT and labels still use the older `HtmlTokenizer` → `BlockBuilder` pipeline in this file.
+- **`content.js`** (`FlashDocContent`), **`failure-panel.js`** – UI in the page.
+- **`options.*`, `popup.*`, `sync-manager.js`** – settings, popup, sync and backup. A new setting also belongs in `SYNCED_KEYS`.
+- **`i18n.js`, `_locales/`** – every visible text, all seven languages complete.
+- **`detection-utils.js`** – format detection for worker and page.
 
-- **`content.js`** - Content script injected into pages:
-  - Selection capture (text + HTML for formatting)
-  - Floating UI (FAB button, contextual save chip, corner ball)
-  - Keyboard shortcuts
-  - Message passing to service worker
+Classic scripts, no build step, no dependencies in the ZIP except `lib/`.
 
-- **`detection-utils.js`** - Shared format detection engine:
-  - Used by both service worker and content script
-  - Detects: HTML, TypeScript, JavaScript, Python, JSON, YAML, XML, SQL, Shell, CSV, Markdown, CSS
-  - Prioritizes HTML structure detection to avoid false code matches
+`html` is marked source text unchanged, `html-document` the reading page. `json` is checked data, `json-document` the model.
 
-### Formatting Engine v2 (service-worker.js)
-
-Three-layer pipeline for PDF/DOCX generation:
-1. **`HtmlTokenizer`** - Converts HTML to ordered token stream
-2. **`BlockBuilder`** - Converts tokens to structured blocks with formatting
-3. **`DocxRenderer`/`PdfRenderer`** - Renders blocks to output format
-
-### Key Modules
-
-- **`EntityDecoder`** - HTML entity decoding (named, decimal, hex)
-- **`PdfListContext`** - Manages list numbering state for PDF rendering
-- **`FlashDoc` class** - Main controller in service-worker.js
-- **`FlashDocContent` class** - Main controller in content.js
+`handleSave` never rejects. It returns `{success, state, message, error, code, reported, result}`; success only after Chrome has finished the file.
 
 ## Commands
 
-### Testing Detection Logic
 ```bash
-node scripts/detection-check.js
+node scripts/validate-extension.cjs          # package contents, texts, syntax
+bash scripts/build-zip.sh                    # builds FlashDoc-v<version>.zip
+bash scripts/install-test-deps.sh <dir>      # test readers, never shipped
+FLASHDOC_TEST_DEPS=<dir>/node_modules node scripts/accept.mjs FlashDoc-v3.2.zip <new-report-dir>
 ```
-Runs format detection sanity checks without browser runtime.
 
-### Load Extension in Chrome
-1. Navigate to `chrome://extensions`
-2. Enable Developer mode
-3. Click "Load unpacked" and select this directory
+`accept.mjs` is the full check: every suite, against the unpacked ZIP. A new suite must be listed there, otherwise it stops. A single suite takes the unpacked ZIP folder as its argument, for example `node scripts/pdf-contract-test.cjs <dir>`.
 
-## File Organization
-
-```
-├── manifest.json          # Extension manifest (v3)
-├── service-worker.js      # Background logic (~1500 lines)
-├── content.js             # Content script (~1250 lines)
-├── detection-utils.js     # Shared detection engine
-├── options.html/js/css    # Settings page
-├── popup.html/js/css      # Browser action popup
-├── lib/                   # Bundled libraries
-│   ├── jspdf.umd.min.js
-│   └── docx.umd.min.js
-├── scripts/
-│   └── detection-check.js # Node test script
-└── privacy/index.html     # Privacy policy
-```
+To try it by hand: `chrome://extensions`, Developer mode, "Load unpacked", this directory.
 
 ## Key Patterns
 
 ### Message Passing
-Content script sends save requests to service worker:
 ```javascript
 chrome.runtime.sendMessage({
   action: 'saveContent',
-  content: selectedText,
-  html: selectedHtml,    // For formatting preservation
-  type: 'auto',          // or specific format
-  prefix: categoryName   // optional prefix for shortcuts
+  selection,            // {text, html, sourceUrl, frameId}
+  type: 'auto',         // or a format
+  prefix: 'Research',   // optional, from a prefix shortcut
+  source: true          // optional, asks for the source line
 });
 ```
 
@@ -105,9 +71,9 @@ TypeScript/JavaScript detection explicitly checks `hasHTMLStructure()` first to 
 
 ## Extension Settings (chrome.storage.sync)
 
-Key settings: `folderPath`, `namingPattern`, `organizeByType`, `showFloatingButton`, `showCornerBall`, `contextMenuFormats`, `categoryShortcuts`, `privacyMode` ('off'|'on'|'smart'), `privacyPatterns` (URL glob array)
+Key settings: `folderPath`, `namingPattern`, `sourcePolicy` ('never'|'explicit'|'always'), `sourceInCode`, `organizeByType`, `showFloatingButton`, `showCornerBall`, `contextMenuFormats`, `categoryShortcuts`, `privacyMode` ('off'|'on'|'smart'), `privacyPatterns` (URL glob array)
 
 
 ## Export Quality Implementation (2026-12-31)
 
-For the export-quality work, read the [implementation order and acceptance criteria](docs/plans/2026-12-31-flashdoc-export-quality/FlashDoc-Claude-Code.md). Start with iteration I00. The [handoff index](docs/plans/2026-12-31-flashdoc-export-quality/README.md) contains the before/after PDF, selection fixture and four example outputs. Example outputs are design references, not runtime test evidence.
+For the export-quality work, read the [implementation order and acceptance criteria](docs/plans/2026-12-31-flashdoc-export-quality/FlashDoc-Claude-Code.md). The state of each iteration is in the [evidence log](docs/plans/2026-12-31-flashdoc-export-quality/evidence/PROTOKOLL.md). The [handoff index](docs/plans/2026-12-31-flashdoc-export-quality/README.md) contains the before/after PDF, selection fixture and four example outputs. Example outputs are design references, not runtime test evidence.
