@@ -206,6 +206,7 @@
         if (!numbers.has(list)) numbers.set(list, itemNumbers(list, win));
         copy.setAttribute('data-number', String(numbers.get(list).get(node)));
       }
+      if (/^h[1-6]$/.test(tag) && copy.nodeType === 1 && isCut(node)) copy.setAttribute('data-cut', '');
       const inPre = Boolean(node.closest('pre'));
       copyChildren(node, style, copy, !inPre && keepsBreaks(style));
       // The range only touched this element, or it shows nothing selectable.
@@ -245,23 +246,26 @@
       return asLine(tag, style, result);
     }
 
+    // Is there text of this element that is not marked?
+    function isCut(node) {
+      const outside = doc.createRange();
+      outside.selectNodeContents(node);
+      if (node.contains(range.startContainer)) {
+        outside.setEnd(range.startContainer, range.startOffset);
+        if (outside.toString().trim()) return true;
+        outside.selectNodeContents(node);
+      }
+      if (!node.contains(range.endContainer)) return false;
+      outside.setStart(range.endContainer, range.endOffset);
+      return Boolean(outside.toString().trim());
+    }
+
     // A formula is copied as a whole or, if only a part is marked, as marked.
     function copyMath(node, tag) {
       const typeset = node.matches(TYPESET);
       const math = tag === 'math' ? node : typeset ? node.querySelector('math') : null;
       if (!math) return null;
-      const visible = (typeset && node.querySelector('.katex-html,mjx-math')) || node;
-      const outside = doc.createRange();
-      outside.selectNodeContents(visible);
-      if (visible.contains(range.startContainer)) {
-        outside.setEnd(range.startContainer, range.startOffset);
-        if (outside.toString().trim()) return null;
-        outside.selectNodeContents(visible);
-      }
-      if (visible.contains(range.endContainer)) {
-        outside.setStart(range.endContainer, range.endOffset);
-        if (outside.toString().trim()) return null;
-      }
+      if (isCut((typeset && node.querySelector('.katex-html,mjx-math')) || node)) return null;
       const copy = inert.createElement('span');
       copy.append(copyFormula(math, inert));
       if (typeset) copy.setAttribute('data-shown', node.textContent);

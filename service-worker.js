@@ -10,6 +10,8 @@ importScripts('./export/render-markdown.js');
 importScripts('./export/render-pdf.js');
 importScripts('./export/render-html.js');
 importScripts('./export/json.js');
+importScripts('./export/source.js');
+importScripts('./file-name.js');
 
 // Shared detection helpers (also used in content script and tests)
 try {
@@ -760,27 +762,34 @@ class SaveFailure extends Error {
 }
 
 const CONTEXT_MENU_ITEMS = [
-  { id: 'auto', title: '\u26A1 Auto-detect & Save' },
-  { id: 'txt', title: '\uD83D\uDCC4 Save as .txt' },
-  { id: 'md', title: '\uD83D\uDCDD Save as .md' },
-  { id: 'docx', title: '\uD83D\uDCDC Save as .docx' },
-  { id: 'html-document', title: '\uD83C\uDF10 Save as HTML document' },
-  { id: 'json-document', title: '\uD83D\uDCCB Save as JSON document' },
-  { id: 'json', title: '\uD83D\uDCCB Save as .json (data)' },
-  { id: 'js', title: '\uD83D\uDFE8 Save as .js' },
-  { id: 'ts', title: '\uD83D\uDD35 Save as .ts' },
-  { id: 'py', title: '\uD83D\uDC0D Save as .py' },
-  { id: 'html', title: '\uD83C\uDF10 Save as .html (source)' },
-  { id: 'css', title: '\uD83C\uDFA8 Save as .css' },
-  { id: 'xml', title: '\uD83D\uDCF0 Save as .xml' },
-  { id: 'sql', title: '\uD83D\uDDC4 Save as .sql' },
-  { id: 'sh', title: '\u2699\uFE0F Save as .sh' },
-  { id: 'yaml', title: '\uD83D\uDCE6 Save as .yaml' },
-  { id: 'csv', title: '\uD83D\uDCCA Save as .csv' },
-  { id: 'pdf', title: '\uD83D\uDCD5 Save as PDF' },
-  { id: 'label', title: '\uD83C\uDFF7\uFE0F Label 89\u00D728 mm (PDF)' },
-  { id: 'saveas', title: '\uD83D\uDCC1 Save As\u2026', saveAs: true }
+  { id: 'auto', icon: '\u26A1' },
+  { id: 'txt', icon: '\uD83D\uDCC4' },
+  { id: 'md', icon: '\uD83D\uDCDD' },
+  { id: 'docx', icon: '\uD83D\uDCDC' },
+  { id: 'html-document', icon: '\uD83C\uDF10' },
+  { id: 'json-document', icon: '\uD83D\uDCCB' },
+  { id: 'json', icon: '\uD83D\uDCCB' },
+  { id: 'js', icon: '\uD83D\uDFE8' },
+  { id: 'ts', icon: '\uD83D\uDD35' },
+  { id: 'py', icon: '\uD83D\uDC0D' },
+  { id: 'html', icon: '\uD83C\uDF10' },
+  { id: 'css', icon: '\uD83C\uDFA8' },
+  { id: 'xml', icon: '\uD83D\uDCF0' },
+  { id: 'sql', icon: '\uD83D\uDDC4' },
+  { id: 'sh', icon: '\u2699\uFE0F' },
+  { id: 'yaml', icon: '\uD83D\uDCE6' },
+  { id: 'csv', icon: '\uD83D\uDCCA' },
+  { id: 'pdf', icon: '\uD83D\uDCD5' },
+  { id: 'label', icon: '\uD83C\uDFF7\uFE0F' },
+  { id: 'saveas', icon: '\uD83D\uDCC1' }
 ];
+const MENU_ICONS = Object.fromEntries(CONTEXT_MENU_ITEMS.map((item) => [item.id, item.icon]));
+
+// "Save as Markdown (.md)". These entries are complete sentences already.
+function menuTitle(id) {
+  const label = translate(`contextMenu_${id.replace(/-/g, '_')}Label`);
+  return ['auto', 'saveas'].includes(id) ? label : translate('menu_saveAs', [label]);
+}
 
 const DEFAULT_CONTEXT_MENU_FORMATS = CONTEXT_MENU_ITEMS.map(item => item.id);
 
@@ -803,7 +812,7 @@ class FlashDoc {
       todaysDate: '',
       lastTimestamp: null,
       // Parameters for "Repeat". Never content, file name or URL (FLAS-10).
-      lastAction: null  // { type, prefix }
+      lastAction: null  // { type, prefix, source? }
     };
     this.onContextMenuClicked = this.onContextMenuClicked.bind(this);
     // Chrome only delivers the event that woke the worker to listeners that
@@ -839,6 +848,8 @@ class FlashDoc {
       folderPath: 'FlashDocs/',
       namingPattern: 'timestamp',
       customPattern: 'file_{date}',
+      sourcePolicy: 'never',
+      sourceInCode: false,
       organizeByType: true,
       showNotifications: true,
       playSound: false,
@@ -884,7 +895,7 @@ class FlashDoc {
     const outdated = lastFile !== undefined || (lastAction && 'contentPreview' in lastAction);
     this.stats = {
       ...this.stats, ...counters,
-      lastAction: lastAction ? { type: lastAction.type, prefix: lastAction.prefix || null } : null
+      lastAction: lastAction ? { type: lastAction.type, prefix: lastAction.prefix || null, ...(lastAction.source ? { source: true } : {}) } : null
     };
     if (outdated) await this.saveStats();
   }
@@ -924,7 +935,7 @@ class FlashDoc {
         chrome.contextMenus.create({
           id: `flashdoc-${type.id}`,
           parentId: 'flashdoc-parent',
-          title: type.title,
+          title: `${type.icon} ${menuTitle(type.id)}`,
           contexts: ['selection']
         });
       });
@@ -941,18 +952,12 @@ class FlashDoc {
         });
 
         // Add each shortcut
-        const formatEmojis = {
-          txt: 'ðŸ“„', md: 'ðŸ“', docx: 'ðŸ“œ', pdf: 'ðŸ“•', json: 'ðŸ§©',
-          js: 'ðŸŸ¡', ts: 'ðŸ”µ', py: 'ðŸ', html: 'ðŸŒ', css: 'ðŸŽ¨',
-          yaml: 'ðŸ§¾', sql: 'ðŸ“‘', sh: 'âš™ï¸'
-        };
-
         shortcuts.forEach(shortcut => {
-          const emoji = formatEmojis[shortcut.format] || 'ðŸ“„';
+          const icon = MENU_ICONS[shortcut.format] || MENU_ICONS.txt;
           chrome.contextMenus.create({
             id: `flashdoc-shortcut-${shortcut.id}`,
             parentId: 'flashdoc-parent',
-            title: `${emoji} ${shortcut.name}_save.${DOCUMENT_FORMATS[shortcut.format] || shortcut.format}`,
+            title: `${icon} ${shortcut.name}_save.${DOCUMENT_FORMATS[shortcut.format] || shortcut.format}${shortcut.source ? ' + ' + translate('exportSource') : ''}`,
             contexts: ['selection']
           });
         });
@@ -1186,6 +1191,7 @@ class FlashDoc {
       message.selection || { text: message.content, html: message.html, ...context }, context);
     return this.saveSelection(selection, message.type, tab, {
       prefix: message.prefix || null,
+      source: message.source === true,
       saveAs: message.saveAs || false
     });
   }
@@ -1199,16 +1205,18 @@ class FlashDoc {
     // Check if it's a shortcut (prefix combo)
     let type = menuId;
     let prefix = null;
+    let source = false;
     if (menuId.startsWith('shortcut-')) {
       const shortcutId = menuId.replace('shortcut-', '');
       const shortcut = (this.settings.categoryShortcuts || []).find(s => s.id === shortcutId);
       if (!shortcut) return;
       type = shortcut.format;
       prefix = shortcut.name;
+      source = shortcut.source === true;
     }
 
     const { selection, plainTextOnly } = await this.captureFromTab(tab, info.frameId, info.selectionText);
-    await this.saveSelection(selection, type, tab, { prefix, plainTextOnly });
+    await this.saveSelection(selection, type, tab, { prefix, source, plainTextOnly });
   }
 
   // `readable` is false when Chrome keeps extensions off the page.
@@ -1282,15 +1290,18 @@ class FlashDoc {
         targetType = this.settings.autoDetectType ? this.detectContentType(content) : 'txt';
       }
 
-      // Optional prefix from category shortcuts, optional folder per type
-      const filename = this.generateFilename(content, targetType, tab, options.prefix || null);
-      const folder = this.settings.folderPath + (this.settings.organizeByType ? `${DOCUMENT_FORMATS[targetType] || targetType}/` : '');
+      const now = new Date();
+      const source = this.wantsSource(options) ? FlashDocSource.describe({ ...this.originOf(options.selection, tab), now }) : null;
+      const file = FlashDocNames.resolve(this.settings, {
+        format: targetType, now, prefix: options.prefix, text: content, pageTitle: source?.title,
+        heading: FlashDocNames.usesTitle(this.settings) ? FlashDocDocument.fromSelection({ text: content, html: options.html }).title : ''
+      });
 
       let output;
-      let source;
+      let address;
       try {
-        output = await this.createBlob(content, targetType, options.html || '');
-        source = await this.prepareDownloadUrl(output.blob, output.mimeType);
+        output = await this.createBlob(content, targetType, options.html || '', { source, sourceInCode: this.settings.sourceInCode });
+        address = await this.prepareDownloadUrl(output.blob, output.mimeType);
       } catch (error) {
         // Messages of libraries can quote content; the type is enough here.
         console.error('Creating the file failed:', error?.name);
@@ -1298,29 +1309,30 @@ class FlashDoc {
         throw new SaveFailure('errorRender');
       }
 
-      const record = { type: targetType, prefix: options.prefix || null, detected: requestedType === 'auto' };
+      const record = { type: targetType, prefix: options.prefix || null, source: options.source === true, detected: requestedType === 'auto' };
       let download;
       try {
-        download = await this.downloadFile({ url: source.url, filename: folder + filename, saveAs, conflictAction: 'uniquify' }, record);
+        download = await this.downloadFile({ url: address.url, filename: file.path, saveAs, conflictAction: 'uniquify' }, record);
       } finally {
-        source.revoke();
+        address.revoke();
       }
 
       const notices = [];
       if (options.plainTextOnly) notices.push(translate('feedback_plainText'));
       if (output.missingCharacters) notices.push(translate('feedback_missingGlyphs', [String(output.missingCharacters)]));
+      if (output.sourceSkipped) notices.push(translate('feedback_sourceSkipped'));
       const message = (key, args) => [translate(key, args), ...notices].join(' ');
       if (download.state !== 'complete') {
         this.showNotification(message('feedback_accepted'));
         return { success: true, state: 'accepted', message: message('feedback_accepted'), result: { downloadId: download.id, type: targetType } };
       }
       await this.recordSave(record);
-      this.showNotification(message('feedback_saved', [download.name || filename]));
+      this.showNotification(message('feedback_saved', [download.name || file.name + '.' + file.extension]));
       return {
         success: true,
         state: 'complete',
-        message: message('feedback_savedAs', [(DOCUMENT_FORMATS[targetType] || targetType).toUpperCase()]),
-        result: { filename: download.name || filename, downloadId: download.id, type: targetType }
+        message: message('feedback_savedAs', [(targetType === 'label' ? targetType : file.extension).toUpperCase()]),
+        result: { filename: download.name || file.name + '.' + file.extension, downloadId: download.id, type: targetType }
       };
     } catch (error) {
       const failure = error instanceof SaveFailure ? error : new SaveFailure('errorRender');
@@ -1394,7 +1406,7 @@ class FlashDoc {
     }
   }
 
-  async countSave({ type, prefix, detected }) {
+  async countSave({ type, prefix, source, detected }) {
     this.stats.totalFiles++;
     const now = new Date();
     const todayKey = now.toISOString().slice(0, 10);
@@ -1404,7 +1416,7 @@ class FlashDoc {
     }
     this.stats.todayFiles++;
     this.stats.lastTimestamp = now.getTime();
-    this.stats.lastAction = { type, prefix };
+    this.stats.lastAction = { type, prefix, ...(source ? { source: true } : {}) };
     await this.saveStats();
     if (this.settings.trackFormatUsage) await this.trackFormatUsage(type);
     if (this.settings.trackDetectionAccuracy && detected) await this.trackDetectionAccuracy(type);
@@ -1417,7 +1429,7 @@ class FlashDoc {
     if (keepsSelection && tab?.id && tab.url) {
       const job = {
         selection: options.selection || FlashDocSelection.createSelectionPayload({ text: content, html: options.html }),
-        type, prefix: options.prefix || null, saveAs: options.saveAs || false
+        type, prefix: options.prefix || null, saveAs: options.saveAs || false, source: options.source === true
       };
       try {
         const target = { tabId: tab.id };
@@ -1440,62 +1452,18 @@ class FlashDoc {
     return false;
   }
 
-  generateFilename(content, format, tab, prefix = null) {
-    const extension = DOCUMENT_FORMATS[format] || format;
-    const fileExtension = extension === 'label' ? 'pdf' : extension;
-    const timestamp = new Date().toISOString()
-      .replace(/[:.]/g, '-')
-      .replace('T', '_')
-      .slice(0, -5);
+  async createBlob(content, extension, html = '', { source = null, sourceInCode = false } = {}) {
+    const wording = { label: chrome.i18n?.getMessage('exportSource') || undefined, language: chrome.i18n?.getUILanguage?.() };
+    const sourceBlocks = source ? FlashDocSource.blocks(source, wording) : [];
+    const withSource = (model) => (source ? { ...model, blocks: [...model.blocks, ...sourceBlocks] } : model);
 
-    // If a category shortcut prefix is provided, use simplified naming
-    if (prefix && prefix.trim()) {
-      const sanitizedPrefix = prefix.trim().replace(/[^a-z0-9_-]/gi, '_');
-      // Use format: Category_save_YYYY-MM-DD_HH-MM-SS.ext
-      return `${sanitizedPrefix}_save_${timestamp}.${fileExtension}`;
-    }
-
-    // Standard naming patterns
-    let baseName;
-    switch (this.settings.namingPattern) {
-      case 'firstline': {
-        const firstLine = content.split('\n')[0]
-          .substring(0, 50)
-          .replace(/[^a-z0-9]/gi, '_')
-          .replace(/_+/g, '_')
-          .toLowerCase()
-          .trim();
-
-        baseName = firstLine && firstLine.length > 3
-          ? firstLine
-          : `flashdoc_${timestamp}`;
-        break;
-      }
-
-      case 'custom': {
-        baseName = this.settings.customPattern
-          .replace('{date}', timestamp.split('_')[0])
-          .replace('{time}', timestamp.split('_')[1])
-          .replace('{type}', extension);
-        break;
-      }
-
-      case 'timestamp':
-      default:
-        baseName = `flashdoc_${timestamp}`;
-    }
-
-    return `${baseName}.${fileExtension}`;
-  }
-
-  async createBlob(content, extension, html = '') {
     if (extension === 'pdf') {
       const message = (key, args) => chrome.i18n?.getMessage(key, args) || undefined;
       const labels = Object.fromEntries(Object.entries({
         continued: message('exportContinued'),
         missing: message('exportMissingGlyphs') && ((count, example) => message('exportMissingGlyphs', [String(count), example]))
       }).filter(([, label]) => label));
-      const { blob, missing } = await FlashDocPdf.render(FlashDocDocument.fromSelection({ text: content, html }), { labels });
+      const { blob, missing } = await FlashDocPdf.render(withSource(FlashDocDocument.fromSelection({ text: content, html })), { labels });
       return { blob, mimeType: 'application/pdf', missingCharacters: missing };
     }
 
@@ -1505,7 +1473,7 @@ class FlashDoc {
         contents: label('exportContents'), table: label('exportTable'), done: label('exportDone'), open: label('exportOpen')
       }).filter(([, value]) => value));
       const model = FlashDocDocument.fromSelection({ text: content, html });
-      const markup = FlashDocHtml.render(model, { language: await this.languageOf(FlashDocDocument.textOf(model.blocks)), labels });
+      const markup = FlashDocHtml.render(withSource(model), { language: await this.languageOf(FlashDocDocument.textOf(model.blocks)), labels });
       const mimeType = 'text/html;charset=utf-8';
       return { blob: new Blob([markup], { type: mimeType }), mimeType };
     }
@@ -1514,14 +1482,14 @@ class FlashDoc {
     if (extension === 'json' || extension === 'json-document') {
       const json = extension === 'json'
         ? FlashDocJson.formatData(content)
-        : FlashDocJson.renderDocument(FlashDocDocument.fromSelection({ text: content, html }));
+        : FlashDocJson.renderDocument({ ...FlashDocDocument.fromSelection({ text: content, html }), source });
       const mimeType = 'application/json;charset=utf-8';
-      return { blob: new Blob([json], { type: mimeType }), mimeType };
+      return { blob: new Blob([json], { type: mimeType }), mimeType, sourceSkipped: Boolean(source) && extension === 'json' };
     }
 
     if (extension === 'docx') {
       // Note: createDocxBlob is now async, caller must await
-      const docxBlob = await this.createDocxBlob(content, html);
+      const docxBlob = await this.createDocxBlob(content, html, source && FlashDocSource.lines(source, wording), source?.url);
       return { blob: docxBlob, mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
     }
 
@@ -1555,20 +1523,29 @@ class FlashDoc {
         isMarkdown: (text) => this.detectContentType(text) === 'md',
         labels: { mergedCells: chrome.i18n?.getMessage('exportMergedCells') || undefined }
       });
-      const blob = new Blob([markdownContent], { type: 'text/markdown;charset=utf-8' });
+      const origin = source ? FlashDocMarkdown.render({ blocks: sourceBlocks }) : '';
+      // Marked Markdown can end inside a code block; the source goes first then.
+      const open = (markdownContent.match(/^ {0,3}(?:`{3,}|~{3,})/gm) || []).length % 2;
+      const parts = !source ? [markdownContent] : open ? [origin.replace(/^---\n\n/, ''), '\n---\n\n', markdownContent] : [markdownContent, '\n', origin];
+      const blob = new Blob(parts, { type: 'text/markdown;charset=utf-8' });
       return { blob, mimeType: 'text/markdown;charset=utf-8' };
     }
+
+    const signed = (text) => (source ? `${text.replace(/\n+$/, '')}\n\n---\n${FlashDocSource.lines(source, wording).join('\n')}\n` : text);
 
     // Use structure-preserving conversion for txt if HTML available
     if (extension === 'txt' && html && html.trim()) {
       const tokens = HtmlTokenizer.tokenize(html);
       const blocks = BlockBuilder.build(tokens);
       const text = blocks.map(b => b.runs.map(r => r.text).join('')).join('\n\n');
-      return { blob: new Blob([text], { type: 'text/plain;charset=utf-8' }), mimeType: 'text/plain;charset=utf-8' };
+      return { blob: new Blob([signed(text)], { type: 'text/plain;charset=utf-8' }), mimeType: 'text/plain;charset=utf-8' };
     }
 
     const mimeType = mimeTypes[extension] || 'text/plain;charset=utf-8';
-    return { blob: new Blob([content], { type: mimeType }), mimeType };
+    if (extension === 'txt') return { blob: new Blob([signed(content)], { type: mimeType }), mimeType };
+    // Code and HTML source stay as marked unless a comment is wanted.
+    const commented = source && sourceInCode ? FlashDocSource.comment(content, extension, source, wording) : null;
+    return { blob: new Blob([commented ?? content], { type: mimeType }), mimeType, sourceSkipped: Boolean(source) && commented === null };
   }
 
   async prepareDownloadUrl(blob, mimeType) {
@@ -1676,8 +1653,8 @@ class FlashDoc {
     return doc.output('blob');
   }
 
-  async createDocxBlob(content, html = '') {
-    const { Document, Paragraph, TextRun, Packer, HeadingLevel, AlignmentType, BorderStyle } = docx;
+  async createDocxBlob(content, html = '', sourceLines = null, sourceUrl = null) {
+    const { Document, Paragraph, TextRun, ExternalHyperlink, Packer, HeadingLevel, AlignmentType, BorderStyle } = docx;
 
     // Parse HTML or structure plain text
     let blocks;
@@ -1758,6 +1735,15 @@ class FlashDoc {
     }
 
     // Create professional document with proper styles
+    if (sourceLines) {
+      const line = (text, link) => {
+        const run = new TextRun({ text, size: 18, ...(link ? { style: 'Hyperlink' } : {}) });
+        return new Paragraph({ children: [link ? new ExternalHyperlink({ link, children: [run] }) : run] });
+      };
+      paragraphs.push(new Paragraph({ children: [], border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: 'C7D3D3', space: 1 } } }));
+      paragraphs.push(...sourceLines.map((text) => line(text, text === sourceUrl ? sourceUrl : null)));
+    }
+
     const docDocument = new Document({
       numbering: DocxRenderer.createNumberingConfig(),
       styles: {
@@ -1819,6 +1805,20 @@ class FlashDoc {
     });
 
     return await Packer.toBlob(docDocument);
+  }
+
+  // 'never' (default), 'explicit' (only actions with source, such as a shortcut
+  // with that option) or 'always'. The policy also limits explicit actions.
+  wantsSource(options) {
+    const policy = this.settings.sourcePolicy;
+    return policy === 'always' || (policy === 'explicit' && options.source === true);
+  }
+
+  // The tab's title belongs to its own page only, not to an embedded one.
+  originOf(selection, tab) {
+    const page = (url) => String(url || '').split('#')[0];
+    const url = selection?.sourceUrl || tab?.url || null;
+    return { url, title: page(url) === page(tab?.url) ? tab?.title : '' };
   }
 
   // Recognised on this device by Chrome; short texts fall back to the UI language.

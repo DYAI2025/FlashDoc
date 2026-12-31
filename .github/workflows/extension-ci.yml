@@ -50,6 +50,14 @@ jobs:
           node scripts/markdown-roundtrip-contract-test.cjs "$RUNNER_TEMP/flashdoc-zip"
           node scripts/json-contract-test.cjs "$RUNNER_TEMP/flashdoc-zip"
 
+      - name: File names, source line and languages on the extracted ZIP
+        env:
+          FLASHDOC_TEST_DEPS: ${{ runner.temp }}/flashdoc-deps/node_modules
+        run: |
+          node scripts/file-name-contract-test.cjs "$RUNNER_TEMP/flashdoc-zip"
+          node scripts/source-contract-test.cjs "$RUNNER_TEMP/flashdoc-zip"
+          node scripts/locale-contract-test.cjs "$RUNNER_TEMP/flashdoc-zip"
+
       - name: Document model on the extracted ZIP
         run: node scripts/document-model-test.cjs "$RUNNER_TEMP/flashdoc-zip"
 
@@ -100,6 +108,18 @@ jobs:
           FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
           FLASHDOC_TEST_DEPS: ${{ runner.temp }}/flashdoc-deps/node_modules
         run: node scripts/save-states-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
+
+      - name: File names and source browser E2E
+        env:
+          FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
+          FLASHDOC_TEST_DEPS: ${{ runner.temp }}/flashdoc-deps/node_modules
+        run: node scripts/names-source-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
+
+      - name: Languages, keyboard and contrast browser E2E
+        env:
+          FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
+          FLASHDOC_TEST_DEPS: ${{ runner.temp }}/flashdoc-deps/node_modules
+        run: node scripts/ui-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
 
       - name: Native right-click browser E2E
         env:

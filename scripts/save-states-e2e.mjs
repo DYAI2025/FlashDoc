@@ -29,8 +29,11 @@ const URL_P = site.origin + '/p';
 // has its own view of mounts, so it is mounted before the start. Needs root,
 // or sudo without a password as on CI runners.
 const asRoot = (...args) => (process.getuid() === 0 ? execFileSync(args[0], args.slice(1)) : execFileSync('sudo', ['-n', ...args]));
+// A file stands where the folder should be: a real write failure.
+const BLOCKED = { folderPath: 'blocked/', organizeByType: false };
 let disk = '';
 const ext = await launchExtension(process.argv[2] || '.', { args: ['--host-resolver-rules=MAP *.test 127.0.0.1'], beforeLaunch(downloadDir) {
+  fs.writeFileSync(path.join(downloadDir, 'blocked'), '');
   disk = path.join(downloadDir, 'voll');
   fs.mkdirSync(disk);
   asRoot('mount', '-t', 'tmpfs', '-o', 'size=64k,mode=777', 'tmpfs', disk);
@@ -71,7 +74,7 @@ const fab = (format) => page.evaluate((f) => document.querySelector(`.flashdoc-f
 const panel = () => page.locator('#flashdoc-failure');
 const button = (name) => page.locator(`#flashdoc-failure [data-act="${name}"]`);
 const panelText = async () => (await panel().count()) ? page.evaluate(() => document.getElementById('flashdoc-failure').shadowRoot.textContent) : '';
-const waitPanel = () => panel().waitFor({ state: 'attached', timeout: 2500 }).then(() => true, () => false);
+const waitPanel = () => panel().waitFor({ state: 'attached', timeout: 6000 }).then(() => true, () => false);
 const noPanel = () => panel().waitFor({ state: 'detached', timeout: 4000 }).then(() => true, () => false);
 const toast = () => page.evaluate(() => document.querySelector('.flashdoc-toast')?.textContent || '');
 const completed = async () => (await helper.evaluate(async () => (await chrome.downloads.search({ state: 'complete' })).length));
@@ -153,9 +156,12 @@ for (const [name, start] of [['context menu', () => menu('pdf')], ['page button'
   });
 }
 
-await section('Not accepted by Chrome', async () => {
-  await select('#one'); await setting({ folderPath: '../ausserhalb/' });
+await section('Not accepted by Chrome (cause SIMULATED, refusal real)', async () => {
+  // FlashDoc repairs every path itself now, so a bad one has to be slipped in.
+  await select('#one');
+  await sw.evaluate(() => { const real = globalThis.FlashDocNames; globalThis.__names = real; globalThis.FlashDocNames = { ...real, resolve: (...args) => ({ ...real.resolve(...args), path: '../ausserhalb/x.md' }) }; });
   const files = await ext.captureDownloads(() => fab('md'), { expected: 0, settle: 600 });
+  await sw.evaluate(() => { globalThis.FlashDocNames = globalThis.__names; });
   check('no download, failure is shown', files.length === 0 && await waitPanel(), JSON.stringify(files));
 });
 
@@ -171,7 +177,7 @@ await section('Render failure (SIMULATED)', async () => {
 });
 
 await section('Clipboard refused (SIMULATED)', async () => {
-  await select('#one'); await setting({ folderPath: '../x/' }); await fab('md'); await waitPanel();
+  await select('#one'); await setting(BLOCKED); await fab('md'); await waitPanel();
   await sw.evaluate(async (url) => {
     const tab = (await chrome.tabs.query({})).find((t) => t.url === url);
     await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: () => {
@@ -185,7 +191,7 @@ await section('Clipboard refused (SIMULATED)', async () => {
 });
 
 await section('Selection is dropped', async () => {
-  const fail = async () => { await select('#one'); await setting({ folderPath: '../x/' }); await fab('md'); return waitPanel(); };
+  const fail = async () => { await select('#one'); await setting(BLOCKED); await fab('md'); return waitPanel(); };
   await fail(); await button('close').click();
   check('on close', await noPanel());
   await fail(); await page.evaluate(() => history.pushState({}, '', '/p?neu=1'));
@@ -197,7 +203,7 @@ await section('Selection is dropped', async () => {
 });
 
 await section('Failure after the tab was left', async () => {
-  await select('#one'); await setting({ folderPath: '../x/' });
+  await select('#one'); await setting(BLOCKED);
   await replaceRenderer(900);
   await menu('pdf'); await sleep(200);
   await page.goto(site.origin + '/other');
@@ -238,12 +244,12 @@ await section('Slow save from the popup', async () => {
 
 await section('Pages that could hide or block the message', async () => {
   await open(site.origin + '/hides-empty-boxes');
-  await select('#one'); await setting({ folderPath: '../x/' }); await fab('md'); await waitPanel();
+  await select('#one'); await setting(BLOCKED); await fab('md'); await waitPanel();
   const size = await page.evaluate(() => { const box = document.getElementById('flashdoc-failure')?.getBoundingClientRect(); return box ? [box.width, box.height] : null; });
   check('a page rule for empty boxes does not hide it', size?.[0] > 200 && size[1] > 80, JSON.stringify(size));
 
   await open(site.origin + '/dialog');
-  await select('#one'); await setting({ folderPath: '../x/' }); await fab('md'); await waitPanel();
+  await select('#one'); await setting(BLOCKED); await fab('md'); await waitPanel();
   await button('close').click({ timeout: 1500 }).catch(() => {});
   check('it can be used while a dialog of the page is open', await noPanel());
   await select('#one'); await fab('md'); await waitPanel();
@@ -271,7 +277,7 @@ await section('Copy as text on a page without https', async () => {
   const inner = await until(() => page.frames().find((frame) => frame.url().endsWith('/inner')), 'inner frame');
   await inner.waitForSelector('.flashdoc-floating', { state: 'attached' });
   await inner.evaluate(() => getSelection().selectAllChildren(document.querySelector('#one')));
-  await sleep(350); await setting({ folderPath: '../x/' });
+  await sleep(350); await setting(BLOCKED);
   await inner.evaluate(() => document.querySelector('.flashdoc-fab-option[data-format="md"]').click());
   await waitPanel();
   check('no clipboard interface on this page', await page.evaluate(() => navigator.clipboard === undefined));
@@ -293,7 +299,7 @@ await section('A stored file stays a success when the counter fails (SIMULATED)'
 });
 
 await section('Diagnostics and worker restart', async () => {
-  await select('#one'); await setting({ folderPath: '../x/' }); await fab('md'); await waitPanel();
+  await select('#one'); await setting(BLOCKED); await fab('md'); await waitPanel();
   const log = await sw.evaluate(() => globalThis.__log);
   check('worker console holds no marked content', !log.some((l) => l.includes(MARK)), log.filter((l) => l.includes(MARK)).join());
   const dump = await helper.evaluate(async () => JSON.stringify([await chrome.storage.local.get(null), await chrome.storage.sync.get(null), await chrome.storage.session.get(null)]));

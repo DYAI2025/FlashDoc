@@ -712,7 +712,7 @@ console.log('\n\x1b[1m[9] Format Completeness Check\x1b[0m');
   test('Service worker renders MD from the document model',
     sw.includes('FlashDocMarkdown.render(FlashDocDocument.fromSelection('));
   test('Service worker renders PDF from the document model',
-    sw.includes('FlashDocPdf.render(FlashDocDocument.fromSelection('));
+    sw.includes('FlashDocPdf.render(withSource(FlashDocDocument.fromSelection('));
   test('DOCX renderer has professional styling',
     sw.includes('heading1:') || sw.includes("heading1'"));
 }

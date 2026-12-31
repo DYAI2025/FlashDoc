@@ -19,19 +19,26 @@
     button:focus-visible { outline: 3px solid #f5a524; outline-offset: 2px; }
     button:disabled { opacity: .55; cursor: default; }`;
 
-  let current = null; // { job, host, message, hint, buttons }
+  let current = null; // { job, host, message, hint, buttons, before }
   let pageUrl = '';
 
   function drop() {
     if (!current) return;
+    returnFocus();
     current.host.remove();
     current = null;
+  }
+
+  // Back to where the user was before going into the message.
+  function returnFocus() {
+    if (document.activeElement === current.host && current.before?.isConnected) current.before.focus({ preventScroll: true });
   }
 
   function finish(message) {
     // The job, and with it the marked text, goes first.
     current.job = null;
     current.message.textContent = message;
+    returnFocus();
     current.hint.remove();
     current.buttons.remove();
     const { host } = current;
@@ -115,6 +122,7 @@
     // The user may have moved on while the file was being made.
     if (document.visibilityState !== 'visible' || location.href !== url) return false;
     pageUrl = url;
+    const before = document.activeElement;
     const host = document.createElement('div');
     host.id = HOST_ID;
     const root = host.attachShadow({ mode: 'open' });
@@ -147,7 +155,7 @@
     attach(host);
     const box = panel.getBoundingClientRect();
     if (!box.width || !box.height) { host.remove(); return false; }
-    current = { job, host, message: line, hint, buttons, code };
+    current = { job, host, message: line, hint, buttons, before };
     say(message);
     return true;
   }

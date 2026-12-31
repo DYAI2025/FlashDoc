@@ -269,3 +269,33 @@ Tickets: [FLAS-31](https://dyai2026.atlassian.net/browse/FLAS-31), Fehlerfall f�
 - Korrektur: Commit `de90953` enthielt diesen Test noch rot (19/20), das Protokoll nannte schon 20/20. Ursache war die Prüfung selbst: Das Pflichtfeld `schemaVersion` enthält das gesuchte Nachbarwort „Version“. Behoben im Folgecommit. Lehre: Commit nur nach grünem Lauf in derselben Befehlskette.
 - Geändertes Verhalten für Bestandsnutzer: Automatisch erkanntes JSON wird jetzt eingerückt gespeichert. Ungültiges JSON ergibt keine `.json`-Datei mehr.
 - `validate-extension.cjs` liefert jetzt den ganzen Ordner `export/` aus.
+
+## I09 · Quelle, Namen, Bedienung
+
+Tickets: [FLAS-18](https://dyai2026.atlassian.net/browse/FLAS-18), [FLAS-14](https://dyai2026.atlassian.net/browse/FLAS-14), [FLAS-15](https://dyai2026.atlassian.net/browse/FLAS-15). ZIP sha256 `8fe562f7f8412f85d9d8757aa76dfd0c5de680c8c0ad30a4a9921fb85bc8edb8`
+
+**Vorher (rot belegt):** Namensregel 0 von 8 Fällen, Quelle 1 von 12, Sprachen 3 von 10. Vorschau und Download rechneten den Namen getrennt aus. Eine Quellenoption gab es im Code nicht, obwohl der Auftrag von einer vorhandenen spricht.
+
+**Jetzt:** `file-name.js` liefert Vorschau und Download denselben Pfad. `export/source.js` erzeugt die Quelle für alle Formate. Alle 7 Sprachen haben dieselben 369 Texte.
+
+| Kriterium | Ergebnis | Beleg |
+|---|---|---|
+| Quelle bei Neuinstallation aus, sonst „nur ausdrücklich“ oder „immer“ | PASS | Browser 36/36, ausgeschaltet Byte für Byte wie zuvor |
+| Zugangsdaten, Parameter und Sprungmarken entfernt | PASS | Vertragstest 12/12 über alle Formate |
+| JSON-Daten, CSV, HTML-Quelltext und Code unverändert | PASS | Meldung nennt die fehlende Quelle, Kommentar nur nach eigener Wahl |
+| Titelmuster: ganz markierte Überschrift, Seitentitel nur bei erlaubter Quelle, sonst Zeit | PASS | Vertrag und Browser |
+| Vorschau gleich angefordertem Pfad, alte Muster gleich | PASS | 6 Einstellungen im Browser, 10.000 Zufallseingaben |
+| Dateikollision | PASS | Chrome nummeriert selbst: `name (1).md`, das zeigt die Vorschau nicht |
+| Alle 7 Sprachen vollständig | PASS | `locale-contract-test.cjs` 10/10, vorher fehlten bis zu 214 Texte je Sprache |
+| Fokus nach Escape zurück, Markierung bleibt | PASS | `ui-e2e.mjs` |
+| Kontrast hell und dunkel, 200 % Zoom, weniger Bewegung, Hebräisch von rechts | PASS | axe 4.14.1 und eigene Bildmessung, 8 Browsersprachen |
+| Mit dem Screenreader geprüft | OFFEN | Nur Rollen und Namen automatisch geprüft, kein echter Screenreader im Container |
+| Übersetzungen von Muttersprachlern geprüft | OFFEN | es, fr, he, ja, zh_CN sind maschinell erstellt |
+
+**Dabei gefundene ältere Fehler, behoben:** Die Einstellungsseite brach beim Laden mit einem ReferenceError ab, dadurch waren Synchronisation, Import, Export und Presets ohne Funktion. Der Modus „smart“ ließ sich nicht einrichten, weil die Musterverwaltung nie gestartet wurde. URL-Muster fehlten in Export und Import. Menüsymbole waren falsch kodiert. Hilfetexte im hellen Modus hatten nur 3,4:1 Kontrast, der Dateiname 1,3:1.
+
+- Regression gegen den Ausgangsstand: 65 von 75 Dateien identisch. Abweichend wie beabsichtigt 5 PDFs (I05) und 5 abgelehnte ungültige JSON-Eingaben (I08).
+- SIMULATED: Der Fall „Chrome lehnt den Namen ab“ schiebt einen ungültigen Pfad ein, die Ablehnung durch Chrome ist echt. Auslöser für echte Schreibfehler ist jetzt eine Datei am Ort des Ordners, weil `../x/` inzwischen repariert wird.
+- Zwei Quelltextprüfungen in `v3-features-test.cjs` und `format-quality-test.cjs` suchten ersetzte Funktionsnamen und zeigen jetzt auf die gemeinsamen Funktionen.
+- Geändertes Verhalten: Ungültige Ordner werden repariert statt abgelehnt, `%` wird `_`.
+- Umgebung: Ohne UTF-8-Locale lehnt Chrome im Container alle Namen mit Umlauten ab. Die Tests setzen `C.UTF-8`.

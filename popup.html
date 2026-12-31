@@ -3,29 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FlashDoc - Zero Friction File Creation</title>
+    <title>__MSG_extensionName__</title>
     <link rel="stylesheet" href="popup.css">
     <link rel="stylesheet" href="_locales/rtl.css">
     <script src="selection-payload.js"></script>
     <script src="sync-manager.js"></script>
     <script src="i18n.js"></script>
+</head>
 <body>
     <div class="container">
         <!-- Animated Header -->
         <header class="header">
             <div class="logo-container">
-                <div class="logo-icon">⚡</div>
+                <div class="logo-icon" aria-hidden="true">⚡</div>
                 <div class="logo-text">
                     <h1>__MSG_popup_title__</h1>
                     <p class="tagline">__MSG_popup_tagline__</p>
                 </div>
             </div>
-            <div class="status-indicator">
+            <div class="status-indicator" role="status">
                 <span class="status-dot" id="sync-dot"></span>
                 <span class="status-text" id="sync-status">__MSG_popup_statusReady__</span>
             </div>
-            <div class="sync-indicator" id="sync-indicator" title="__MSG_popup_syncTooltip__">
-                <span class="sync-icon">🔄</span>
+            <div class="sync-indicator" id="sync-indicator" role="group" title="__MSG_popup_syncTooltip__" aria-label="__MSG_popup_syncTooltip__">
+                <span class="sync-icon" aria-hidden="true">🔄</span>
                 <span class="sync-text" id="sync-text">__MSG_popup_syncSynced__</span>
             </div>
         </header>
@@ -33,10 +34,10 @@
         <!-- Privacy Mode Activation Banner -->
         <section class="privacy-banner hidden" id="privacy-banner">
             <div class="privacy-banner-content">
-                <span class="privacy-icon">🔒</span>
+                <span class="privacy-icon" aria-hidden="true">🔒</span>
                 <div class="privacy-text">
-                    <strong>Privacy Mode Active</strong>
-                    <span id="privacy-reason">Click to activate FlashDoc on this page</span>
+                    <strong>__MSG_popup_privacyBannerTitle__</strong>
+                    <span id="privacy-reason">__MSG_popup_privacyBannerSubtitle__</span>
                 </div>
             </div>
             <button class="activate-btn" id="activate-btn">__MSG_popup_activateBtn__</button>
@@ -45,21 +46,21 @@
         <!-- Live Stats Dashboard -->
         <section class="stats-dashboard">
             <div class="stat-card primary">
-                <div class="stat-icon">📊</div>
+                <div class="stat-icon" aria-hidden="true">📊</div>
                 <div class="stat-content">
                     <span class="stat-value" id="total-files">0</span>
                     <span class="stat-label">__MSG_popup_totalFiles__</span>
                 </div>
             </div>
             <div class="stat-card secondary">
-                <div class="stat-icon">📁</div>
+                <div class="stat-icon" aria-hidden="true">📁</div>
                 <div class="stat-content">
                     <span class="stat-value" id="today-files">0</span>
                     <span class="stat-label">__MSG_popup_todayLabel__</span>
                 </div>
             </div>
             <div class="stat-card accent">
-                <div class="stat-icon">⏱️</div>
+                <div class="stat-icon" aria-hidden="true">⏱️</div>
                 <div class="stat-content">
                     <span class="stat-value" id="last-saved">__MSG_popup_timeNever__</span>
                     <span class="stat-label">__MSG_popup_lastSaveLabel__</span>
@@ -72,42 +73,42 @@
             <h2 class="section-title">__MSG_popup_quickSaveTitle__</h2>
             <div class="actions-grid">
                 <button class="action-card" data-action="smart">
-                    <span class="action-icon">🎯</span>
+                    <span class="action-icon" aria-hidden="true">🎯</span>
                     <span class="action-name">__MSG_actions_smart__</span>
                     <span class="action-desc">__MSG_actions_smartDesc__</span>
                 </button>
                 <button class="action-card" data-action="txt">
-                    <span class="action-icon">📄</span>
+                    <span class="action-icon" aria-hidden="true">📄</span>
                     <span class="action-name">__MSG_actions_text__</span>
                     <span class="action-desc">__MSG_actions_textDesc__</span>
                 </button>
                 <button class="action-card" data-action="md">
-                    <span class="action-icon">📝</span>
+                    <span class="action-icon" aria-hidden="true">📝</span>
                     <span class="action-name">__MSG_actions_markdown__</span>
                     <span class="action-desc">__MSG_actions_markdownDesc__</span>
                 </button>
                 <button class="action-card" data-action="docx">
-                    <span class="action-icon">📜</span>
+                    <span class="action-icon" aria-hidden="true">📜</span>
                     <span class="action-name">__MSG_actions_word__</span>
                     <span class="action-desc">__MSG_actions_wordDesc__</span>
                 </button>
                 <button class="action-card" data-action="pdf">
-                    <span class="action-icon">📕</span>
+                    <span class="action-icon" aria-hidden="true">📕</span>
                     <span class="action-name">__MSG_actions_pdfAction__</span>
                     <span class="action-desc">__MSG_actions_pdfActionDesc__</span>
                 </button>
                 <button class="action-card" data-action="label">
-                    <span class="action-icon">🏷️</span>
+                    <span class="action-icon" aria-hidden="true">🏷️</span>
                     <span class="action-name">__MSG_actions_labelAction__</span>
                     <span class="action-desc">__MSG_actions_labelDesc__</span>
                 </button>
                 <button class="action-card" data-action="code">
-                    <span class="action-icon">👨‍💻</span>
+                    <span class="action-icon" aria-hidden="true">👨‍💻</span>
                     <span class="action-name">__MSG_actions_code__</span>
                     <span class="action-desc">__MSG_actions_codeDesc__</span>
                 </button>
                 <button class="action-card" data-action="data">
-                    <span class="action-icon">📊</span>
+                    <span class="action-icon" aria-hidden="true">📊</span>
                     <span class="action-name">__MSG_actions_data__</span>
                     <span class="action-desc">__MSG_actions_dataDesc__</span>
                 </button>
@@ -119,13 +120,13 @@
             <h2 class="section-title">__MSG_popup_lastActionTitle__</h2>
             <div class="recent-list" id="recent-list">
                 <div class="empty-state">
-                    <span class="empty-icon">📂</span>
+                    <span class="empty-icon" aria-hidden="true">📂</span>
                     <p>__MSG_popup_noRecentFiles__</p>
                 </div>
             </div>
             <!-- Repeat Last Action Button -->
             <button class="repeat-action-btn hidden" id="repeat-action-btn">
-                <span class="repeat-icon">🔄</span>
+                <span class="repeat-icon" aria-hidden="true">🔄</span>
                 <span class="repeat-text">__MSG_popup_repeatAction__: <span id="repeat-type">.txt</span></span>
             </button>
         </section>
@@ -134,20 +135,20 @@
         <section class="shortcuts">
             <h2 class="section-title">__MSG_popup_shortcutsTitle__</h2>
             <div class="shortcut-list">
-                <div class="shortcut">
-                    <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>
+                <div class="shortcut" data-command="save-smart">
+                    <kbd></kbd>
                     <span>__MSG_commands_smartDesc__</span>
                 </div>
-                <div class="shortcut">
-                    <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>
+                <div class="shortcut" data-command="save-txt">
+                    <kbd></kbd>
                     <span>__MSG_commands_txtDesc__</span>
                 </div>
-                <div class="shortcut">
-                    <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>
+                <div class="shortcut" data-command="save-md">
+                    <kbd></kbd>
                     <span>__MSG_commands_mdDesc__</span>
                 </div>
-                <div class="shortcut">
-                    <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>
+                <div class="shortcut" data-command="save-pdf">
+                    <kbd></kbd>
                     <span>__MSG_commands_pdfDesc__</span>
                 </div>
             </div>
@@ -156,15 +157,15 @@
         <!-- Footer Actions -->
         <footer class="footer">
             <button class="footer-btn" id="open-folder">
-                <span>📁</span>
+                <span aria-hidden="true">📁</span>
                 <span>__MSG_popup_openFolder__</span>
             </button>
             <button class="footer-btn" id="settings">
-                <span>⚙️</span>
+                <span aria-hidden="true">⚙️</span>
                 <span>__MSG_popup_settings__</span>
             </button>
             <button class="footer-btn" id="help">
-                <span>❓</span>
+                <span aria-hidden="true">❓</span>
                 <span>__MSG_popup_help__</span>
             </button>
         </footer>

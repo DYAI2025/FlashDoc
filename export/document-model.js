@@ -160,6 +160,9 @@
     return blanks ? { ...style, [KEEP]: /^(pre|pre-wrap|break-spaces)$/.test(blanks) } : style;
   }
 
+  // Headings of which only a part was marked. They are no title.
+  const CUT_HEADINGS = new WeakSet();
+
   function convert(node, base, inherited = {}) {
     inherited = withBlanks(inherited, node.attrs);
     const blocks = [];
@@ -205,7 +208,11 @@
         flush();
         const inner = convert(child, base, style);
         const runs = normalizeRuns(inner.filter((block) => block.type === 'paragraph').flatMap((block, index) => (index ? [{ text: ' ' }, ...block.runs] : block.runs)));
-        if (runs.length) blocks.push({ type: 'heading', level: Number(tag[1]), text: plain(runs), ...(isPlain(runs) ? {} : { runs }) });
+        if (runs.length) {
+          const heading = { type: 'heading', level: Number(tag[1]), text: plain(runs), ...(isPlain(runs) ? {} : { runs }) };
+          if ('data-cut' in attrs) CUT_HEADINGS.add(heading);
+          blocks.push(heading);
+        }
         blocks.push(...inner.filter((block) => block.type !== 'paragraph'));
         return;
       }
@@ -466,8 +473,10 @@
     }
     const origin = blocks.length ? 'html' : 'text';
     if (!blocks.length) blocks = fromText(text);
-    // `origin` is a hint for renderers and not part of the document.
-    return Object.defineProperty({ schemaVersion: SCHEMA_VERSION, blocks }, 'origin', { value: origin });
+    const title = blocks.find((block) => block.type === 'heading' && block.text.trim() && !CUT_HEADINGS.has(block))?.text || '';
+    // `origin` and `title` (first completely marked heading) are hints for the
+    // output and not part of the document.
+    return Object.defineProperties({ schemaVersion: SCHEMA_VERSION, blocks }, { origin: { value: origin }, title: { value: title } });
   }
 
   globalThis.FlashDocDocument = Object.freeze({ SCHEMA_VERSION, fromSelection, runsOf, blocksOf, gridOf, textOf, safeUrl });

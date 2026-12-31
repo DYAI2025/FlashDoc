@@ -102,8 +102,9 @@ try {
   test('updateFilenamePreview function exists',
     optionsJs.includes('function updateFilenamePreview()'));
 
-  test('normalizeFolderPath helper exists',
-    optionsJs.includes('function normalizeFolderPath('));
+  // The rules themselves are tested in file-name-contract-test.cjs.
+  test('Preview and download use the same naming rules',
+    [optionsJs, fs.readFileSync(path.join(__dirname, '..', 'service-worker.js'), 'utf8')].every((code) => code.includes('FlashDocNames.resolve(')));
 
   test('Preview updates on input change',
     optionsJs.includes("addEventListener('input', updateFilenamePreview"));

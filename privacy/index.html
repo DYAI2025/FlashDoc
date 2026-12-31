@@ -147,6 +147,7 @@
         <li><strong>Local processing:</strong> Format detection, file generation, and clipboard/selection handling run entirely in your browser.</li>
         <li><strong>Local storage:</strong> Preferences, feature toggles, and usage counters (for in-extension recommendations) are stored in <code>chrome.storage</code> so they remain on your device or, if you enable sync, in your browser profile. FlashDoc stores the format of the last save for “Repeat”, but no selected text, file name or page address.</li>
         <li><strong>Browser download list:</strong> Chrome keeps an entry for every download. For files created by FlashDoc this entry can contain the file content until you clear the list in Chrome.</li>
+        <li><strong>Source line (off by default):</strong> If you switch it on, FlashDoc writes the page title, address, site and time into the files you save. Login data, parameters and jump marks are removed from the address. Anyone you give the file to can read this. With the “Date, time and title” file name pattern, the page title can then also appear in the file name.</li>
         <li><strong>Downloads:</strong> Created files are saved via the browser download API to the folder you configured.</li>
         <li><strong>Notifications & UI:</strong> Optional notifications and floating buttons only appear locally to guide your actions.</li>
         <li><strong>Website:</strong> The privacy page itself is a static document without cookies, analytics, or tracking scripts.</li>
@@ -188,6 +189,7 @@
         <li><strong>Lokale Verarbeitung:</strong> Formaterkennung, Dateierstellung und Umgang mit Auswahl/Clipboard erfolgen ausschließlich im Browser.</li>
         <li><strong>Lokale Speicherung:</strong> Einstellungen, Schalter und Nutzungszähler (für Empfehlungen innerhalb der Erweiterung) werden in <code>chrome.storage</code> abgelegt und verbleiben auf deinem Gerät bzw. im Browserprofil, sofern Synchronisation aktiviert ist. Für „Wiederholen“ merkt sich FlashDoc nur das zuletzt genutzte Format, keinen markierten Text, keinen Dateinamen und keine Seitenadresse.</li>
         <li><strong>Downloadliste des Browsers:</strong> Chrome führt zu jedem Download einen Eintrag. Bei Dateien von FlashDoc kann dieser den Dateiinhalt enthalten, bis du die Liste in Chrome löschst.</li>
+        <li><strong>Quellenangabe (standardmäßig aus):</strong> Wenn du sie einschaltest, schreibt FlashDoc Seitentitel, Adresse, Website und Zeitpunkt in die gespeicherten Dateien. Zugangsdaten, Parameter und Sprungmarken werden aus der Adresse entfernt. Wer die Datei bekommt, kann das lesen. Mit dem Namensmuster „Datum, Uhrzeit und Titel“ kann der Seitentitel dann auch im Dateinamen stehen.</li>
         <li><strong>Downloads:</strong> Erstellte Dateien werden über die Download-API des Browsers in den von dir gewählten Ordner gespeichert.</li>
         <li><strong>Benachrichtigungen & UI:</strong> Optionale Hinweise und Schaltflächen werden nur lokal angezeigt, um deine Aktionen zu unterstützen.</li>
         <li><strong>Website:</strong> Diese Datenschutzseite ist ein statisches Dokument ohne Cookies, Analytics oder Tracking-Skripte.</li>

@@ -15,6 +15,8 @@ const SyncManager = {
     'folderPath',
     'namingPattern',
     'customPattern',
+    'sourcePolicy',
+    'sourceInCode',
     'organizeByType',
     'showNotifications',
     'playSound',
@@ -32,6 +34,7 @@ const SyncManager = {
     'contextMenuFormats',
     'categoryShortcuts',
     'privacyMode',
+    'privacyPatterns',
     'floatingButtonSlots',
     'floatingButtonPresets',
     'activeFloatingButtonPresetId'

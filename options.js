@@ -1,24 +1,30 @@
+// All visible texts come from _locales through this helper (i18n.js is loaded first).
+function t(key, substitutions) {
+  return window.i18n.getMessage(key, substitutions);
+}
+
+// Label and description: contextMenu_<id>Label / contextMenu_<id>Desc, "-" in the id is "_" in the key.
 const CONTEXT_MENU_OPTIONS = [
-  { id: 'auto', label: 'Smart auto-detect', description: 'Let FlashDoc choose the best format', emoji: '🎯' },
-  { id: 'txt', label: 'Plain text (.txt)', description: 'Simple notes and prose', emoji: '📄' },
-  { id: 'md', label: 'Markdown (.md)', description: 'Lightweight formatted docs', emoji: '📝' },
-  { id: 'docx', label: 'Word (.docx)', description: 'Microsoft Word documents', emoji: '📜' },
-  { id: 'html-document', label: 'HTML document (.html)', description: 'Reading page for the browser', emoji: '🌐' },
-  { id: 'json-document', label: 'JSON document (.json)', description: 'Marked content as structured blocks', emoji: '🧩' },
-  { id: 'json', label: 'JSON data (.json)', description: 'Checks and formats valid JSON', emoji: '🧩' },
-  { id: 'js', label: 'JavaScript (.js)', description: 'Browser and Node snippets', emoji: '🟡' },
-  { id: 'ts', label: 'TypeScript (.ts)', description: 'Typed code blocks', emoji: '🔵' },
-  { id: 'py', label: 'Python (.py)', description: 'Scripts & notebooks', emoji: '🐍' },
-  { id: 'html', label: 'HTML source (.html)', description: 'Saves marked source text unchanged', emoji: '🌐' },
-  { id: 'css', label: 'CSS (.css)', description: 'Stylesheets', emoji: '🎨' },
-  { id: 'xml', label: 'XML (.xml)', description: 'Configs and feeds', emoji: '📰' },
-  { id: 'sql', label: 'SQL (.sql)', description: 'Database queries', emoji: '📑' },
-  { id: 'sh', label: 'Shell (.sh)', description: 'Bash & shell scripts', emoji: '⚙️' },
-  { id: 'yaml', label: 'YAML (.yaml)', description: 'Configs & workflows', emoji: '🧾' },
-  { id: 'csv', label: 'CSV (.csv)', description: 'Spreadsheets and tables', emoji: '📊' },
-  { id: 'pdf', label: 'PDF (.pdf)', description: 'Portable documents', emoji: '📕' },
-  { id: 'label', label: 'Label (89×28mm PDF)', description: 'Ready-to-print labels', emoji: '🏷️' },
-  { id: 'saveas', label: 'Save As…', description: 'Pick folder & filename each time', emoji: '📁' }
+  { id: 'auto', emoji: '🎯' },
+  { id: 'txt', emoji: '📄' },
+  { id: 'md', emoji: '📝' },
+  { id: 'docx', emoji: '📜' },
+  { id: 'html-document', emoji: '🌐' },
+  { id: 'json-document', emoji: '🧩' },
+  { id: 'json', emoji: '🧩' },
+  { id: 'js', emoji: '🟡' },
+  { id: 'ts', emoji: '🔵' },
+  { id: 'py', emoji: '🐍' },
+  { id: 'html', emoji: '🌐' },
+  { id: 'css', emoji: '🎨' },
+  { id: 'xml', emoji: '📰' },
+  { id: 'sql', emoji: '📑' },
+  { id: 'sh', emoji: '⚙️' },
+  { id: 'yaml', emoji: '🧾' },
+  { id: 'csv', emoji: '📊' },
+  { id: 'pdf', emoji: '📕' },
+  { id: 'label', emoji: '🏷️' },
+  { id: 'saveas', emoji: '📁' }
 ];
 
 // v3.2 Constants (must be defined before DEFAULT_SETTINGS)
@@ -39,6 +45,8 @@ const DEFAULT_SETTINGS = {
   folderPath: 'FlashDocs/',
   namingPattern: 'timestamp',
   customPattern: 'file_{date}',
+  sourcePolicy: 'never',
+  sourceInCode: false,
   organizeByType: true,
   showNotifications: true,
   playSound: false,
@@ -138,6 +146,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // v3.2: Contextual chip slots and presets
   setupSlotConfiguration();
   setupPresetManagement();
+  setupPrivacyPatterns();
   // Sync Manager UI
   setupSyncUI();
 });
@@ -193,15 +202,16 @@ function setupForm() {
 
   if (resetButton) {
     resetButton.addEventListener('click', async () => {
-      if (confirm('Alle Einstellungen auf Standard zurücksetzen?')) {
+      if (confirm(t('options_resetConfirm'))) {
         await chrome.storage.sync.clear();
         await chrome.storage.sync.set(DEFAULT_SETTINGS);
         applySettings(DEFAULT_SETTINGS);
         renderSlotDropdowns();
         renderPresetSelector();
         loadShortcuts();
+        loadPrivacyPatterns();
         await refreshBackgroundSettings();
-        showStatusMessage('Alle Einstellungen zurückgesetzt.', 'success');
+        showStatusMessage(t('options_resetDone'), 'success');
       }
     });
   }
@@ -220,6 +230,12 @@ function setupForm() {
 // Per-section save handlers
 function setupSectionSaveButtons() {
   document.querySelectorAll('[data-save-section]').forEach(btn => {
+    // All these buttons read "Apply": the section heading tells screen readers which one it is.
+    const heading = btn.closest('section')?.querySelector('h2');
+    if (heading) {
+      heading.id = heading.id || `section-title-${btn.dataset.saveSection}`;
+      btn.setAttribute('aria-describedby', heading.id);
+    }
     btn.addEventListener('click', async () => {
       const section = btn.dataset.saveSection;
       await saveSectionSettings(section);
@@ -240,6 +256,13 @@ async function saveSectionSettings(section) {
         namingPattern: form.namingPattern.value || DEFAULT_SETTINGS.namingPattern,
         customPattern: (form.customPattern.value || DEFAULT_SETTINGS.customPattern).trim() || DEFAULT_SETTINGS.customPattern,
         organizeByType: form.organizeByType.checked
+      };
+      break;
+
+    case 'source':
+      updates = {
+        sourcePolicy: form.sourcePolicy.value || DEFAULT_SETTINGS.sourcePolicy,
+        sourceInCode: form.sourceInCode.checked
       };
       break;
 
@@ -309,10 +332,10 @@ async function saveSectionSettings(section) {
     await chrome.storage.sync.set(updates);
     await refreshBackgroundSettings();
     notifyContentScripts();
-    showStatusMessage('Gespeichert ✓', 'success');
+    showStatusMessage(`${t('options_savedSuccess')} ✓`, 'success');
   } catch (error) {
     console.error('Failed to save section:', section, error);
-    showStatusMessage('Speichern fehlgeschlagen.', 'error');
+    showStatusMessage(t('options_savedError'), 'error');
   }
 }
 
@@ -323,7 +346,7 @@ async function loadSettings() {
     applySettings(settings);
   } catch (error) {
     console.error('Failed to load settings', error);
-    showStatusMessage('Unable to load saved settings.', 'error');
+    showStatusMessage(t('options_loadError'), 'error');
   }
 }
 
@@ -337,6 +360,8 @@ async function readFormSettings(form) {
   settings.namingPattern = data.get('namingPattern') || DEFAULT_SETTINGS.namingPattern;
   settings.customPattern = (data.get('customPattern') || DEFAULT_SETTINGS.customPattern).trim() || DEFAULT_SETTINGS.customPattern;
   settings.organizeByType = form.organizeByType.checked;
+  settings.sourcePolicy = form.sourcePolicy.value || DEFAULT_SETTINGS.sourcePolicy;
+  settings.sourceInCode = form.sourceInCode.checked;
   settings.showNotifications = form.showNotifications.checked;
   settings.playSound = form.playSound.checked;
   settings.autoDetectType = form.autoDetectType.checked;
@@ -369,6 +394,8 @@ function applySettings(settings) {
   form.namingPattern.value = merged.namingPattern;
   form.customPattern.value = merged.customPattern;
   form.organizeByType.checked = merged.organizeByType;
+  form.sourcePolicy.value = merged.sourcePolicy;
+  form.sourceInCode.checked = merged.sourceInCode;
   form.showNotifications.checked = merged.showNotifications;
   form.playSound.checked = merged.playSound;
   form.autoDetectType.checked = merged.autoDetectType;
@@ -410,6 +437,7 @@ function applySettings(settings) {
   if (buttonPositionRow) {
     buttonPositionRow.classList.toggle('hidden', !merged.showFloatingButton);
   }
+  updateFilenamePreview();
 }
 
 async function saveSettings(settings, { showStatus } = {}) {
@@ -417,11 +445,11 @@ async function saveSettings(settings, { showStatus } = {}) {
     await chrome.storage.sync.set(settings);
     await refreshBackgroundSettings();
     if (showStatus) {
-      showStatusMessage('Preferences saved.', 'success');
+      showStatusMessage(t('options_savedSuccess'), 'success');
     }
   } catch (error) {
     console.error('Failed to save settings', error);
-    showStatusMessage('Could not save preferences. Try again.', 'error');
+    showStatusMessage(t('options_savedError'), 'error');
   }
 }
 
@@ -442,6 +470,9 @@ function showStatusMessage(message, intent = 'info') {
     return;
   }
 
+  // Set the role before the text, so that errors are announced at once.
+  statusEl.setAttribute('role', intent === 'error' ? 'alert' : 'status');
+  statusEl.setAttribute('aria-live', intent === 'error' ? 'assertive' : 'polite');
   statusEl.textContent = message;
   statusEl.classList.remove('success', 'error');
 
@@ -451,8 +482,9 @@ function showStatusMessage(message, intent = 'info') {
     statusEl.classList.add('error');
   }
 
+  clearTimeout(showStatusMessage.timer);
   if (intent === 'success') {
-    setTimeout(() => {
+    showStatusMessage.timer = setTimeout(() => {
       statusEl.textContent = '';
       statusEl.classList.remove('success', 'error');
     }, 2500);
@@ -478,18 +510,18 @@ function generateRecommendations(stats) {
 
   // Recommendation 1: Most used format
   const formats = Object.entries(formatUsage);
-  if (formats.length > 0) {
+  if (formats.length > 0 && totalFiles > 0) {
     const mostUsed = formats.sort((a, b) => b[1] - a[1])[0];
     recommendations.push({
       icon: '📊',
-      title: `Most Used Format: ${mostUsed[0].toUpperCase()}`,
-      description: `You've saved ${mostUsed[1]} files in this format (${Math.round((mostUsed[1] / totalFiles) * 100)}% of total)`
+      title: t('recommendations_mostUsedFormat', [formatLabel(mostUsed[0])]),
+      description: t('recommendations_mostUsedCount', [String(mostUsed[1]), String(Math.round((mostUsed[1] / totalFiles) * 100))])
     });
   } else {
     recommendations.push({
       icon: '🎯',
-      title: 'Smart Auto-Detection Enabled',
-      description: 'FlashDoc will automatically detect the best format for your content'
+      title: t('recommendations_smartDetectionEnabled'),
+      description: t('contextMenu_autoDesc')
     });
   }
 
@@ -502,14 +534,14 @@ function generateRecommendations(stats) {
   if (totalDetections > 5) {
     recommendations.push({
       icon: accuracyRate > 80 ? '✅' : '⚠️',
-      title: `Detection Accuracy: ${accuracyRate}%`,
-      description: `${correctDetections} out of ${totalDetections} auto-detections were accurate`
+      title: t('recommendations_detectionAccuracy', [String(accuracyRate)]),
+      description: t('recommendations_detectionDetails', [String(correctDetections), String(totalDetections)])
     });
   } else {
     recommendations.push({
       icon: '💡',
-      title: 'New Format Detection Features',
-      description: 'Now supports TypeScript, XML, SQL, Shell scripts, and more!'
+      title: t('recommendations_newFeatures'),
+      description: t('recommendations_newFeaturesDesc')
     });
   }
 
@@ -518,17 +550,17 @@ function generateRecommendations(stats) {
   const unusedFormats = supportedFormats.filter(fmt => !formatUsage[fmt]);
 
   if (unusedFormats.length > 0 && totalFiles > 10) {
-    const formatList = unusedFormats.slice(0, 3).map(f => f.toUpperCase()).join(', ');
+    const formatList = unusedFormats.slice(0, 3).map(formatLabel).join(', ');
     recommendations.push({
       icon: '🆕',
-      title: 'Try New Formats',
-      description: `Explore these newly available formats: ${formatList}`
+      title: t('recommendations_tryNewFormats'),
+      description: t('recommendations_exploreFormats', [formatList])
     });
   } else {
     recommendations.push({
       icon: '⚡',
-      title: `${totalFiles} Files Saved`,
-      description: 'Keep saving with FlashDoc for better recommendations!'
+      title: t('recommendations_filesSaved', [String(totalFiles)]),
+      description: t('recommendations_keepSaving')
     });
   }
 
@@ -545,10 +577,10 @@ function displayRecommendations(recommendations) {
     const item = document.createElement('div');
     item.className = 'recommendation-item';
     item.innerHTML = `
-      <span class="rec-icon">${rec.icon}</span>
+      <span class="rec-icon" aria-hidden="true">${rec.icon}</span>
       <div class="rec-content">
-        <strong>${rec.title}</strong>
-        <p>${rec.description}</p>
+        <strong>${escapeHtmlForPatterns(rec.title)}</strong>
+        <p>${escapeHtmlForPatterns(rec.description)}</p>
       </div>
     `;
     listEl.appendChild(item);
@@ -572,14 +604,16 @@ function renderContextMenuFormatOptions(selectedFormats = []) {
 
     const icon = document.createElement('div');
     icon.className = 'format-icon';
+    icon.setAttribute('aria-hidden', 'true');
     icon.textContent = option.emoji;
 
     const copy = document.createElement('div');
     copy.className = 'format-copy';
+    const messageKey = `contextMenu_${option.id.replace(/-/g, '_')}`;
     const title = document.createElement('strong');
-    title.textContent = option.label;
+    title.textContent = t(`${messageKey}Label`);
     const description = document.createElement('span');
-    description.textContent = option.description;
+    description.textContent = t(`${messageKey}Desc`);
     copy.appendChild(title);
     copy.appendChild(description);
 
@@ -614,8 +648,8 @@ function renderShortcutList(shortcuts = []) {
   if (shortcuts.length === 0) {
     container.innerHTML = `
       <div class="empty-state">
-        <span class="empty-icon">⚡</span>
-        <p>Noch keine Shortcuts erstellt</p>
+        <span class="empty-icon" aria-hidden="true">⚡</span>
+        <p>${escapeHtmlForPatterns(t('shortcuts_emptyState'))}</p>
       </div>
     `;
     updateShortcutCount(0);
@@ -633,13 +667,18 @@ function renderShortcutList(shortcuts = []) {
     item.className = 'shortcut-item';
     const emoji = formatEmojis[shortcut.format] || '📄';
 
+    const fileName = `${shortcut.name}_save.${FlashDocNames.extensionOf(shortcut.format)}${shortcut.source ? ` + ${t('exportSource')}` : ''}`;
+
     item.innerHTML = `
-      <span class="shortcut-emoji">${emoji}</span>
-      <span class="shortcut-label">${shortcut.name}_save.${shortcut.format.replace('-document', '')}</span>
-      <button type="button" class="shortcut-delete" title="Löschen">✕</button>
+      <span class="shortcut-emoji" aria-hidden="true">${emoji}</span>
+      <span class="shortcut-label">${escapeHtmlForPatterns(fileName)}</span>
+      <button type="button" class="shortcut-delete">✕</button>
     `;
 
-    item.querySelector('.shortcut-delete').addEventListener('click', () => {
+    const deleteBtn = item.querySelector('.shortcut-delete');
+    deleteBtn.title = t('shortcuts_deleteBtn');
+    deleteBtn.setAttribute('aria-label', t('options_shortcutDeleteLabel', [fileName]));
+    deleteBtn.addEventListener('click', () => {
       deleteShortcut(shortcut.id);
     });
 
@@ -652,7 +691,7 @@ function renderShortcutList(shortcuts = []) {
 function updateShortcutCount(count) {
   const countEl = document.getElementById('shortcut-count');
   if (countEl) {
-    countEl.textContent = `${count}/10 Shortcuts`;
+    countEl.textContent = t('shortcuts_shortcutCount', [String(count), String(MAX_SHORTCUTS)]);
     countEl.classList.toggle('at-limit', count >= MAX_SHORTCUTS);
   }
 
@@ -673,9 +712,11 @@ async function addShortcut() {
 
   const name = nameInput.value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
   const format = formatSelect.value;
+  const sourceBox = document.getElementById('new-shortcut-source');
+  const withSource = Boolean(sourceBox?.checked);
 
   if (!name) {
-    showStatusMessage('Bitte einen Prefix-Namen eingeben.', 'error');
+    showStatusMessage(t('shortcuts_errorNoName'), 'error');
     nameInput.focus();
     return;
   }
@@ -684,36 +725,38 @@ async function addShortcut() {
   const shortcuts = settings.categoryShortcuts || [];
 
   if (shortcuts.length >= MAX_SHORTCUTS) {
-    showStatusMessage(`Maximum ${MAX_SHORTCUTS} Shortcuts erlaubt.`, 'error');
+    showStatusMessage(t('shortcuts_errorMaxReached', [String(MAX_SHORTCUTS)]), 'error');
     return;
   }
 
   // Check for duplicates
   const isDuplicate = shortcuts.some(s =>
-    s.name.toLowerCase() === name.toLowerCase() && s.format === format
+    s.name.toLowerCase() === name.toLowerCase() && s.format === format && Boolean(s.source) === withSource
   );
 
   if (isDuplicate) {
-    showStatusMessage('Dieser Shortcut existiert bereits.', 'error');
+    showStatusMessage(t('shortcuts_errorDuplicate'), 'error');
     return;
   }
 
   const newShortcut = {
     id: `shortcut_${Date.now()}`,
     name: name,
-    format: format
+    format: format,
+    ...(withSource ? { source: true } : {})
   };
 
   shortcuts.push(newShortcut);
   await chrome.storage.sync.set({ categoryShortcuts: shortcuts });
 
-  // Clear input field
+  // Clear input fields
   nameInput.value = '';
+  if (sourceBox) sourceBox.checked = false;
 
   renderShortcutList(shortcuts);
   await refreshBackgroundSettings();
   notifyContentScripts();
-  showStatusMessage(`✓ "${name}_save.${format}" hinzugefügt`, 'success');
+  showStatusMessage(`✓ ${t('shortcuts_addedSuccess', [name, format.replace('-document', '')])}`, 'success');
 }
 
 async function deleteShortcut(shortcutId) {
@@ -721,9 +764,17 @@ async function deleteShortcut(shortcutId) {
   const shortcuts = (settings.categoryShortcuts || []).filter(s => s.id !== shortcutId);
   await chrome.storage.sync.set({ categoryShortcuts: shortcuts });
   renderShortcutList(shortcuts);
+  focusIfLost(document.querySelector('.shortcut-delete') || document.getElementById('new-shortcut-name'));
   await refreshBackgroundSettings();
   notifyContentScripts();
-  showStatusMessage('Shortcut gelöscht.', 'success');
+  showStatusMessage(t('shortcuts_deletedSuccess'), 'success');
+}
+
+// A list that is drawn again drops the focused button. Keyboard users continue at the given element.
+function focusIfLost(target) {
+  if (target && (!document.activeElement || document.activeElement === document.body)) {
+    target.focus();
+  }
 }
 
 function setupShortcutUI() {
@@ -769,26 +820,26 @@ function updatePrivacyStatus(mode) {
   if (mode === 'on') {
     statusEl.innerHTML = `
       <div class="privacy-badge enabled">
-        <span class="badge-icon">🔒</span>
-        <span class="badge-text">Privacy Mode: Always On</span>
+        <span class="badge-icon" aria-hidden="true">🔒</span>
+        <span class="badge-text">${escapeHtmlForPatterns(t('options_privacyStatusOn'))}</span>
       </div>
-      <p class="privacy-note">Content scripts will not run automatically on any page. The extension popup and keyboard shortcuts still work. Click "Activate" in the popup to enable scripts on a specific page.</p>
+      <p class="privacy-note">${escapeHtmlForPatterns(t('options_privacyNoteActive'))}</p>
     `;
   } else if (mode === 'smart') {
     statusEl.innerHTML = `
       <div class="privacy-badge smart">
-        <span class="badge-icon">🧠</span>
-        <span class="badge-text">Privacy Mode: Smart</span>
+        <span class="badge-icon" aria-hidden="true">🧠</span>
+        <span class="badge-text">${escapeHtmlForPatterns(t('options_privacyStatusSmart'))}</span>
       </div>
-      <p class="privacy-note">Content scripts are blocked on pages matching your URL patterns below. On all other pages, FlashDoc works normally.</p>
+      <p class="privacy-note">${escapeHtmlForPatterns(t('options_privacyNoteSmart'))}</p>
     `;
   } else {
     statusEl.innerHTML = `
       <div class="privacy-badge disabled">
-        <span class="badge-icon">🌐</span>
-        <span class="badge-text">Privacy Mode: Off</span>
+        <span class="badge-icon" aria-hidden="true">🌐</span>
+        <span class="badge-text">${escapeHtmlForPatterns(t('options_privacyStatusOff'))}</span>
       </div>
-      <p class="privacy-note">FlashDoc is active on all pages for instant text selection.</p>
+      <p class="privacy-note">${escapeHtmlForPatterns(t('options_privacyNoteStandard'))}</p>
     `;
   }
 }
@@ -810,93 +861,30 @@ function setupFilenamePreview() {
   updateFilenamePreview();
 }
 
+// Same function as the download, so the preview cannot promise another name.
 function updateFilenamePreview() {
-  const previewContainer = document.getElementById('filename-preview');
-  const folderEl = document.getElementById('preview-folder');
-  const filenameEl = document.getElementById('preview-filename');
-  const extEl = document.getElementById('preview-ext');
+  const container = document.getElementById('filename-preview');
+  const value = (id) => document.getElementById(id)?.value || DEFAULT_SETTINGS[id];
+  if (!container) return;
 
-  if (!previewContainer || !folderEl || !filenameEl || !extEl) return;
+  const file = FlashDocNames.resolve({
+    folderPath: value('folderPath').trim() || DEFAULT_SETTINGS.folderPath,
+    namingPattern: value('namingPattern'),
+    customPattern: value('customPattern').trim() || DEFAULT_SETTINGS.customPattern,
+    organizeByType: document.getElementById('organizeByType').checked
+  }, { format: 'md', heading: t('options_previewTitle'), text: t('options_previewTitle') });
 
-  // Get current values
-  const folderPath = (document.getElementById('folderPath')?.value || 'FlashDocs/').trim();
-  const pattern = document.getElementById('namingPattern')?.value || 'timestamp';
-  const customPattern = document.getElementById('customPattern')?.value || 'file_{date}';
-  const organizeByType = document.getElementById('organizeByType')?.checked || false;
+  document.getElementById('preview-folder').textContent = file.folder;
+  document.getElementById('preview-filename').textContent = file.name;
+  document.getElementById('preview-ext').textContent = '.' + file.extension;
 
-  // Generate preview components
-  const now = new Date();
-  const date = now.toISOString().slice(0, 10); // YYYY-MM-DD
-  const time = now.toTimeString().slice(0, 5).replace(':', ''); // HHMM
-  const exampleType = 'md'; // Example format
-
-  // Build folder path
-  let folder = normalizeFolderPath(folderPath);
-  if (organizeByType) {
-    folder += exampleType + '/';
-  }
-
-  // Build filename based on pattern
-  let filename;
-  switch (pattern) {
-    case 'timestamp':
-      filename = `flashdoc_${date}_${time}`;
-      break;
-    case 'firstline':
-      filename = 'first_line_of_selection';
-      break;
-    case 'custom':
-      filename = (customPattern || 'file_{date}')
-        .replace(/{date}/g, date)
-        .replace(/{time}/g, time)
-        .replace(/{type}/g, exampleType);
-      // Sanitize filename
-      filename = filename.replace(/[<>:"/\\|?*]/g, '_');
-      break;
-    default:
-      filename = `flashdoc_${date}_${time}`;
-  }
-
-  // Update display
-  folderEl.textContent = folder;
-  filenameEl.textContent = filename;
-  extEl.textContent = '.' + exampleType;
-
-  // Animate update
-  previewContainer.classList.add('updating');
-  setTimeout(() => previewContainer.classList.remove('updating'), 300);
-}
-
-function normalizeFolderPath(path) {
-  if (!path) return '';
-
-  // Trim whitespace
-  let normalized = path.trim();
-
-  // Remove leading slashes (relative to Downloads)
-  normalized = normalized.replace(/^\/+/, '');
-
-  // Remove directory traversal attempts
-  normalized = normalized.replace(/\.\.\//g, '');
-
-  // Ensure trailing slash
-  if (normalized && !normalized.endsWith('/')) {
-    normalized += '/';
-  }
-
-  return normalized;
+  container.classList.add('updating');
+  setTimeout(() => container.classList.remove('updating'), 300);
 }
 
 // ============================================
 // v3.2: Contextual Chip Slot Configuration
 // ============================================
-
-const FORMAT_LABELS = {
-  txt: '📄 Text', md: '📝 Markdown', docx: '📜 Word', pdf: '📕 PDF',
-  json: '🧩 JSON', js: '🟡 JavaScript', ts: '🔵 TypeScript', py: '🐍 Python',
-  html: '🌐 HTML', css: '🎨 CSS', yaml: '🧾 YAML', sql: '📑 SQL',
-  sh: '⚙️ Shell', xml: '📰 XML', csv: '📊 CSV', saveas: '📁 Save As'
-};
 
 function setupSlotConfiguration() {
   const container = document.getElementById('slots-config');
@@ -927,6 +915,8 @@ async function renderSlotDropdowns() {
   const shortcuts = stored.categoryShortcuts || [];
   const slots = normalizeSlots(stored.floatingButtonSlots, shortcuts);
 
+  // The selects are drawn again after every change: keep the keyboard focus on the same slot.
+  const focusedId = container.contains(document.activeElement) ? document.activeElement.id : '';
   container.innerHTML = '';
 
   for (let i = 0; i < MAX_SLOTS; i++) {
@@ -938,21 +928,24 @@ async function renderSlotDropdowns() {
     select.id = `slot-${i}`;
     select.name = `slot-${i}`;
     select.className = 'slot-select-compact';
-    select.title = `Slot ${i + 1}`;
+    select.title = t('options_slotLabel', [String(i + 1)]);
+    select.setAttribute('aria-label', select.title);
 
     // Build options: Disabled, Formats, Shortcuts
-    let optionsHtml = '<option value="disabled">⬜</option>';
+    let optionsHtml = `<option value="disabled">⬜ ${escapeHtmlForPatterns(t('options_slotEmpty'))}</option>`;
     for (const fmt of VALID_FORMATS) {
       const selected = slot.type === 'format' && slot.format === fmt ? 'selected' : '';
-      optionsHtml += `<option value="format:${fmt}" ${selected}>${FORMAT_EMOJIS[fmt] || '📄'} .${fmt}</option>`;
+      // The extension alone does not say which of the two HTML or JSON formats it is, or what "saveas" does.
+      const name = /^(html|json|saveas)/.test(fmt) ? t(`contextMenu_${fmt.replace(/-/g, '_')}Label`) : `.${fmt}`;
+      optionsHtml += `<option value="format:${fmt}" ${selected}>${FORMAT_EMOJIS[fmt] || '📄'} ${escapeHtmlForPatterns(name)}</option>`;
     }
 
     if (shortcuts.length > 0) {
-      optionsHtml += '<optgroup label="Shortcuts">';
+      optionsHtml += `<optgroup label="${escapeHtmlForPatterns(t('shortcuts_sectionTitle'))}">`;
       for (const s of shortcuts) {
         const selected = slot.type === 'shortcut' && slot.shortcutId === s.id ? 'selected' : '';
         const emoji = FORMAT_EMOJIS[s.format] || '📄';
-        optionsHtml += `<option value="shortcut:${s.id}" ${selected}>${emoji} ${s.name}</option>`;
+        optionsHtml += `<option value="shortcut:${escapeHtmlForPatterns(s.id)}" ${selected}>${emoji} ${escapeHtmlForPatterns(s.name)}</option>`;
       }
       optionsHtml += '</optgroup>';
     }
@@ -971,7 +964,9 @@ async function renderSlotDropdowns() {
     // Add warning indicator for invalid slots
     if (slot._warning) {
       select.classList.add('slot-warning');
-      select.title = `Warning: ${slot._warning}`;
+      select.title = slot._warning === 'shortcut_deleted' ? t('options_slotWarningShortcut')
+        : slot._warning === 'invalid_format' ? t('options_slotWarningFormat')
+        : t('options_slotWarningInvalid');
     }
 
     select.addEventListener('change', () => {
@@ -982,6 +977,8 @@ async function renderSlotDropdowns() {
     slotEl.appendChild(select);
     container.appendChild(slotEl);
   }
+
+  if (focusedId) focusIfLost(document.getElementById(focusedId));
 
   // Update the visual preview
   updateSlotPreview();
@@ -1042,7 +1039,7 @@ async function saveSlotConfiguration() {
   await chrome.storage.sync.set({ floatingButtonSlots: normalizedSlots });
   await refreshBackgroundSettings();
   notifyContentScripts();
-  showStatusMessage('Slot configuration saved.', 'success');
+  showStatusMessage(t('options_slotsSaved'), 'success');
 }
 
 // ============================================
@@ -1056,7 +1053,6 @@ function setupPresetManagement() {
   const deleteBtn = document.getElementById('preset-delete');
   const newBtn = document.getElementById('preset-new');
   const exportBtn = document.getElementById('preset-export');
-  const importBtn = document.getElementById('preset-import');
   const shareBtn = document.getElementById('preset-share');
 
   if (selector) {
@@ -1086,16 +1082,11 @@ function setupPresetManagement() {
     exportBtn.addEventListener('click', exportSelectedPreset);
   }
   
-  if (importBtn) {
-    importBtn.addEventListener('click', () => showImportModal());
-  }
-  
   if (shareBtn) {
     shareBtn.addEventListener('click', shareSelectedPreset);
   }
 
-  // Modal event listeners
-  setupModalEventListeners();
+  setupPresetDialogs();
 
   // Initial button state
   updatePresetButtonStates();
@@ -1113,7 +1104,7 @@ async function renderPresetSelector() {
   const presets = normalizePresets(stored.floatingButtonPresets, shortcuts);
   const activeId = stored.activeFloatingButtonPresetId;
 
-  selector.innerHTML = '<option value="">— Preset wählen —</option>';
+  selector.innerHTML = `<option value="">${escapeHtmlForPatterns(t('slots_selectPreset'))}</option>`;
 
   let activePresetName = null;
   presets.forEach(preset => {
@@ -1130,7 +1121,7 @@ async function renderPresetSelector() {
 
   // Update active preset indicator
   if (activeNameEl) {
-    activeNameEl.textContent = activePresetName || 'Keins';
+    activeNameEl.textContent = activePresetName || t('slots_noneActive');
     activeNameEl.classList.toggle('has-active', !!activePresetName);
   }
   if (activeIndicator) {
@@ -1138,7 +1129,7 @@ async function renderPresetSelector() {
   }
 
   if (countEl) {
-    countEl.textContent = `${presets.length}/${MAX_PRESETS} Presets`;
+    countEl.textContent = t('slots_presetCount', [String(presets.length), String(MAX_PRESETS)]);
     countEl.classList.toggle('at-limit', presets.length >= MAX_PRESETS);
   }
 
@@ -1149,6 +1140,102 @@ async function renderPresetSelector() {
   }
 
   updatePresetButtonStates();
+}
+
+// Export, import and share of presets (025cd6d; the functions were lost in a merge).
+async function selectedPreset() {
+  const id = document.getElementById('preset-selector')?.value;
+  if (!id) {
+    showStatusMessage(t('options_presetChooseFirst'), 'error');
+    return null;
+  }
+  const { floatingButtonPresets } = await chrome.storage.sync.get(['floatingButtonPresets']);
+  const preset = (floatingButtonPresets || []).find((p) => p && p.id === id);
+  if (!preset) showStatusMessage(t('options_presetNotFound'), 'error');
+  return preset || null;
+}
+
+function showExportModal(text) {
+  const textarea = document.getElementById('export-textarea');
+  textarea.value = text;
+  document.getElementById('export-modal').showModal();
+  textarea.select();
+}
+
+async function exportSelectedPreset() {
+  const preset = await selectedPreset();
+  if (preset) showExportModal(JSON.stringify({ version: '3.2', exportedAt: new Date().toISOString(), name: preset.name, slots: preset.slots }, null, 2));
+}
+
+async function copyPresetText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showStatusMessage(t('options_presetCopied'), 'success');
+    return true;
+  } catch {
+    showStatusMessage(t('options_presetCopyError'), 'error');
+    return false;
+  }
+}
+
+async function shareSelectedPreset() {
+  const preset = await selectedPreset();
+  if (!preset) return;
+  const bytes = new TextEncoder().encode(JSON.stringify({ v: '3.2', n: preset.name, s: preset.slots }));
+  const text = 'FlashDocPreset:' + btoa(String.fromCharCode(...bytes));
+  if (!(await copyPresetText(text))) showExportModal(text);
+}
+
+// Accepts the exported JSON and the short form made by "Share".
+function parsePreset(text) {
+  try {
+    const prefix = 'FlashDocPreset:';
+    const data = text.startsWith(prefix)
+      ? JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(text.slice(prefix.length)), (c) => c.charCodeAt(0))))
+      : JSON.parse(text);
+    const preset = { name: data.name ?? data.n, slots: data.slots ?? data.s };
+    return typeof preset.name === 'string' && preset.name.trim() && Array.isArray(preset.slots) ? preset : null;
+  } catch {
+    return null;
+  }
+}
+
+async function importPreset(text) {
+  const data = parsePreset(text);
+  if (!data) {
+    showStatusMessage(t('options_presetImportInvalid'), 'error');
+    return false;
+  }
+  const stored = await chrome.storage.sync.get(['floatingButtonPresets', 'categoryShortcuts']);
+  const presets = stored.floatingButtonPresets || [];
+  if (presets.length >= MAX_PRESETS) {
+    showStatusMessage(t('options_presetMaxReached', [String(MAX_PRESETS)]), 'error');
+    return false;
+  }
+  const preset = normalizePreset({ ...data, name: data.name.trim(), id: `preset_${Date.now()}` }, stored.categoryShortcuts || []);
+  await chrome.storage.sync.set({ floatingButtonPresets: [...presets, preset] });
+  await renderPresetSelector();
+  document.getElementById('preset-selector').value = preset.id;
+  updatePresetButtonStates();
+  showStatusMessage(t('options_presetImported', [preset.name]), 'success');
+  return true;
+}
+
+function setupPresetDialogs() {
+  const importModal = document.getElementById('import-modal');
+  const exportModal = document.getElementById('export-modal');
+  const importText = document.getElementById('import-textarea');
+  document.getElementById('preset-import').addEventListener('click', () => {
+    importText.value = '';
+    importModal.showModal();
+    importText.focus();
+  });
+  document.getElementById('import-cancel').addEventListener('click', () => importModal.close());
+  document.getElementById('import-confirm').addEventListener('click', async () => {
+    if (await importPreset(importText.value.trim())) importModal.close();
+  });
+  document.getElementById('export-close').addEventListener('click', () => exportModal.close());
+  document.getElementById('export-copy').addEventListener('click', () => copyPresetText(document.getElementById('export-textarea').value));
 }
 
 function updatePresetButtonStates() {
@@ -1171,7 +1258,7 @@ function updatePresetButtonStates() {
 async function applySelectedPreset() {
   const selector = document.getElementById('preset-selector');
   if (!selector || !selector.value) {
-    showStatusMessage('Bitte wähle zuerst ein Preset aus.', 'error');
+    showStatusMessage(t('options_presetChooseFirst'), 'error');
     return;
   }
 
@@ -1197,18 +1284,18 @@ async function applySelectedPreset() {
       await renderPresetSelector();
       await refreshBackgroundSettings();
       notifyContentScripts();
-      showStatusMessage(`Preset "${preset.name}" aktiviert.`, 'success');
+      showStatusMessage(t('options_presetActivated', [String(preset.name)]), 'success');
 
       // Reset selector to show placeholder
       selector.value = '';
       updatePresetButtonStates();
     } else {
       console.error('[FlashDoc] Preset not found');
-      showStatusMessage('Preset nicht gefunden. Bitte Seite neu laden.', 'error');
+      showStatusMessage(t('options_presetNotFound'), 'error');
     }
   } catch (error) {
     console.error('[FlashDoc] Apply preset error:', error);
-    showStatusMessage('Fehler beim Anwenden des Presets.', 'error');
+    showStatusMessage(t('options_presetApplyError'), 'error');
   }
 }
 
@@ -1217,13 +1304,13 @@ async function deactivatePreset() {
   renderPresetSelector();
   await refreshBackgroundSettings();
   notifyContentScripts();
-  showStatusMessage('Preset deaktiviert.', 'success');
+  showStatusMessage(t('options_presetDeactivated'), 'success');
 }
 
 async function saveCurrentPreset() {
   const selector = document.getElementById('preset-selector');
   if (!selector || !selector.value) {
-    showStatusMessage('Wähle ein Preset zum Überschreiben oder erstelle ein neues.', 'error');
+    showStatusMessage(t('options_presetSaveChoose'), 'error');
     return;
   }
 
@@ -1237,13 +1324,13 @@ async function saveCurrentPreset() {
     const presetIndex = presets.findIndex(p => p && p.id === presetId);
     if (presetIndex === -1) {
       console.error('[FlashDoc] Save preset not found');
-      showStatusMessage('Preset nicht gefunden. Bitte Seite neu laden.', 'error');
+      showStatusMessage(t('options_presetNotFound'), 'error');
       return;
     }
 
     // Confirm overwrite
     const presetName = presets[presetIndex].name;
-    if (!confirm(`Aktuelle Slot-Konfiguration in "${presetName}" speichern?`)) {
+    if (!confirm(t('options_presetSaveConfirm', [String(presetName)]))) {
       return;
     }
 
@@ -1255,21 +1342,21 @@ async function saveCurrentPreset() {
     };
 
     await chrome.storage.sync.set({ floatingButtonPresets: presets });
-    showStatusMessage(`Preset "${presetName}" gespeichert.`, 'success');
+    showStatusMessage(t('options_presetSaved', [String(presetName)]), 'success');
 
     // Reset selector
     selector.value = '';
     updatePresetButtonStates();
   } catch (error) {
     console.error('[FlashDoc] Save preset error:', error);
-    showStatusMessage('Fehler beim Speichern des Presets.', 'error');
+    showStatusMessage(t('options_presetSaveError'), 'error');
   }
 }
 
 async function deleteCurrentPreset() {
   const selector = document.getElementById('preset-selector');
   if (!selector || !selector.value) {
-    showStatusMessage('Wähle ein Preset zum Löschen.', 'error');
+    showStatusMessage(t('options_presetDeleteChoose'), 'error');
     return;
   }
 
@@ -1280,12 +1367,12 @@ async function deleteCurrentPreset() {
 
     const preset = presets.find(p => p && p.id === presetId);
     if (!preset) {
-      showStatusMessage('Preset nicht gefunden.', 'error');
+      showStatusMessage(t('options_presetNotFound'), 'error');
       return;
     }
 
     // Confirm deletion
-    if (!confirm(`Preset "${preset.name}" wirklich löschen?`)) {
+    if (!confirm(t('options_presetDeleteConfirm', [String(preset.name)]))) {
       return;
     }
 
@@ -1298,14 +1385,14 @@ async function deleteCurrentPreset() {
 
     await chrome.storage.sync.set(updates);
     await renderPresetSelector();
-    showStatusMessage(`Preset "${preset.name}" gelöscht.`, 'success');
+    showStatusMessage(t('options_presetDeleted', [String(preset.name)]), 'success');
 
     // Reset selector
     selector.value = '';
     updatePresetButtonStates();
   } catch (error) {
     console.error('[FlashDoc] Delete preset error:', error);
-    showStatusMessage('Fehler beim Löschen des Presets.', 'error');
+    showStatusMessage(t('options_presetDeleteError'), 'error');
   }
 }
 
@@ -1317,11 +1404,11 @@ async function createNewPreset() {
 
     // Don't normalize here - preserve raw data
     if (existingPresets.length >= MAX_PRESETS) {
-      showStatusMessage(`Maximal ${MAX_PRESETS} Presets erlaubt.`, 'error');
+      showStatusMessage(t('options_presetMaxReached', [String(MAX_PRESETS)]), 'error');
       return;
     }
 
-    const name = prompt('Preset-Name eingeben:', `Preset ${existingPresets.length + 1}`);
+    const name = prompt(t('options_presetNamePrompt'), t('options_presetDefaultName', [String(existingPresets.length + 1)]));
     if (!name || !name.trim()) return;
 
     const currentSlots = normalizeSlots(stored.floatingButtonSlots, shortcuts);
@@ -1346,10 +1433,10 @@ async function createNewPreset() {
     await renderSlotDropdowns();
     await refreshBackgroundSettings();
     notifyContentScripts();
-    showStatusMessage(`Preset "${newPreset.name}" erstellt und aktiviert.`, 'success');
+    showStatusMessage(t('options_presetCreated', [newPreset.name]), 'success');
   } catch (error) {
     console.error('[FlashDoc] Create preset error:', error);
-    showStatusMessage('Fehler beim Erstellen des Presets.', 'error');
+    showStatusMessage(t('options_presetCreateError'), 'error');
   }
 }
 
@@ -1420,11 +1507,11 @@ function renderPatternList(patterns) {
   if (patterns.length === 0) {
     container.innerHTML = `
       <div class="empty-state">
-        <span class="empty-icon">🔒</span>
-        <p>No URL patterns yet. Add patterns above.</p>
+        <span class="empty-icon" aria-hidden="true">🔒</span>
+        <p>${escapeHtmlForPatterns(t('options_patternsEmpty'))}</p>
       </div>
     `;
-    if (countEl) countEl.textContent = `0/${MAX_PATTERNS} Patterns`;
+    if (countEl) countEl.textContent = t('options_patternCount', ['0', String(MAX_PATTERNS)]);
     updatePatternInputState(0);
     return;
   }
@@ -1433,25 +1520,28 @@ function renderPatternList(patterns) {
     const item = document.createElement('div');
     item.className = 'pattern-item';
     item.innerHTML = `
-      <span class="pattern-icon">🔒</span>
+      <span class="pattern-icon" aria-hidden="true">🔒</span>
       <code class="pattern-value">${escapeHtmlForPatterns(pattern)}</code>
-      <button type="button" class="pattern-delete" title="Remove pattern" data-index="${index}">✕</button>
+      <button type="button" class="pattern-delete" data-index="${index}">✕</button>
     `;
-    item.querySelector('.pattern-delete').addEventListener('click', () => {
+    const deleteBtn = item.querySelector('.pattern-delete');
+    deleteBtn.title = t('shortcuts_deleteBtn');
+    deleteBtn.setAttribute('aria-label', t('options_patternDeleteLabel', [pattern]));
+    deleteBtn.addEventListener('click', () => {
       deletePrivacyPattern(index);
     });
     container.appendChild(item);
   });
 
   if (countEl) {
-    countEl.textContent = `${patterns.length}/${MAX_PATTERNS} Patterns`;
+    countEl.textContent = t('options_patternCount', [String(patterns.length), String(MAX_PATTERNS)]);
     countEl.classList.toggle('at-limit', patterns.length >= MAX_PATTERNS);
   }
   updatePatternInputState(patterns.length);
 }
 
 function escapeHtmlForPatterns(str) {
-  return str.replace(/[&<>"']/g, (ch) => {
+  return String(str).replace(/[&<>"']/g, (ch) => {
     const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
     return map[ch] || ch;
   });
@@ -1473,23 +1563,23 @@ function updatePatternInputState(count) {
  */
 function validateUrlPattern(pattern) {
   if (!pattern || typeof pattern !== 'string') {
-    return { valid: false, reason: 'Pattern cannot be empty.' };
+    return { valid: false, reason: t('options_patternErrorEmpty') };
   }
   if (pattern.length > 200) {
-    return { valid: false, reason: 'Pattern too long (max 200 characters).' };
+    return { valid: false, reason: t('options_patternErrorTooLong', ['200']) };
   }
   // Must contain at least a protocol-like prefix or wildcard
   if (!/^(\*|https?):\/\//.test(pattern) && !pattern.startsWith('*://')) {
-    return { valid: false, reason: 'Pattern must start with a protocol (e.g. *://, https://, http://).' };
+    return { valid: false, reason: t('options_patternErrorProtocol') };
   }
   // Must have a hostname part after ://
   const afterProtocol = pattern.replace(/^(\*|https?):\/\//, '');
   if (!afterProtocol || afterProtocol === '*') {
-    return { valid: false, reason: 'Pattern must include a hostname (e.g. *://*.example.com/*).' };
+    return { valid: false, reason: t('options_patternErrorHost') };
   }
   // Reject patterns that would match everything (just *://*/*)
   if (/^\*:\/\/\*\/\*$/.test(pattern)) {
-    return { valid: false, reason: 'Pattern too broad — would match all URLs. Be more specific.' };
+    return { valid: false, reason: t('options_patternErrorTooBroad') };
   }
   return { valid: true };
 }
@@ -1500,7 +1590,7 @@ async function addPrivacyPattern() {
 
   const value = input.value.trim();
   if (!value) {
-    showStatusMessage('Please enter a URL pattern.', 'error');
+    showStatusMessage(t('options_patternErrorEmpty'), 'error');
     input.focus();
     return;
   }
@@ -1522,13 +1612,13 @@ async function addPrivacyPatternValue(pattern) {
   const patterns = stored.privacyPatterns || [];
 
   if (patterns.length >= MAX_PATTERNS) {
-    showStatusMessage(`Maximum ${MAX_PATTERNS} patterns allowed.`, 'error');
+    showStatusMessage(t('options_patternMaxReached', [String(MAX_PATTERNS)]), 'error');
     return;
   }
 
   // Check for duplicates
   if (patterns.includes(pattern)) {
-    showStatusMessage('This pattern already exists.', 'error');
+    showStatusMessage(t('options_patternDuplicate'), 'error');
     return;
   }
 
@@ -1537,7 +1627,7 @@ async function addPrivacyPatternValue(pattern) {
   renderPatternList(patterns);
   await refreshBackgroundSettings();
   notifyContentScripts();
-  showStatusMessage(`Pattern added: ${pattern}`, 'success');
+  showStatusMessage(t('options_patternAdded', [pattern]), 'success');
 }
 
 async function deletePrivacyPattern(index) {
@@ -1549,9 +1639,10 @@ async function deletePrivacyPattern(index) {
   const removed = patterns.splice(index, 1)[0];
   await chrome.storage.sync.set({ privacyPatterns: patterns });
   renderPatternList(patterns);
+  focusIfLost(document.querySelector('.pattern-delete') || document.getElementById('new-pattern-input'));
   await refreshBackgroundSettings();
   notifyContentScripts();
-  showStatusMessage(`Pattern removed: ${removed}`, 'success');
+  showStatusMessage(t('options_patternRemoved', [removed]), 'success');
 }
 
 /**
@@ -1591,10 +1682,10 @@ async function testUrlAgainstPatterns() {
   resultEl.classList.remove('hidden');
   if (matchingPattern) {
     resultEl.className = 'pattern-test-result test-blocked';
-    resultEl.innerHTML = `<span class="test-icon">🔒</span> <strong>Blocked</strong> — matches pattern: <code>${escapeHtmlForPatterns(matchingPattern)}</code>`;
+    resultEl.innerHTML = `<span class="test-icon" aria-hidden="true">🔒</span> <strong>${escapeHtmlForPatterns(t('options_patternResultBlocked'))}</strong> — ${escapeHtmlForPatterns(t('options_patternResultBlockedBy'))} <code>${escapeHtmlForPatterns(matchingPattern)}</code>`;
   } else {
     resultEl.className = 'pattern-test-result test-allowed';
-    resultEl.innerHTML = `<span class="test-icon">✅</span> <strong>Allowed</strong> — no pattern matches this URL.`;
+    resultEl.innerHTML = `<span class="test-icon" aria-hidden="true">✅</span> <strong>${escapeHtmlForPatterns(t('options_patternResultAllowed'))}</strong> — ${escapeHtmlForPatterns(t('options_patternResultNoMatch'))}`;
   }
 }
 
@@ -1665,16 +1756,16 @@ function updateSyncStatusDisplay(status) {
   
   // Determine status class
   let statusClass = 'synced';
-  let statusText = chrome.i18n.getMessage('options_syncSynced') || 'Synced';
+  let statusText = t('options_syncSynced');
   
   if (status.isSyncing) {
     statusClass = 'syncing';
-    statusText = chrome.i18n.getMessage('options_syncSyncing') || 'Syncing...';
+    statusText = t('options_syncSyncing');
   } else if (status.error) {
     statusClass = status.error === 'offline' ? 'offline' : 'error';
     statusText = status.error === 'offline' 
-      ? (chrome.i18n.getMessage('options_syncOffline') || 'Offline')
-      : (chrome.i18n.getMessage('popup_syncError') || 'Sync Error');
+      ? t('options_syncOffline')
+      : t('popup_syncError');
   }
   
   syncBadge.className = 'sync-badge ' + statusClass;
@@ -1684,8 +1775,47 @@ function updateSyncStatusDisplay(status) {
   if (status.lastSyncFormatted && status.lastSyncFormatted !== 'Nie') {
     syncTime.textContent = status.lastSyncFormatted;
   } else {
-    syncTime.textContent = chrome.i18n.getMessage('options_syncNever') || 'Never synced';
+    syncTime.textContent = t('options_syncNever');
   }
+}
+
+// Names of the stored settings as the user knows them from this page.
+const SETTING_NAME_KEYS = {
+  folderPath: 'options_folderPathLabel',
+  namingPattern: 'options_namingPatternLabel',
+  customPattern: 'options_customPatternLabel',
+  sourcePolicy: 'options_sourcePolicyLabel',
+  sourceInCode: 'options_sourceInCodeLabel',
+  organizeByType: 'options_organizeByTypeLabel',
+  showNotifications: 'options_notificationsLabel',
+  playSound: 'options_soundLabel',
+  autoDetectType: 'options_autoDetectLabel',
+  enableContextMenu: 'options_contextMenuLabel',
+  showFloatingButton: 'options_floatingButtonLabel',
+  showCornerBall: 'options_cornerBallLabel',
+  buttonPosition: 'options_buttonPositionLabel',
+  autoHideButton: 'options_autoHideLabel',
+  selectionThreshold: 'options_selectionThresholdLabel',
+  enableSmartDetection: 'options_highlightLabel',
+  trackFormatUsage: 'options_trackFormatUsageLabel',
+  trackDetectionAccuracy: 'options_trackAccuracyLabel',
+  showFormatRecommendations: 'options_recommendationsLabel',
+  contextMenuFormats: 'options_contextMenuSection',
+  categoryShortcuts: 'shortcuts_sectionTitle',
+  privacyMode: 'options_privacyModeName',
+  privacyPatterns: 'options_patternsTitle',
+  floatingButtonSlots: 'slots_sectionTitle',
+  floatingButtonPresets: 'slots_presetSection',
+  activeFloatingButtonPresetId: 'options_settingActivePreset',
+  stats: 'options_settingStats',
+  formatUsage: 'options_settingFormatUsage',
+  detectionAccuracy: 'options_settingDetectionAccuracy',
+  lastSyncTimestamp: 'options_settingLastSync',
+  syncConflictLog: 'options_settingConflictLog'
+};
+
+function settingName(key) {
+  return SETTING_NAME_KEYS[key] ? t(SETTING_NAME_KEYS[key]) : key;
 }
 
 function populatePrivacyKeys() {
@@ -1696,13 +1826,13 @@ function populatePrivacyKeys() {
   
   if (syncedKeysList) {
     syncedKeysList.innerHTML = privacyInfo.synced.keys
-      .map(key => `<li>${key}</li>`)
+      .map(key => `<li>${escapeHtmlForPatterns(settingName(key))}</li>`)
       .join('');
   }
   
   if (localKeysList) {
     localKeysList.innerHTML = privacyInfo.localOnly.keys
-      .map(key => `<li>${key}</li>`)
+      .map(key => `<li>${escapeHtmlForPatterns(settingName(key))}</li>`)
       .join('');
   }
 }
@@ -1710,9 +1840,9 @@ function populatePrivacyKeys() {
 async function handleForceSync() {
   const result = await SyncManager.forceSync();
   if (result.success) {
-    showStatusMessage('Synchronisierung erfolgreich.', 'success');
+    showStatusMessage(t('options_syncDone'), 'success');
   } else {
-    showStatusMessage('Synchronisierung fehlgeschlagen: ' + result.error, 'error');
+    showStatusMessage(t('options_syncFailed', [String(result.error)]), 'error');
   }
 }
 
@@ -1728,9 +1858,9 @@ async function handleExportSync() {
     a.click();
     
     URL.revokeObjectURL(url);
-    showStatusMessage('Einstellungen exportiert.', 'success');
+    showStatusMessage(t('options_exportDone'), 'success');
   } catch (error) {
-    showStatusMessage('Export fehlgeschlagen: ' + error.message, 'error');
+    showStatusMessage(t('options_exportFailed', [String(error.message)]), 'error');
   }
 }
 
@@ -1754,14 +1884,15 @@ async function handleImportSync() {
         await renderSlotDropdowns();
         await renderPresetSelector();
         await loadShortcuts();
+        await loadPrivacyPatterns();
         await refreshBackgroundSettings();
         
-        showStatusMessage(`${result.importedKeys.length} Einstellungen importiert.`, 'success');
+        showStatusMessage(t('options_importDone', [String(result.importedKeys.length)]), 'success');
       } else {
-        showStatusMessage('Import fehlgeschlagen: ' + result.error, 'error');
+        showStatusMessage(result.error === 'Invalid import data' ? t('options_importInvalid') : t('options_importFailed', [String(result.error)]), 'error');
       }
     } catch (error) {
-      showStatusMessage('Import fehlgeschlagen: Ungültiges Format.', 'error');
+      showStatusMessage(t('options_importInvalid'), 'error');
     }
   });
   

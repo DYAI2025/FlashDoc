@@ -14,6 +14,11 @@ import { chromium, servePages, createChecks, sleep, until } from './lib/browser.
 const { check, state } = createChecks();
 const site = await servePages({ '/p': '<!doctype html><title>P</title><p id="one">Nur kurz behalten</p>', '/q': '<!doctype html><title>Q</title>' });
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'flashdoc-profile-'));
+// A file stands where the folder should be: a real write failure.
+const downloads = path.join(profile, 'downloads');
+fs.mkdirSync(path.join(profile, 'Default')); fs.mkdirSync(downloads);
+fs.writeFileSync(path.join(downloads, 'blocked'), '');
+fs.writeFileSync(path.join(profile, 'Default', 'Preferences'), JSON.stringify({ download: { default_directory: downloads, prompt_for_download: false } }));
 const browser = spawn(process.env.FLASHDOC_CHROMIUM || chromium.executablePath(), [
   `--user-data-dir=${profile}`, '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check', '--no-sandbox', '--password-store=basic',
   '--disable-features=DisableLoadExtensionCommandLineSwitch', `--load-extension=${path.resolve(process.argv[2] || '.')}`, 'about:blank'
@@ -24,7 +29,7 @@ try {
   const client = await chromium.connectOverCDP('http://127.0.0.1:' + fs.readFileSync(portFile, 'utf8').split('\n')[0], { noDefaults: true });
   const [ctx] = client.contexts();
   const sw = await until(() => ctx.serviceWorkers().find((w) => w.url().endsWith('service-worker.js')), 'extension');
-  await sw.evaluate(async () => { await globalThis.__flashDoc.ready; await chrome.storage.sync.set({ folderPath: '../x/', privacyMode: 'off' }); await globalThis.__flashDoc.loadSettings(); });
+  await sw.evaluate(async () => { await globalThis.__flashDoc.ready; await chrome.storage.sync.set({ folderPath: 'blocked/', organizeByType: false, privacyMode: 'off' }); await globalThis.__flashDoc.loadSettings(); });
   const open = (url) => sw.evaluate(async (u) => (await chrome.tabs.create({ url: u, active: true })).id, url);
   const show = (id) => sw.evaluate((i) => chrome.tabs.update(i, { active: true }), id);
   // Everything below runs through the extension, not through page emulation.

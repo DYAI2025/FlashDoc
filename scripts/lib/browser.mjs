@@ -29,7 +29,7 @@ export function createChecks() {
     state,
     check(name, cond, detail = '') {
       if (cond) { state.passed++; console.log('  ✓ ' + name); }
-      else { state.failures++; console.error('  ✗ ' + name + ' ' + String(detail).slice(0, 500)); }
+      else { state.failures++; console.error('  ✗ ' + name + ' ' + String(detail).slice(0, process.env.FD_ALL ? 6000 : 500)); }
     }
   };
 }
@@ -58,6 +58,8 @@ export async function launchExtension(extDir, { lang = 'en-US', headless = true,
   beforeLaunch(downloadDir);
   const ctx = await chromium.launchPersistentContext(userDataDir, {
     channel: process.env.FLASHDOC_PW_CHANNEL || 'chromium',
+    // Without a UTF-8 locale Chrome on Linux refuses every file name with an umlaut.
+    env: { ...process.env, LC_ALL: 'C.UTF-8' },
     headless, ignoreDefaultArgs: ['--disable-extensions'],
     args: ['--enable-unsafe-extension-debugging', `--lang=${lang}`, ...args],
     ...(headless ? {} : { viewport: null })

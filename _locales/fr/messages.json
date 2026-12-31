@@ -132,15 +132,18 @@
     "description": "Status ready (FR)"
   },
   "popup_privacyBannerTitle": {
-    "message": "Mode Confidentialité Actif",
+    "message": "Mode confidentialité activé",
     "description": "Privacy (FR)"
+  },
+  "popup_privacyBannerSubtitle": {
+    "message": "Cliquez pour activer FlashDoc sur cette page"
   },
   "popup_activateBtn": {
     "message": "Activer",
     "description": "Activate (FR)"
   },
   "popup_totalFiles": {
-    "message": "Fichiers Totaux",
+    "message": "Total des fichiers",
     "description": "Total files (FR)"
   },
   "popup_todayLabel": {
@@ -148,19 +151,43 @@
     "description": "Today (FR)"
   },
   "popup_lastSaveLabel": {
-    "message": "Dernière Sauvegarde",
+    "message": "Dernière sauvegarde",
     "description": "Last save (FR)"
   },
+  "popup_syncTooltip": {
+    "message": "Synchronisation : vos paramètres sont partagés entre vos appareils"
+  },
+  "popup_syncSynced": {
+    "message": "Synchronisé"
+  },
+  "popup_syncSyncing": {
+    "message": "Synchronisation…"
+  },
+  "popup_syncOffline": {
+    "message": "Hors ligne"
+  },
+  "popup_syncError": {
+    "message": "Erreur de synchronisation"
+  },
   "popup_quickSaveTitle": {
-    "message": "Sauvegarde Rapide",
+    "message": "Sauvegarde rapide",
     "description": "Quick save (FR)"
+  },
+  "popup_lastActionTitle": {
+    "message": "Dernière action"
+  },
+  "popup_noRecentFiles": {
+    "message": "Aucun fichier récent"
+  },
+  "popup_repeatAction": {
+    "message": "Répéter"
   },
   "popup_shortcutsTitle": {
     "message": "Raccourcis",
     "description": "Shortcuts (FR)"
   },
   "popup_openFolder": {
-    "message": "Ouvrir Dossier",
+    "message": "Ouvrir le dossier",
     "description": "Open folder (FR)"
   },
   "popup_settings": {
@@ -175,6 +202,45 @@
     "message": "Jamais",
     "description": "Never (FR)"
   },
+  "popup_timeJustNow": {
+    "message": "à l’instant"
+  },
+  "popup_timeMinuteAgo": {
+    "message": "il y a 1 minute"
+  },
+  "popup_timeMinutesAgo": {
+    "message": "il y a $MINUTES$ minutes",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "popup_timeHourAgo": {
+    "message": "il y a 1 heure"
+  },
+  "popup_timeHoursAgo": {
+    "message": "il y a $HOURS$ heures",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "popup_timeDayAgo": {
+    "message": "il y a 1 jour"
+  },
+  "popup_timeDaysAgo": {
+    "message": "il y a $DAYS$ jours",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
   "options_pageTitle": {
     "message": "Préférences FlashDoc",
     "description": "Options (FR)"
@@ -182,6 +248,9 @@
   "options_subtitle": {
     "message": "Personnalisez le comportement de sauvegarde de FlashDoc.",
     "description": "Subtitle (FR)"
+  },
+  "options_versionLabel": {
+    "message": "Version"
   },
   "options_storageSection": {
     "message": "Stockage",
@@ -194,6 +263,9 @@
   "options_folderPathPlaceholder": {
     "message": "FlashDocs/",
     "description": "Folder path (FR)"
+  },
+  "options_folderPathHelp": {
+    "message": "Chemin relatif à votre dossier de téléchargement par défaut."
   },
   "options_namingPatternLabel": {
     "message": "Modèle de nom",
@@ -211,9 +283,21 @@
     "message": "Personnalisé",
     "description": "Custom (FR)"
   },
+  "options_customPatternLabel": {
+    "message": "Modèle de nom personnalisé"
+  },
+  "options_customPatternPlaceholder": {
+    "message": "fichier_{date}_{type}"
+  },
+  "options_tokensHelp": {
+    "message": "Variables disponibles : {date}, {time}, {type}, {title}, {localdate}, {localtime}. {date} et {time} sont en UTC."
+  },
   "options_livePreviewLabel": {
     "message": "Aperçu",
     "description": "Preview (FR)"
+  },
+  "options_previewHelp": {
+    "message": "Nom de votre prochain fichier (le format dépend du contenu)."
   },
   "options_organizeByTypeLabel": {
     "message": "Organiser par format",
@@ -223,6 +307,45 @@
     "message": "Appliquer",
     "description": "Apply (FR)"
   },
+  "options_syncSection": {
+    "message": "Synchronisation et appareils"
+  },
+  "options_syncSynced": {
+    "message": "Synchronisé"
+  },
+  "options_syncSyncing": {
+    "message": "Synchronisation…"
+  },
+  "options_syncOffline": {
+    "message": "Hors ligne"
+  },
+  "options_syncNever": {
+    "message": "Jamais synchronisé"
+  },
+  "options_syncNowBtn": {
+    "message": "Synchroniser"
+  },
+  "options_exportSyncBtn": {
+    "message": "Exporter"
+  },
+  "options_importSyncBtn": {
+    "message": "Importer"
+  },
+  "options_privacyInfoTitle": {
+    "message": "Qu’est-ce qui est synchronisé ?"
+  },
+  "options_privacySyncedTitle": {
+    "message": "Synchronisé entre vos appareils"
+  },
+  "options_privacySyncedDesc": {
+    "message": "Ces paramètres sont synchronisés avec vos autres appareils :"
+  },
+  "options_privacyLocalTitle": {
+    "message": "Stocké uniquement en local"
+  },
+  "options_privacyLocalDesc": {
+    "message": "Ces données restent sur cet appareil :"
+  },
   "options_captureSection": {
     "message": "Capture",
     "description": "Capture (FR)"
@@ -230,6 +353,15 @@
   "options_autoDetectLabel": {
     "message": "Détection intelligente",
     "description": "Auto detect (FR)"
+  },
+  "options_highlightLabel": {
+    "message": "Signaler le type détecté sur la page"
+  },
+  "options_selectionThresholdLabel": {
+    "message": "Longueur minimale de la sélection"
+  },
+  "options_charactersLabel": {
+    "message": "caractères"
   },
   "options_privacySection": {
     "message": "Confidentialité",
@@ -239,6 +371,21 @@
     "message": "Mode confidentialité",
     "description": "Privacy mode (FR)"
   },
+  "options_privacyHelp": {
+    "message": "Si cette option est activée, FlashDoc ne démarre que lorsque vous cliquez sur l’icône de l’extension ou utilisez un raccourci clavier. Aucun script ne s’exécute sur une page avant cela."
+  },
+  "options_privacyActive": {
+    "message": "Mode confidentialité activé"
+  },
+  "options_privacyStandard": {
+    "message": "Mode standard"
+  },
+  "options_privacyNoteActive": {
+    "message": "FlashDoc ne démarre sur aucune page de lui-même. Activez-le page par page depuis la fenêtre de l’extension ou avec un raccourci clavier."
+  },
+  "options_privacyNoteStandard": {
+    "message": "FlashDoc est actif sur toutes les pages dès que vous sélectionnez du texte."
+  },
   "options_interfaceSection": {
     "message": "Interface",
     "description": "Interface (FR)"
@@ -247,25 +394,82 @@
     "message": "Bouton flottant",
     "description": "Floating button (FR)"
   },
+  "options_buttonPositionLabel": {
+    "message": "Position du bouton"
+  },
+  "options_positionBottomRight": {
+    "message": "En bas à droite"
+  },
+  "options_positionBottomLeft": {
+    "message": "En bas à gauche"
+  },
+  "options_positionTopRight": {
+    "message": "En haut à droite"
+  },
+  "options_positionTopLeft": {
+    "message": "En haut à gauche"
+  },
+  "options_autoHideLabel": {
+    "message": "Masquer en cas d’inactivité"
+  },
+  "options_contextMenuLabel": {
+    "message": "Intégration au menu contextuel"
+  },
   "options_contextMenuSection": {
     "message": "Formats du menu contextuel",
     "description": "Context menu (FR)"
   },
+  "options_contextMenuHelp": {
+    "message": "Choisissez les formats proposés lorsque vous faites un clic droit sur du texte sélectionné."
+  },
+  "options_cornerBallSection": {
+    "message": "Bulle FlashDoc"
+  },
+  "options_cornerBallHelp": {
+    "message": "La bulle FlashDoc s’affiche dans un coin de la page. Vous pouvez la faire glisser ailleurs si elle vous gêne."
+  },
+  "options_cornerBallLabel": {
+    "message": "Afficher la bulle dans le coin"
+  },
   "options_feedbackSection": {
-    "message": "Commentaires",
+    "message": "Notifications et son",
     "description": "Feedback (FR)"
   },
   "options_notificationsLabel": {
-    "message": "Afficher notifications",
+    "message": "Afficher les notifications",
     "description": "Notifications (FR)"
   },
+  "options_soundLabel": {
+    "message": "Émettre un son de confirmation"
+  },
   "options_trackingSection": {
-    "message": "Suivi et Recommandations",
+    "message": "Suivi et recommandations",
     "description": "Tracking (FR)"
   },
+  "options_trackingHelp": {
+    "message": "Compte vos enregistrements et vous recommande des formats selon votre utilisation."
+  },
+  "options_trackFormatUsageLabel": {
+    "message": "Suivre l’utilisation des formats"
+  },
+  "options_trackAccuracyLabel": {
+    "message": "Suivre la précision de la détection"
+  },
+  "options_recommendationsLabel": {
+    "message": "Afficher les recommandations de format"
+  },
+  "options_recommendationsTitle": {
+    "message": "Recommandations disponibles"
+  },
+  "options_loadingRecommendations": {
+    "message": "Chargement des recommandations…"
+  },
   "options_resetDefaults": {
-    "message": "Tout Réinitialiser",
+    "message": "Tout réinitialiser",
     "description": "Reset (FR)"
+  },
+  "options_resetConfirm": {
+    "message": "Rétablir tous les paramètres par défaut ?"
   },
   "options_savedSuccess": {
     "message": "Enregistré",
@@ -275,167 +479,8 @@
     "message": "Échec de l'enregistrement",
     "description": "Save error (FR)"
   },
-  "commands_smartDesc": {
-    "message": "Sauvegarde intelligente",
-    "description": "Smart save (FR)"
-  },
-  "commands_txtDesc": {
-    "message": "Enregistrer en .txt",
-    "description": "Save as TXT (FR)"
-  },
-  "commands_mdDesc": {
-    "message": "Enregistrer en .md",
-    "description": "Save as MD (FR)"
-  },
-  "commands_pdfDesc": {
-    "message": "Enregistrer en PDF",
-    "description": "Save as PDF (FR)"
-  },
-  "actions_smart": {
-    "message": "Smart",
-    "description": "Smart (FR)"
-  },
-  "actions_text": {
-    "message": "Texte",
-    "description": "Text (FR)"
-  },
-  "actions_markdown": {
-    "message": "Markdown",
-    "description": "Markdown (FR)"
-  },
-  "actions_word": {
-    "message": "Word",
-    "description": "Word (FR)"
-  },
-  "actions_pdfAction": {
-    "message": "PDF",
-    "description": "PDF (FR)"
-  },
-  "actions_labelAction": {
-    "message": "Étiquette",
-    "description": "Label (FR)"
-  },
-  "actions_code": {
-    "message": "Code",
-    "description": "Code (FR)"
-  },
-  "actions_data": {
-    "message": "Données",
-    "description": "Data (FR)"
-  },
-  "status_preparing": {
-    "message": "Préparation de la sauvegarde...",
-    "description": "Preparing (FR)"
-  },
-  "status_noActiveTab": {
-    "message": "Aucun onglet actif",
-    "description": "No tab (FR)"
-  },
-  "status_selectText": {
-    "message": "Sélectionnez d'abord du texte",
-    "description": "Select text (FR)"
-  },
-  "status_savedAs": {
-    "message": "Enregistré en",
-    "description": "Saved as (FR)"
-  },
-  "status_activating": {
-    "message": "Activation...",
-    "description": "Activating (FR)"
-  },
-  "status_flashdocActivated": {
-    "message": "FlashDoc activé !",
-    "description": "Activated (FR)"
-  },
-  "slots_sectionTitle": {
-    "message": "Emplacements de Boutons",
-    "description": "Slots (FR)"
-  },
-  "slots_presetSection": {
-    "message": "Préréglages",
-    "description": "Presets (FR)"
-  },
-  "slots_selectPreset": {
-    "message": "— Choisir Préréglage —",
-    "description": "Select preset (FR)"
-  },
-  "slots_applyPreset": {
-    "message": "Appliquer",
-    "description": "Apply (FR)"
-  },
-  "slots_newPreset": {
-    "message": "+ Nouveau",
-    "description": "New (FR)"
-  },
-  "slots_savePreset": {
-    "message": "Enregistrer",
-    "description": "Save (FR)"
-  },
-  "slots_deletePreset": {
-    "message": "Supprimer",
-    "description": "Delete (FR)"
-  },
-  "slots_exportPreset": {
-    "message": "Exporter",
-    "description": "Export (FR)"
-  },
-  "slots_importPreset": {
-    "message": "Importer",
-    "description": "Import (FR)"
-  },
-  "slots_sharePreset": {
-    "message": "Partager",
-    "description": "Share (FR)"
-  },
-  "slots_cancelBtn": {
-    "message": "Annuler",
-    "description": "Cancel (FR)"
-  },
-  "slots_confirmImport": {
-    "message": "Importer",
-    "description": "Import (FR)"
-  },
-  "slots_closeBtn": {
-    "message": "Fermer",
-    "description": "Close (FR)"
-  },
-  "slots_copyBtn": {
-    "message": "Copier",
-    "description": "Copy (FR)"
-  },
-  "shortcuts_sectionTitle": {
-    "message": "Raccourcis de Préfixe",
-    "description": "Shortcuts (FR)"
-  },
-  "shortcuts_addBtn": {
-    "message": "Ajouter",
-    "description": "Add (FR)"
-  },
-  "shortcuts_deleteBtn": {
-    "message": "Supprimer",
-    "description": "Delete (FR)"
-  },
-  "recommendations_mostUsedFormat": {
-    "message": "Format le Plus Utilisé: $format$",
-    "description": "Most used (FR)",
-    "placeholders": {
-      "format": {
-        "content": "$1"
-      }
-    }
-  },
-  "recommendations_detectionAccuracy": {
-    "message": "Précision de Détection: $percentage$%",
-    "description": "Accuracy (FR)",
-    "placeholders": {
-      "percentage": {
-        "content": "$1"
-      }
-    }
-  },
-  "rtl_warning": {
-    "message": "Support RTL : Hébreu et arabe pris en charge.",
-    "description": "RTL notice (FR)"
+  "options_loadError": {
+    "message": "Impossible de charger les paramètres enregistrés."
   },
   "contextMenu_autoLabel": {
     "message": "Détection automatique intelligente",
@@ -581,6 +626,355 @@
     "message": "Choisir dossier et nom à chaque fois",
     "description": "Save as description (FR)"
   },
+  "commands_smartDesc": {
+    "message": "Sauvegarde intelligente",
+    "description": "Smart save (FR)"
+  },
+  "commands_txtDesc": {
+    "message": "Enregistrer en .txt",
+    "description": "Save as TXT (FR)"
+  },
+  "commands_mdDesc": {
+    "message": "Enregistrer en .md",
+    "description": "Save as MD (FR)"
+  },
+  "commands_pdfDesc": {
+    "message": "Enregistrer en PDF",
+    "description": "Save as PDF (FR)"
+  },
+  "actions_smart": {
+    "message": "Auto",
+    "description": "Smart (FR)"
+  },
+  "actions_smartDesc": {
+    "message": "Détection auto"
+  },
+  "actions_text": {
+    "message": "Texte",
+    "description": "Text (FR)"
+  },
+  "actions_textDesc": {
+    "message": "Fichier .txt"
+  },
+  "actions_markdown": {
+    "message": "Markdown",
+    "description": "Markdown (FR)"
+  },
+  "actions_markdownDesc": {
+    "message": "Fichier .md"
+  },
+  "actions_word": {
+    "message": "Word",
+    "description": "Word (FR)"
+  },
+  "actions_wordDesc": {
+    "message": "Fichier .docx"
+  },
+  "actions_pdfAction": {
+    "message": "PDF",
+    "description": "PDF (FR)"
+  },
+  "actions_pdfActionDesc": {
+    "message": "Document"
+  },
+  "actions_labelAction": {
+    "message": "Étiquette",
+    "description": "Label (FR)"
+  },
+  "actions_labelDesc": {
+    "message": "89×28 mm"
+  },
+  "actions_code": {
+    "message": "Code",
+    "description": "Code (FR)"
+  },
+  "actions_codeDesc": {
+    "message": "Détection auto"
+  },
+  "actions_data": {
+    "message": "Données",
+    "description": "Data (FR)"
+  },
+  "actions_dataDesc": {
+    "message": "CSV/JSON"
+  },
+  "status_preparing": {
+    "message": "Préparation de la sauvegarde...",
+    "description": "Preparing (FR)"
+  },
+  "status_noActiveTab": {
+    "message": "Aucun onglet actif",
+    "description": "No tab (FR)"
+  },
+  "status_cannotAccess": {
+    "message": "Impossible d’accéder à cette page. Essayez un autre onglet."
+  },
+  "status_selectText": {
+    "message": "Sélectionnez d'abord du texte",
+    "description": "Select text (FR)"
+  },
+  "status_savingPageSource": {
+    "message": "Enregistrement du code source…"
+  },
+  "status_pageSourceSaved": {
+    "message": "Code source de la page enregistré"
+  },
+  "status_savedAs": {
+    "message": "Enregistré en",
+    "description": "Saved as (FR)"
+  },
+  "status_activating": {
+    "message": "Activation...",
+    "description": "Activating (FR)"
+  },
+  "status_flashdocActivated": {
+    "message": "FlashDoc activé !",
+    "description": "Activated (FR)"
+  },
+  "status_activeStatus": {
+    "message": "Actif"
+  },
+  "status_retryStatus": {
+    "message": "Réessayer"
+  },
+  "status_noActionToRepeat": {
+    "message": "Aucune action à répéter"
+  },
+  "status_repeating": {
+    "message": "Répétition"
+  },
+  "status_repeatFailed": {
+    "message": "Échec de la répétition"
+  },
+  "status_serviceWorkerUnavailable": {
+    "message": "Service worker indisponible. Veuillez réessayer."
+  },
+  "slots_sectionTitle": {
+    "message": "Emplacements de boutons",
+    "description": "Slots (FR)"
+  },
+  "slots_help": {
+    "message": "Configurez les 5 boutons qui s’affichent lorsque vous sélectionnez du texte."
+  },
+  "slots_presetSection": {
+    "message": "Préréglages",
+    "description": "Presets (FR)"
+  },
+  "slots_presetHelp": {
+    "message": "Enregistrez vos configurations d’emplacements comme préréglages et passez rapidement de l’une à l’autre."
+  },
+  "slots_activeIndicator": {
+    "message": "Actif :"
+  },
+  "slots_noneActive": {
+    "message": "Aucun"
+  },
+  "slots_selectPreset": {
+    "message": "— Choisir un préréglage —",
+    "description": "Select preset (FR)"
+  },
+  "slots_applyPreset": {
+    "message": "Appliquer",
+    "description": "Apply (FR)"
+  },
+  "slots_newPreset": {
+    "message": "+ Nouveau",
+    "description": "New (FR)"
+  },
+  "slots_savePreset": {
+    "message": "Enregistrer",
+    "description": "Save (FR)"
+  },
+  "slots_deletePreset": {
+    "message": "Supprimer",
+    "description": "Delete (FR)"
+  },
+  "slots_exportPreset": {
+    "message": "Exporter",
+    "description": "Export (FR)"
+  },
+  "slots_importPreset": {
+    "message": "Importer",
+    "description": "Import (FR)"
+  },
+  "slots_sharePreset": {
+    "message": "Partager",
+    "description": "Share (FR)"
+  },
+  "slots_presetCount": {
+    "message": "$used$/$max$ préréglages",
+    "placeholders": {
+      "used": {
+        "content": "$1"
+      },
+      "max": {
+        "content": "$2"
+      }
+    }
+  },
+  "slots_importTitle": {
+    "message": "Importer un préréglage"
+  },
+  "slots_importPlaceholder": {
+    "message": "Collez ici le JSON du préréglage FlashDoc…"
+  },
+  "slots_cancelBtn": {
+    "message": "Annuler",
+    "description": "Cancel (FR)"
+  },
+  "slots_confirmImport": {
+    "message": "Importer",
+    "description": "Import (FR)"
+  },
+  "slots_exportTitle": {
+    "message": "Exporter le préréglage"
+  },
+  "slots_closeBtn": {
+    "message": "Fermer",
+    "description": "Close (FR)"
+  },
+  "slots_copyBtn": {
+    "message": "Copier",
+    "description": "Copy (FR)"
+  },
+  "shortcuts_sectionTitle": {
+    "message": "Raccourcis avec préfixe",
+    "description": "Shortcuts (FR)"
+  },
+  "shortcuts_help": {
+    "message": "Créez des combinaisons d’enregistrement rapide. Exemple : « Design » + « .md » = enregistre sous « Design_save.md »"
+  },
+  "shortcuts_namePlaceholder": {
+    "message": "Saisissez un préfixe (p. ex. Design)"
+  },
+  "shortcuts_addBtn": {
+    "message": "Ajouter",
+    "description": "Add (FR)"
+  },
+  "shortcuts_emptyState": {
+    "message": "Aucun raccourci pour l’instant"
+  },
+  "shortcuts_shortcutCount": {
+    "message": "$used$/$max$ raccourcis",
+    "placeholders": {
+      "used": {
+        "content": "$1"
+      },
+      "max": {
+        "content": "$2"
+      }
+    }
+  },
+  "shortcuts_deleteBtn": {
+    "message": "Supprimer",
+    "description": "Delete (FR)"
+  },
+  "shortcuts_errorNoName": {
+    "message": "Saisissez un préfixe."
+  },
+  "shortcuts_errorMaxReached": {
+    "message": "Vous pouvez créer $max$ raccourcis au maximum.",
+    "placeholders": {
+      "max": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcuts_errorDuplicate": {
+    "message": "Ce raccourci existe déjà."
+  },
+  "shortcuts_addedSuccess": {
+    "message": "« $name$_save.$format$ » ajouté",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "format": {
+        "content": "$2"
+      }
+    }
+  },
+  "shortcuts_deletedSuccess": {
+    "message": "Raccourci supprimé."
+  },
+  "recommendations_loading": {
+    "message": "Chargement des recommandations…"
+  },
+  "recommendations_mostUsedFormat": {
+    "message": "Format le plus utilisé : $format$",
+    "description": "Most used (FR)",
+    "placeholders": {
+      "format": {
+        "content": "$1"
+      }
+    }
+  },
+  "recommendations_mostUsedCount": {
+    "message": "Fichiers enregistrés dans ce format : $count$ ($percentage$ % du total)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "percentage": {
+        "content": "$2"
+      }
+    }
+  },
+  "recommendations_smartDetectionEnabled": {
+    "message": "Détection intelligente activée"
+  },
+  "recommendations_detectionAccuracy": {
+    "message": "Précision de la détection : $percentage$ %",
+    "description": "Accuracy (FR)",
+    "placeholders": {
+      "percentage": {
+        "content": "$1"
+      }
+    }
+  },
+  "recommendations_detectionDetails": {
+    "message": "Détections automatiques correctes : $correct$ sur $total$",
+    "placeholders": {
+      "correct": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "recommendations_newFeatures": {
+    "message": "Nouveaux formats détectés"
+  },
+  "recommendations_newFeaturesDesc": {
+    "message": "FlashDoc reconnaît désormais TypeScript, XML, SQL, les scripts shell et d’autres formats."
+  },
+  "recommendations_tryNewFormats": {
+    "message": "Essayez de nouveaux formats"
+  },
+  "recommendations_exploreFormats": {
+    "message": "Découvrez ces nouveaux formats : $formats$",
+    "placeholders": {
+      "formats": {
+        "content": "$1"
+      }
+    }
+  },
+  "recommendations_filesSaved": {
+    "message": "Fichiers enregistrés : $count$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "recommendations_keepSaving": {
+    "message": "Continuez à utiliser FlashDoc pour obtenir de meilleures recommandations."
+  },
+  "rtl_warning": {
+    "message": "Support RTL : Hébreu et arabe pris en charge.",
+    "description": "RTL notice (FR)"
+  },
   "contextMenu_html_documentLabel": {
     "message": "Document HTML (.html)",
     "description": "Format name: HTML reading document"
@@ -634,5 +1028,506 @@
   "feedback_document": {
     "message": "Enregistrer en document JSON",
     "description": "Button: save the selection as structured JSON document"
+  },
+  "content_auto": {
+    "message": "Auto"
+  },
+  "content_chooseFormat": {
+    "message": "Changer de format, actuellement $FORMAT$",
+    "placeholders": {
+      "format": {
+        "content": "$1",
+        "example": "MD"
+      }
+    }
+  },
+  "content_filesSaved": {
+    "message": "Fichiers enregistrés : $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "content_openMenu": {
+    "message": "Ouvrir le menu FlashDoc"
+  },
+  "content_pinPosition": {
+    "message": "Fixer la position"
+  },
+  "content_saveAsFormat": {
+    "message": "Enregistrer au format $FORMAT$",
+    "placeholders": {
+      "format": {
+        "content": "$1",
+        "example": "Markdown"
+      }
+    }
+  },
+  "content_saveCharacters": {
+    "message": "Enregistrer $COUNT$ caractères",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "120"
+      }
+    }
+  },
+  "content_slotEmpty": {
+    "message": "Non configuré"
+  },
+  "popup_activationFailed": {
+    "message": "Échec de l’activation"
+  },
+  "popup_privacyAlwaysOn": {
+    "message": "Toujours activé : FlashDoc est en pause sur toutes les pages"
+  },
+  "popup_privacySmartMatch": {
+    "message": "Modèle correspondant : $PATTERN$",
+    "placeholders": {
+      "pattern": {
+        "content": "$1",
+        "example": "*bank*"
+      }
+    }
+  },
+  "popup_repeatingFormat": {
+    "message": "Répétition : $FORMAT$…",
+    "placeholders": {
+      "format": {
+        "content": "$1",
+        "example": "PDF"
+      }
+    }
+  },
+  "popup_savedTime": {
+    "message": "Enregistré : $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "5 minutes ago"
+      }
+    }
+  },
+  "options_resetDone": {
+    "message": "Tous les paramètres ont été réinitialisés."
+  },
+  "options_privacyIntro": {
+    "message": "Choisissez quand FlashDoc s’exécute sur les pages web. L’icône et la fenêtre de l’extension restent toujours disponibles."
+  },
+  "options_privacyModeName": {
+    "message": "Mode confidentialité"
+  },
+  "options_privacyOptionOff": {
+    "message": "Toujours désactivé — FlashDoc s’exécute sur toutes les pages"
+  },
+  "options_privacyOptionOn": {
+    "message": "Toujours activé — FlashDoc ne s’exécute que si vous l’activez"
+  },
+  "options_privacyOptionSmart": {
+    "message": "Intelligent — selon des modèles d’URL"
+  },
+  "options_privacyStatusOff": {
+    "message": "Mode confidentialité : désactivé"
+  },
+  "options_privacyStatusOn": {
+    "message": "Mode confidentialité : toujours activé"
+  },
+  "options_privacyStatusSmart": {
+    "message": "Mode confidentialité : intelligent"
+  },
+  "options_privacyNoteSmart": {
+    "message": "FlashDoc ne démarre pas sur les pages qui correspondent à vos modèles d’URL ci-dessous. Il fonctionne normalement sur toutes les autres pages."
+  },
+  "options_patternsTitle": {
+    "message": "Modèles d’URL"
+  },
+  "options_patternsHelp": {
+    "message": "FlashDoc ne démarre pas de lui-même sur les pages qui correspondent à ces modèles. Utilisez * comme caractère générique. La fenêtre de l’extension et les raccourcis clavier y restent utilisables."
+  },
+  "options_patternInputLabel": {
+    "message": "Nouveau modèle d’URL"
+  },
+  "options_patternPlaceholder": {
+    "message": "p. ex. *://banking.example.com/* ou *://*.internal.corp/*"
+  },
+  "options_patternQuickAdd": {
+    "message": "Ajout rapide :"
+  },
+  "options_patternPresetBanking": {
+    "message": "Banques"
+  },
+  "options_patternsEmpty": {
+    "message": "Aucun modèle d’URL pour l’instant. Ajoutez-en un ci-dessus."
+  },
+  "options_patternCount": {
+    "message": "$USED$/$MAX$ modèles",
+    "placeholders": {
+      "used": {
+        "content": "$1",
+        "example": "3"
+      },
+      "max": {
+        "content": "$2",
+        "example": "20"
+      }
+    }
+  },
+  "options_patternDeleteLabel": {
+    "message": "Supprimer le modèle $PATTERN$",
+    "placeholders": {
+      "pattern": {
+        "content": "$1",
+        "example": "*://mail.google.com/*"
+      }
+    }
+  },
+  "options_patternErrorEmpty": {
+    "message": "Saisissez un modèle d’URL."
+  },
+  "options_patternErrorTooLong": {
+    "message": "Le modèle est trop long. Maximum : $MAX$ caractères.",
+    "placeholders": {
+      "max": {
+        "content": "$1",
+        "example": "200"
+      }
+    }
+  },
+  "options_patternErrorProtocol": {
+    "message": "Le modèle doit commencer par *://, https:// ou http://."
+  },
+  "options_patternErrorHost": {
+    "message": "Le modèle doit contenir un nom d’hôte, par exemple *://*.example.com/*."
+  },
+  "options_patternErrorTooBroad": {
+    "message": "Ce modèle correspond à toutes les pages. Précisez-le."
+  },
+  "options_patternMaxReached": {
+    "message": "Vous pouvez ajouter $MAX$ modèles au maximum.",
+    "placeholders": {
+      "max": {
+        "content": "$1",
+        "example": "20"
+      }
+    }
+  },
+  "options_patternDuplicate": {
+    "message": "Ce modèle existe déjà."
+  },
+  "options_patternAdded": {
+    "message": "Modèle ajouté : $PATTERN$",
+    "placeholders": {
+      "pattern": {
+        "content": "$1",
+        "example": "*://mail.google.com/*"
+      }
+    }
+  },
+  "options_patternRemoved": {
+    "message": "Modèle supprimé : $PATTERN$",
+    "placeholders": {
+      "pattern": {
+        "content": "$1",
+        "example": "*://mail.google.com/*"
+      }
+    }
+  },
+  "options_patternTestTitle": {
+    "message": "Tester une URL"
+  },
+  "options_patternTestHelp": {
+    "message": "Vérifiez si vos modèles bloquent une URL."
+  },
+  "options_patternTestPlaceholder": {
+    "message": "p. ex. https://banking.example.com/dashboard"
+  },
+  "options_patternTestBtn": {
+    "message": "Tester"
+  },
+  "options_patternResultBlocked": {
+    "message": "Bloquée"
+  },
+  "options_patternResultBlockedBy": {
+    "message": "correspond au modèle"
+  },
+  "options_patternResultAllowed": {
+    "message": "Autorisée"
+  },
+  "options_patternResultNoMatch": {
+    "message": "aucun modèle ne correspond à cette URL."
+  },
+  "options_shortcutNameLabel": {
+    "message": "Préfixe"
+  },
+  "options_shortcutFormatLabel": {
+    "message": "Format"
+  },
+  "options_shortcutDeleteLabel": {
+    "message": "Supprimer le raccourci $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Design_save.md"
+      }
+    }
+  },
+  "options_slotLabel": {
+    "message": "Emplacement $NUMBER$",
+    "placeholders": {
+      "number": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_slotEmpty": {
+    "message": "Vide"
+  },
+  "options_slotWarningShortcut": {
+    "message": "Cet emplacement est vide, car son raccourci a été supprimé."
+  },
+  "options_slotWarningFormat": {
+    "message": "Cet emplacement est vide, car son format n’est pas pris en charge."
+  },
+  "options_slotWarningInvalid": {
+    "message": "Cet emplacement est vide, car son réglage n’a pas pu être lu."
+  },
+  "options_slotsSaved": {
+    "message": "Emplacements enregistrés."
+  },
+  "options_presetChooseFirst": {
+    "message": "Choisissez d’abord un préréglage."
+  },
+  "options_presetActivated": {
+    "message": "Préréglage « $NAME$ » activé.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetDeactivated": {
+    "message": "Préréglage désactivé."
+  },
+  "options_presetNotFound": {
+    "message": "Préréglage introuvable. Rechargez cette page."
+  },
+  "options_presetApplyError": {
+    "message": "Impossible d’appliquer le préréglage."
+  },
+  "options_presetSaveChoose": {
+    "message": "Choisissez un préréglage à remplacer ou créez-en un nouveau."
+  },
+  "options_presetSaveConfirm": {
+    "message": "Enregistrer les emplacements actuels dans « $NAME$ » ?",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetSaved": {
+    "message": "Préréglage « $NAME$ » enregistré.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetSaveError": {
+    "message": "Impossible d’enregistrer le préréglage."
+  },
+  "options_presetDeleteChoose": {
+    "message": "Choisissez un préréglage à supprimer."
+  },
+  "options_presetDeleteConfirm": {
+    "message": "Supprimer le préréglage « $NAME$ » ?",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetDeleted": {
+    "message": "Préréglage « $NAME$ » supprimé.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetDeleteError": {
+    "message": "Impossible de supprimer le préréglage."
+  },
+  "options_presetMaxReached": {
+    "message": "Vous pouvez créer $MAX$ préréglages au maximum.",
+    "placeholders": {
+      "max": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "options_presetNamePrompt": {
+    "message": "Nom du préréglage :"
+  },
+  "options_presetDefaultName": {
+    "message": "Préréglage $NUMBER$",
+    "placeholders": {
+      "number": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_presetCreated": {
+    "message": "Préréglage « $NAME$ » créé et activé.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetCreateError": {
+    "message": "Impossible de créer le préréglage."
+  },
+  "options_syncDone": {
+    "message": "Synchronisation terminée."
+  },
+  "options_syncFailed": {
+    "message": "Échec de la synchronisation : $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "options_exportDone": {
+    "message": "Paramètres exportés."
+  },
+  "options_exportFailed": {
+    "message": "Échec de l’exportation : $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Storage unavailable"
+      }
+    }
+  },
+  "options_importDone": {
+    "message": "Paramètres importés : $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_importFailed": {
+    "message": "Échec de l’importation : $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "options_importInvalid": {
+    "message": "Échec de l’importation : ce fichier n’est pas un fichier de paramètres FlashDoc."
+  },
+  "options_settingActivePreset": {
+    "message": "Préréglage actif"
+  },
+  "options_settingStats": {
+    "message": "Statistiques sur les fichiers enregistrés"
+  },
+  "options_settingFormatUsage": {
+    "message": "Utilisation des formats"
+  },
+  "options_settingDetectionAccuracy": {
+    "message": "Précision de la détection"
+  },
+  "options_settingLastSync": {
+    "message": "Heure de la dernière synchronisation"
+  },
+  "options_settingConflictLog": {
+    "message": "Journal des conflits de synchronisation"
+  },
+  "locale_code": {
+    "message": "fr",
+    "description": "Language of this file, as HTML lang value"
+  },
+  "exportSource": {
+    "message": "Source"
+  },
+  "menu_saveAs": {
+    "message": "Enregistrer au format $FORMAT$",
+    "placeholders": {
+      "FORMAT": {
+        "content": "$1"
+      }
+    }
+  },
+  "feedback_sourceSkipped": {
+    "message": "Ce format ne peut pas contenir la source ; elle n’a donc pas été ajoutée."
+  },
+  "options_patternTitle": {
+    "message": "Date, heure et titre"
+  },
+  "options_previewTitle": {
+    "message": "Exemple de titre"
+  },
+  "options_sourceSection": {
+    "message": "Source"
+  },
+  "options_sourceIntro": {
+    "message": "FlashDoc peut indiquer d’où vient une sélection : titre de la page, adresse, site web et heure. Les données de connexion, les paramètres et les ancres sont d’abord retirés de l’adresse."
+  },
+  "options_sourcePolicyLabel": {
+    "message": "Ajouter la source"
+  },
+  "options_sourceNever": {
+    "message": "Jamais"
+  },
+  "options_sourceExplicit": {
+    "message": "Uniquement pour les raccourcis avec source"
+  },
+  "options_sourceAlways": {
+    "message": "Toujours"
+  },
+  "options_sourceInCodeLabel": {
+    "message": "Écrire la source en commentaire dans les fichiers de code"
+  },
+  "options_sourceFormatsHelp": {
+    "message": "Les documents et les fichiers texte reçoivent un bloc dédié à la source. Les données JSON, le CSV et le code source HTML sont enregistrés sans elle."
+  },
+  "options_shortcutSourceLabel": {
+    "message": "Avec la source"
+  },
+  "options_presetCopied": {
+    "message": "Préréglage copié dans le presse-papiers."
+  },
+  "options_presetCopyError": {
+    "message": "Échec de la copie. Sélectionnez le texte et copiez-le vous-même."
+  },
+  "options_presetImportInvalid": {
+    "message": "Ce n’est pas un préréglage FlashDoc."
+  },
+  "options_presetImported": {
+    "message": "Préréglage « $NAME$ » importé.",
+    "placeholders": {
+      "NAME": {
+        "content": "$1"
+      }
+    }
   }
 }

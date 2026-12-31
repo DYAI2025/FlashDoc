@@ -24,7 +24,7 @@
   --bg-elevated: #0F1F1A;
   --card: rgba(30, 92, 74, 0.15);
   --text: #E8F5F1;
-  --text-muted: #6B8F82;
+  --text-muted: #8FB0A5;
   --border: rgba(30, 92, 74, 0.35);
 
   /* Gradients */
@@ -49,6 +49,16 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Visible keyboard focus */
+:focus-visible {
+  outline: 2px solid var(--primary-gold);
+  outline-offset: 2px;
+}
+
+.recent-item:focus-visible {
+  outline-offset: -2px; /* the list clips anything outside */
 }
 
 /* Reset */
@@ -100,6 +110,8 @@ body::after {
 /* Header */
 .header {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 24px;
@@ -114,6 +126,7 @@ body::after {
 }
 
 .logo-icon {
+  flex-shrink: 0;
   width: 48px;
   height: 48px;
   background: var(--gradient-primary);
@@ -149,7 +162,7 @@ body::after {
 .logo-text h1 {
   font-size: 24px;
   font-weight: 700;
-  background: linear-gradient(135deg, var(--primary-green-light) 0%, var(--primary-gold) 100%);
+  background: linear-gradient(135deg, #6CC5A8 0%, var(--primary-gold) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -406,7 +419,6 @@ body::after {
 .action-desc {
   font-size: 10px;
   color: var(--text-muted);
-  opacity: 0.8;
 }
 
 /* Recent Files */
@@ -441,8 +453,12 @@ body::after {
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 100%;
   padding: 10px;
   margin-bottom: 4px;
+  color: inherit;
+  font: inherit;
+  text-align: start;
   background: var(--card);
   border-radius: var(--radius);
   cursor: pointer;
@@ -513,7 +529,6 @@ body::after {
 .empty-state {
   text-align: center;
   padding: 20px;
-  opacity: 0.5;
 }
 
 .empty-icon {
@@ -534,7 +549,6 @@ body::after {
 
 .shortcut-list {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
   gap: 8px;
 }
 
@@ -555,7 +569,12 @@ body::after {
   border-color: var(--primary-green-light);
 }
 
+.shortcut[hidden] {
+  display: none;
+}
+
 kbd {
+  white-space: nowrap;
   padding: 2px 6px;
   background: var(--primary-green);
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -642,7 +661,7 @@ kbd {
 .action-card:nth-child(6) { animation-delay: 0.5s; }
 
 /* Loading State */
-.loading {
+.loading:not(button) {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -730,9 +749,7 @@ kbd {
   font-size: 10px;
   color: var(--text-muted);
   max-width: 180px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .activate-btn {

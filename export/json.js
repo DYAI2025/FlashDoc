@@ -63,7 +63,7 @@
     return out.join('') + '\n';
   }
 
-  const renderDocument = (document) => JSON.stringify({ schemaVersion: document.schemaVersion, blocks: document.blocks }, null, 2) + '\n';
+  const renderDocument = (document) => JSON.stringify({ schemaVersion: document.schemaVersion, ...(document.source ? { source: document.source } : {}), blocks: document.blocks }, null, 2) + '\n';
 
   globalThis.FlashDocJson = Object.freeze({ formatData, renderDocument });
 })();

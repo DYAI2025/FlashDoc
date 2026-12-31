@@ -12,7 +12,7 @@
   <main class="options-container">
     <header class="options-header">
       <div class="options-title">
-        <span class="logo">⚡</span>
+        <span class="logo" aria-hidden="true">⚡</span>
         <div>
           <h1>__MSG_options_pageTitle__</h1>
           <p class="subtitle">__MSG_options_subtitle__</p>
@@ -33,6 +33,7 @@
           <label for="namingPattern">__MSG_options_namingPatternLabel__</label>
           <select id="namingPattern" name="namingPattern">
             <option value="timestamp">__MSG_options_patternTimestamp__</option>
+            <option value="title">__MSG_options_patternTitle__</option>
             <option value="firstline">__MSG_options_patternFirstline__</option>
             <option value="custom">__MSG_options_patternCustom__</option>
           </select>
@@ -45,11 +46,11 @@
 
         <!-- Live Filename Preview -->
         <div class="field" id="filename-preview-row">
-          <label>__MSG_options_livePreviewLabel__</label>
-          <div class="filename-preview" id="filename-preview">
-            <span class="preview-folder" id="preview-folder">FlashDocs/</span>
-            <span class="preview-filename" id="preview-filename">flashdoc_2026-01-05_1423</span>
-            <span class="preview-ext" id="preview-ext">.md</span>
+          <label id="filename-preview-label">__MSG_options_livePreviewLabel__</label>
+          <div class="filename-preview" id="filename-preview" role="group" aria-labelledby="filename-preview-label">
+            <span class="preview-folder" id="preview-folder"></span>
+            <span class="preview-filename" id="preview-filename"></span>
+            <span class="preview-ext" id="preview-ext"></span>
           </div>
           <p class="help">__MSG_options_previewHelp__</p>
         </div>
@@ -66,13 +67,37 @@
         </div>
       </section>
 
+      <section class="options-card">
+        <h2>__MSG_options_sourceSection__</h2>
+        <p class="help">__MSG_options_sourceIntro__</p>
+        <div class="field">
+          <label for="sourcePolicy">__MSG_options_sourcePolicyLabel__</label>
+          <select id="sourcePolicy" name="sourcePolicy">
+            <option value="never">__MSG_options_sourceNever__</option>
+            <option value="explicit">__MSG_options_sourceExplicit__</option>
+            <option value="always">__MSG_options_sourceAlways__</option>
+          </select>
+        </div>
+        <div class="toggle">
+          <label for="sourceInCode">__MSG_options_sourceInCodeLabel__</label>
+          <label class="switch">
+            <input id="sourceInCode" name="sourceInCode" type="checkbox">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <p class="help">__MSG_options_sourceFormatsHelp__</p>
+        <div class="section-actions">
+          <button type="button" class="btn primary small" data-save-section="source">__MSG_options_applyBtn__</button>
+        </div>
+      </section>
+
       <!-- Sync & Datenschutz Sektion -->
       <section class="options-card">
         <h2>__MSG_options_syncSection__</h2>
         <div class="sync-status-panel">
           <div class="sync-indicator-display" id="sync-status-display">
             <span class="sync-badge synced" id="sync-badge">
-              <span class="sync-icon">🔄</span>
+              <span class="sync-icon" aria-hidden="true">🔄</span>
               <span class="sync-label" id="sync-label">__MSG_options_syncSynced__</span>
             </span>
             <span class="sync-time" id="sync-time">__MSG_options_syncNever__</span>
@@ -87,14 +112,14 @@
         <div class="privacy-info-panel">
           <h3>__MSG_options_privacyInfoTitle__</h3>
           <div class="privacy-section">
-            <h4>✅ __MSG_options_privacySyncedTitle__</h4>
+            <h4><span aria-hidden="true">✅</span> __MSG_options_privacySyncedTitle__</h4>
             <p class="privacy-desc">__MSG_options_privacySyncedDesc__</p>
             <ul class="privacy-keys" id="synced-keys-list">
               <!-- Wird durch JS gefüllt -->
             </ul>
           </div>
           <div class="privacy-section">
-            <h4>💾 __MSG_options_privacyLocalTitle__</h4>
+            <h4><span aria-hidden="true">💾</span> __MSG_options_privacyLocalTitle__</h4>
             <p class="privacy-desc">__MSG_options_privacyLocalDesc__</p>
             <ul class="privacy-keys" id="local-keys-list">
               <!-- Wird durch JS gefüllt -->
@@ -132,33 +157,33 @@
       </section>
 
       <section class="options-card">
-        <h2>Privacy</h2>
-        <p class="help privacy-help">Control when FlashDoc content scripts run on pages. In split-mode, the extension icon and popup remain accessible &mdash; only page-level scripts are controlled.</p>
+        <h2>__MSG_options_privacySection__</h2>
+        <p class="help privacy-help">__MSG_options_privacyIntro__</p>
 
         <div class="field">
-          <label for="privacyMode">Privacy mode</label>
+          <label for="privacyMode">__MSG_options_privacyModeName__</label>
           <select id="privacyMode" name="privacyMode">
-            <option value="off">Always Off &mdash; Scripts active on all pages</option>
-            <option value="on">Always On &mdash; Scripts only on explicit click</option>
-            <option value="smart">Smart &mdash; Based on URL patterns</option>
+            <option value="off">__MSG_options_privacyOptionOff__</option>
+            <option value="on">__MSG_options_privacyOptionOn__</option>
+            <option value="smart">__MSG_options_privacyOptionSmart__</option>
           </select>
         </div>
 
-        <div class="privacy-status" id="privacy-status"></div>
+        <div class="privacy-status" id="privacy-status" role="status"></div>
 
         <!-- URL Pattern Manager (visible only in Smart mode) -->
         <div class="privacy-patterns-section hidden" id="privacy-patterns-section">
-          <h3>URL Patterns</h3>
-          <p class="help">Add URL patterns where FlashDoc scripts should <strong>not</strong> auto-load. Supports wildcards (<code>*</code>). The extension popup and keyboard shortcuts still work &mdash; scripts load on explicit activation.</p>
+          <h3>__MSG_options_patternsTitle__</h3>
+          <p class="help">__MSG_options_patternsHelp__</p>
 
           <div class="pattern-add-form">
-            <input type="text" id="new-pattern-input" placeholder="e.g. *://banking.example.com/* or *://*.internal.corp/*" maxlength="200">
-            <button type="button" class="btn primary small" id="add-pattern-btn">Add</button>
+            <input type="text" id="new-pattern-input" aria-label="__MSG_options_patternInputLabel__" placeholder="__MSG_options_patternPlaceholder__" maxlength="200">
+            <button type="button" class="btn primary small" id="add-pattern-btn">__MSG_shortcuts_addBtn__</button>
           </div>
 
-          <div class="pattern-presets">
-            <span class="preset-label">Quick add:</span>
-            <button type="button" class="btn secondary tiny pattern-preset" data-pattern="*://*.bank.*/*">Banking</button>
+          <div class="pattern-presets" role="group" aria-labelledby="pattern-presets-label">
+            <span class="preset-label" id="pattern-presets-label">__MSG_options_patternQuickAdd__</span>
+            <button type="button" class="btn secondary tiny pattern-preset" data-pattern="*://*.bank.*/*">__MSG_options_patternPresetBanking__</button>
             <button type="button" class="btn secondary tiny pattern-preset" data-pattern="*://mail.google.com/*">Gmail</button>
             <button type="button" class="btn secondary tiny pattern-preset" data-pattern="*://*.paypal.com/*">PayPal</button>
             <button type="button" class="btn secondary tiny pattern-preset" data-pattern="*://localhost:*/*">Localhost</button>
@@ -166,23 +191,25 @@
 
           <div class="pattern-list" id="pattern-list">
             <div class="empty-state">
-              <span class="empty-icon">🔒</span>
-              <p>No URL patterns yet. Add patterns above.</p>
+              <span class="empty-icon" aria-hidden="true">🔒</span>
+              <p>__MSG_options_patternsEmpty__</p>
             </div>
           </div>
           <div class="pattern-footer">
-            <span class="pattern-count" id="pattern-count">0/20 Patterns</span>
+            <span class="pattern-count" id="pattern-count"></span>
           </div>
 
           <!-- URL Test Tool -->
           <div class="pattern-test-section">
-            <h4>Test a URL</h4>
-            <p class="help">Check if a URL would be blocked by your patterns.</p>
+            <h4 id="pattern-test-title">__MSG_options_patternTestTitle__</h4>
+            <p class="help">__MSG_options_patternTestHelp__</p>
             <div class="pattern-test-form">
-              <input type="text" id="test-url-input" placeholder="e.g. https://banking.example.com/dashboard" maxlength="500">
-              <button type="button" class="btn secondary small" id="test-url-btn">Test</button>
+              <input type="text" id="test-url-input" aria-labelledby="pattern-test-title" placeholder="__MSG_options_patternTestPlaceholder__" maxlength="500">
+              <button type="button" class="btn secondary small" id="test-url-btn">__MSG_options_patternTestBtn__</button>
             </div>
-            <div class="pattern-test-result hidden" id="pattern-test-result"></div>
+            <div role="status">
+              <div class="pattern-test-result hidden" id="pattern-test-result"></div>
+            </div>
           </div>
         </div>
 
@@ -229,9 +256,9 @@
       </section>
 
       <section class="options-card">
-        <h2>__MSG_options_contextMenuSection__</h2>
+        <h2 id="context-menu-formats-title">__MSG_options_contextMenuSection__</h2>
         <p class="help">__MSG_options_contextMenuHelp__</p>
-        <div class="format-grid" id="context-menu-formats"></div>
+        <div class="format-grid" id="context-menu-formats" role="group" aria-labelledby="context-menu-formats-title"></div>
         <div class="section-actions">
           <button type="button" class="btn primary small" data-save-section="contextmenu">__MSG_options_applyBtn__</button>
         </div>
@@ -244,10 +271,10 @@
 
         <!-- Visual Preview of Floating Button -->
         <div class="slot-preview-container">
-          <div class="slot-preview-chip">
+          <div class="slot-preview-chip" aria-hidden="true">
             <div class="preview-save-bar">
               <span class="preview-logo">⚡</span>
-              <span class="preview-save-text">Save</span>
+              <span class="preview-save-text">__MSG_slots_savePreset__</span>
               <span class="preview-type-badge">TXT <span class="preview-dropdown-arrow">▼</span></span>
             </div>
             <div class="preview-slot-buttons" id="preview-slot-buttons">
@@ -265,8 +292,8 @@
         </div>
 
         <!-- Preset Management -->
-        <div class="preset-section">
-          <h3>__MSG_slots_presetSection__</h3>
+        <div class="preset-section" role="group" aria-labelledby="preset-section-title">
+          <h3 id="preset-section-title">__MSG_slots_presetSection__</h3>
           <p class="help preset-help">__MSG_slots_presetHelp__</p>
 
           <!-- Active Preset Indicator -->
@@ -276,7 +303,7 @@
           </div>
 
           <div class="preset-toolbar">
-            <select id="preset-selector" class="preset-select">
+            <select id="preset-selector" class="preset-select" aria-labelledby="preset-section-title">
               <option value="">__MSG_slots_selectPreset__</option>
             </select>
             <button type="button" class="btn primary small" id="preset-apply" title="__MSG_slots_applyPreset__">__MSG_slots_applyPreset__</button>
@@ -289,16 +316,16 @@
           </div>
           
           <div class="preset-import-export">
-            <button type="button" class="btn icon small" id="preset-export" title="__MSG_slots_exportPreset__">📤 __MSG_slots_exportPreset__</button>
-            <button type="button" class="btn icon small" id="preset-import" title="__MSG_slots_importPreset__">📥 __MSG_slots_importPreset__</button>
-            <button type="button" class="btn icon small" id="preset-share" title="__MSG_slots_sharePreset__">🔗 __MSG_slots_sharePreset__</button>
+            <button type="button" class="btn icon small" id="preset-export" title="__MSG_slots_exportPreset__"><span aria-hidden="true">📤</span> __MSG_slots_exportPreset__</button>
+            <button type="button" class="btn icon small" id="preset-import" title="__MSG_slots_importPreset__"><span aria-hidden="true">📥</span> __MSG_slots_importPreset__</button>
+            <button type="button" class="btn icon small" id="preset-share" title="__MSG_slots_sharePreset__"><span aria-hidden="true">🔗</span> __MSG_slots_sharePreset__</button>
           </div>
           
           <!-- Import Modal -->
-          <dialog id="import-modal" class="modal">
+          <dialog id="import-modal" class="modal" aria-labelledby="import-modal-title">
             <div class="modal-content">
-              <h3>__MSG_slots_importTitle__</h3>
-              <textarea id="import-textarea" placeholder="__MSG_slots_importPlaceholder__" rows="6"></textarea>
+              <h3 id="import-modal-title">__MSG_slots_importTitle__</h3>
+              <textarea id="import-textarea" aria-labelledby="import-modal-title" placeholder="__MSG_slots_importPlaceholder__" rows="6"></textarea>
               <div class="modal-actions">
                 <button type="button" class="btn secondary" id="import-cancel">__MSG_slots_cancelBtn__</button>
                 <button type="button" class="btn primary" id="import-confirm">__MSG_slots_confirmImport__</button>
@@ -307,10 +334,10 @@
           </dialog>
           
           <!-- Export/Share Modal -->
-          <dialog id="export-modal" class="modal">
+          <dialog id="export-modal" class="modal" aria-labelledby="export-modal-title">
             <div class="modal-content">
               <h3 id="export-modal-title">__MSG_slots_exportTitle__</h3>
-              <textarea id="export-textarea" readonly rows="6"></textarea>
+              <textarea id="export-textarea" aria-labelledby="export-modal-title" readonly rows="6"></textarea>
               <div class="modal-actions">
                 <button type="button" class="btn secondary" id="export-close">__MSG_slots_closeBtn__</button>
                 <button type="button" class="btn primary" id="export-copy">__MSG_slots_copyBtn__</button>
@@ -329,21 +356,22 @@
 
         <!-- Add new shortcut form -->
         <div class="shortcut-add-form">
-          <input type="text" id="new-shortcut-name" placeholder="__MSG_shortcuts_namePlaceholder__" maxlength="20">
-          <select id="new-shortcut-format">
+          <input type="text" id="new-shortcut-name" aria-label="__MSG_options_shortcutNameLabel__" placeholder="__MSG_shortcuts_namePlaceholder__" maxlength="20">
+          <select id="new-shortcut-format" aria-label="__MSG_options_shortcutFormatLabel__">
             <option value="md">.md</option>
             <option value="txt">.txt</option>
             <option value="docx">.docx</option>
             <option value="pdf">.pdf</option>
-            <option value="html-document">HTML document</option>
-            <option value="json-document">JSON document</option>
-            <option value="json">.json (data)</option>
+            <option value="html-document">__MSG_contextMenu_html_documentLabel__</option>
+            <option value="json-document">__MSG_contextMenu_json_documentLabel__</option>
+            <option value="json">__MSG_contextMenu_jsonLabel__</option>
             <option value="js">.js</option>
             <option value="py">.py</option>
-            <option value="html">.html (source)</option>
+            <option value="html">__MSG_contextMenu_htmlLabel__</option>
             <option value="css">.css</option>
             <option value="yaml">.yaml</option>
           </select>
+          <label class="shortcut-source"><input type="checkbox" id="new-shortcut-source"> __MSG_options_shortcutSourceLabel__</label>
           <button type="button" class="btn primary small" id="add-shortcut">__MSG_shortcuts_addBtn__</button>
         </div>
 
@@ -423,7 +451,7 @@
           <h3>__MSG_options_recommendationsTitle__</h3>
           <div class="recommendations-list" id="recommendations-list">
             <div class="recommendation-item">
-              <span class="rec-icon">💡</span>
+              <span class="rec-icon" aria-hidden="true">💡</span>
               <div class="rec-content">
                 <strong>__MSG_options_loadingRecommendations__</strong>
               </div>
@@ -444,6 +472,7 @@
     </form>
   </main>
 
+  <script src="file-name.js"></script>
   <script src="sync-manager.js"></script>
   <script src="options.js"></script>
 </body>
