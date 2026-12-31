@@ -25,8 +25,8 @@ class FlashDocContent {
       activated: 'status_flashdocActivated', smart: 'commands_smartDesc', txt: 'actions_text', word: 'contextMenu_docxLabel',
       saveas: 'contextMenu_saveasLabel', json: 'contextMenu_jsonLabel', jsonDocument: 'contextMenu_json_documentLabel',
       html: 'contextMenu_htmlLabel', htmlDocument: 'contextMenu_html_documentLabel',
-      copyMd: 'contextMenu_copy_mdLabel', copyTxt: 'contextMenu_copy_txtLabel', copyCode: 'contextMenu_copy_codeLabel', copySource: 'contextMenu_copy_sourceLabel',
-      copyRow: 'content_copy', expand: 'contextMenu_expandLabel', copyTxtShort: 'content_copyText', copyCodeShort: 'content_copyCode', copySourceShort: 'content_copySource'
+      copyMd: 'contextMenu_copy_mdLabel', copyTxt: 'contextMenu_copy_txtLabel', copyCode: 'contextMenu_copy_codeLabel', copySource: 'contextMenu_copy_sourceLabel', copyAi: 'contextMenu_copy_aiLabel',
+      copyRow: 'content_copy', expand: 'contextMenu_expandLabel', copyTxtShort: 'content_copyText', copyCodeShort: 'content_copyCode', copySourceShort: 'content_copySource', copyAiShort: 'content_copyAi'
     }).map(([name, key]) => [name, chrome.i18n?.getMessage(key, ['{value}']) || key]));
     this.floatingButton = null;
     this.cornerBall = null; // F3: Separate corner ball element
@@ -53,13 +53,13 @@ class FlashDocContent {
       txt: '📄', md: '📝', docx: '📜', pdf: '📕', json: '🧩', 'json-document': '🧩',
       js: '🟡', ts: '🔵', py: '🐍', html: '🌐', 'html-document': '🌐', css: '🎨',
       yaml: '🧾', sql: '📑', sh: '⚙️', xml: '📰', csv: '📊', saveas: '📁',
-      'copy-md': '📋', 'copy-txt': '📋', 'copy-code': '📋', 'copy-source': '📋'
+      'copy-md': '📋', 'copy-txt': '📋', 'copy-code': '📋', 'copy-source': '📋', 'copy-ai': '📋'
     };
     this.FORMAT_LABELS = {
       txt: this.text.txt, md: 'Markdown', docx: 'Word', pdf: 'PDF', json: this.text.json, 'json-document': this.text.jsonDocument,
       js: 'JavaScript', ts: 'TypeScript', py: 'Python', html: this.text.html, 'html-document': this.text.htmlDocument, css: 'CSS',
       yaml: 'YAML', sql: 'SQL', sh: 'Shell', xml: 'XML', csv: 'CSV', saveas: this.text.saveas,
-      'copy-md': this.text.copyMd, 'copy-txt': this.text.copyTxt, 'copy-code': this.text.copyCode, 'copy-source': this.text.copySource
+      'copy-md': this.text.copyMd, 'copy-txt': this.text.copyTxt, 'copy-code': this.text.copyCode, 'copy-source': this.text.copySource, 'copy-ai': this.text.copyAi
     };
     this.stats = { totalSaves: 0 };
     this.runtimeUnavailable = false;
@@ -699,7 +699,7 @@ class FlashDocContent {
   // user has not changed anything, so all are there.
   renderCopyRow() {
     const shown = this.settings.contextMenuFormats;
-    const buttons = [['copy-md', 'Markdown'], ['copy-txt', this.text.copyTxtShort], ['copy-code', this.text.copyCodeShort], ['copy-source', this.text.copySourceShort]]
+    const buttons = [['copy-md', 'Markdown'], ['copy-txt', this.text.copyTxtShort], ['copy-code', this.text.copyCodeShort], ['copy-source', this.text.copySourceShort], ['copy-ai', this.text.copyAiShort]]
       .filter(([type]) => (!Array.isArray(shown) || shown.includes(type)) && (type !== 'copy-source' || !['never', undefined].includes(this.settings.sourcePolicy)))
       .map(([type, short]) => `<button type="button" data-format="${type}" title="${this.escapeHtml(this.FORMAT_LABELS[type])}" aria-label="${this.escapeHtml(this.FORMAT_LABELS[type])}">${this.escapeHtml(short)}</button>`);
     const expand = !Array.isArray(shown) || shown.includes('expand')

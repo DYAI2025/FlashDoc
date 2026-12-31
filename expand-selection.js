@@ -96,6 +96,14 @@
     [aria-checked="true"] { background: #d5ece4; font-weight: 600; box-shadow: inset 0 0 0 1px #00725d; }
     .excerpt { overflow-wrap: anywhere; }`;
 
+  const nameOf = (level) => (level.title ? text('sectionNamed', [level.title.length > 40 ? level.title.slice(0, 40).trimEnd() + '…' : level.title]) : text(level.kind));
+
+  // Beginning and end, enough to recognise the part.
+  function excerptOf(value) {
+    const words = squash(value);
+    return words.length > 130 ? words.slice(0, 80).trimEnd() + ' … ' + words.slice(-45).trimStart() : words;
+  }
+
   let current = null;
 
   function close(restore) {
@@ -152,7 +160,6 @@
       const rect = levels[at].range.getBoundingClientRect();
       Object.assign(area.style, { left: rect.left - 3 + 'px', top: rect.top - 3 + 'px', width: rect.width + 6 + 'px', height: rect.height + 6 + 'px' });
     };
-    const nameOf = (level) => (level.title ? text('sectionNamed', [level.title.length > 40 ? level.title.slice(0, 40).trimEnd() + '…' : level.title]) : text(level.kind));
     const number = (value) => value.toLocaleString(chrome.i18n.getUILanguage());
 
     function show(index, notice = '', focus = false) {
@@ -165,7 +172,7 @@
       seen = read(level.range);
       const words = squash(seen.text);
       message.textContent = (notice ? notice + ' ' : '') + text('size', [nameOf(level), number(words.length)]);
-      excerpt.textContent = words.length > 130 ? words.slice(0, 80).trimEnd() + ' … ' + words.slice(-45).trimStart() : words;
+      excerpt.textContent = excerptOf(words);
       [...group.children].forEach((radio, i) => { radio.setAttribute('aria-checked', String(i === at)); radio.tabIndex = i === at ? 0 : -1; });
       narrower.disabled = at === 0;
       wider.disabled = at === levels.length - 1;
@@ -238,5 +245,5 @@
     group.children[at].focus({ preventScroll: true });
   }
 
-  globalThis.FlashDocExpand = Object.freeze({ start, levelsAround });
+  globalThis.FlashDocExpand = Object.freeze({ start, levelsAround, nameOf, excerptOf, read, mark, STYLE });
 })();

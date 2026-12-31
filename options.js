@@ -30,14 +30,16 @@ const CONTEXT_MENU_OPTIONS = [
   { id: 'copy-md', emoji: '📋' },
   { id: 'copy-txt', emoji: '📋' },
   { id: 'copy-code', emoji: '📋' },
-  { id: 'copy-source', emoji: '📋' }
+  { id: 'copy-source', emoji: '📋' },
+  { id: 'copy-ai', emoji: '📋' },
+  { id: 'ai-context', emoji: '✨' }
 ];
 
 // v3.2 Constants (must be defined before DEFAULT_SETTINGS)
 const MAX_SHORTCUTS = 10;
 const MAX_SLOTS = 5;
 const MAX_PRESETS = 5;
-const VALID_FORMATS = ['txt', 'md', 'docx', 'pdf', 'html-document', 'json-document', 'json', 'js', 'ts', 'py', 'html', 'css', 'yaml', 'sql', 'sh', 'xml', 'csv', 'saveas', 'copy-md', 'copy-txt', 'copy-code', 'copy-source'];
+const VALID_FORMATS = ['txt', 'md', 'docx', 'pdf', 'html-document', 'json-document', 'json', 'js', 'ts', 'py', 'html', 'css', 'yaml', 'sql', 'sh', 'xml', 'csv', 'saveas', 'copy-md', 'copy-txt', 'copy-code', 'copy-source', 'copy-ai'];
 
 const DEFAULT_SLOTS = [
   { type: 'format', format: 'txt' },
@@ -649,7 +651,7 @@ function renderContextMenuFormatOptions(selectedFormats = []) {
 // first remaining entry takes its place, visibly in the list.
 function renderFavoriteOptions(wanted = document.getElementById('favoriteAction').value) {
   const select = document.getElementById('favoriteAction');
-  const ticked = getSelectedContextMenuFormats(document).filter((id) => id !== 'expand'); // makes no document
+  const ticked = getSelectedContextMenuFormats(document).filter((id) => !['expand', 'ai-context'].includes(id)); // these ask first
   select.replaceChildren(...CONTEXT_MENU_OPTIONS.filter(({ id }) => ticked.includes(id)).map(({ id }) => {
     const label = t(`contextMenu_${id.replace(/-/g, '_')}Label`);
     return new Option(/^(auto|saveas|copy-)/.test(id) ? label : t('menu_saveAs', [label]), id);

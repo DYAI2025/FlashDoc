@@ -1703,5 +1703,75 @@
         "content": "$3"
       }
     }
+  },
+  "contextMenu_copy_aiLabel": {
+    "message": "复制给 AI"
+  },
+  "contextMenu_copy_aiDesc": {
+    "message": "将所选文本作为资料引用，供 ChatGPT、Claude 等使用。不会发送任何内容。"
+  },
+  "contextMenu_ai_contextLabel": {
+    "message": "带备注的 AI 上下文…"
+  },
+  "contextMenu_ai_contextDesc": {
+    "message": "添加备注和周围文本，然后复制或保存。不会发送任何内容。"
+  },
+  "content_copyAi": {
+    "message": "AI"
+  },
+  "ai_title": {
+    "message": "用于 AI 工具的上下文"
+  },
+  "ai_note": {
+    "message": "你的备注（可选）"
+  },
+  "ai_around": {
+    "message": "同时包含周围文本："
+  },
+  "ai_none": {
+    "message": "仅所选文本"
+  },
+  "ai_source": {
+    "message": "包含标题、网址和时间"
+  },
+  "ai_copy": {
+    "message": "复制"
+  },
+  "ai_download": {
+    "message": "保存为文件"
+  },
+  "ai_cancel": {
+    "message": "取消"
+  },
+  "ai_busy": {
+    "message": "请稍候…"
+  },
+  "ai_failed": {
+    "message": "操作未成功。请重新加载页面后重试。"
+  },
+  "ai_size": {
+    "message": "$COUNT$ 个字符，约 $TOKENS$ 个 token（估算）",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "tokens": {
+        "content": "$2"
+      }
+    }
+  },
+  "ai_tooLarge": {
+    "message": "$NAME$ 过大，共 $COUNT$ 个字符，最多可添加 $LIMIT$ 个。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "limit": {
+        "content": "$3"
+      }
+    }
   }
 }

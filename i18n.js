@@ -35,7 +35,7 @@
   /** The readable name of a save format, without its file extension. */
   function formatLabel(type) {
     var label = getMessage('contextMenu_' + type.replace(/-/g, '_') + 'Label');
-    return label.replace(/\s*\(\.\w+\)$/, '') || type.toUpperCase();
+    return label.replace(/\s*(?:\(\.\w+\)|…)$/, '') || type.toUpperCase();
   }
 
   function isRTLLocale() {

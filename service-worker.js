@@ -8,6 +8,7 @@ importScripts('./selection-payload.js');
 importScripts('./export/document-model.js');
 importScripts('./export/render-markdown.js');
 importScripts('./export/render-text.js');
+importScripts('./export/render-ai-context.js');
 importScripts('./export/render-pdf.js');
 importScripts('./export/render-html.js');
 importScripts('./export/json.js');
@@ -787,13 +788,15 @@ const CONTEXT_MENU_ITEMS = [
   { id: 'copy-md', icon: '\uD83D\uDCCB' },
   { id: 'copy-txt', icon: '\uD83D\uDCCB' },
   { id: 'copy-code', icon: '\uD83D\uDCCB' },
-  { id: 'copy-source', icon: '\uD83D\uDCCB' }
+  { id: 'copy-source', icon: '\uD83D\uDCCB' },
+  { id: 'copy-ai', icon: '\uD83D\uDCCB' },
+  { id: 'ai-context', icon: '\u2728' }
 ];
-const COPY_ACTIONS = ['copy-md', 'copy-txt', 'copy-code', 'copy-source'];
+const COPY_ACTIONS = ['copy-md', 'copy-txt', 'copy-code', 'copy-source', 'copy-ai'];
 const MENU_GROUPS = [
   ['auto', 'saveas', 'expand'],
   ['md', 'pdf', 'docx', 'html-document', 'txt', 'json-document', 'label'],
-  COPY_ACTIONS,
+  [...COPY_ACTIONS, 'ai-context'],
   ['json', 'csv', 'yaml', 'xml', 'html', 'css', 'js', 'ts', 'py', 'sql', 'sh']
 ];
 const MENU_ICONS = Object.fromEntries(CONTEXT_MENU_ITEMS.map((item) => [item.id, item.icon]));
@@ -801,7 +804,7 @@ const MENU_ICONS = Object.fromEntries(CONTEXT_MENU_ITEMS.map((item) => [item.id,
 // "Save as Markdown (.md)". The entries of the list are complete sentences already.
 function menuTitle(id) {
   const label = translate(`contextMenu_${id.replace(/-/g, '_')}Label`);
-  return ['auto', 'saveas', 'expand', ...COPY_ACTIONS].includes(id) ? label : translate('menu_saveAs', [label]);
+  return ['auto', 'saveas', 'expand', 'ai-context', ...COPY_ACTIONS].includes(id) ? label : translate('menu_saveAs', [label]);
 }
 
 const DEFAULT_CONTEXT_MENU_FORMATS = CONTEXT_MENU_ITEMS.map(item => item.id);
@@ -1135,6 +1138,9 @@ class FlashDoc {
     } else if (message.action === 'expandSelection') {
       this.expandSelection(sender.tab, sender.frameId).then(sendResponse);
       return true;
+    } else if (message.action === 'aiContext') {
+      this.runAiContext(message, sender).then(sendResponse, () => sendResponse(null));
+      return true;
     } else if (message.action === 'getStats') {
       // Loaded at the start and only changed here. Reading them again could
       // bring back a number from before a save that is still being stored.
@@ -1218,6 +1224,7 @@ class FlashDoc {
     const menuId = info.menuItemId.replace('flashdoc-', '');
 
     if (menuId === 'expand') return this.expandSelection(tab, info.frameId);
+    if (menuId === 'ai-context') return this.openAiContext(tab, info);
 
     // Check if it's a shortcut (prefix combo)
     let type = menuId;
@@ -1250,6 +1257,36 @@ class FlashDoc {
       const failure = new SaveFailure('errorRestricted');
       return { success: false, error: failure.message, reported: await this.reportFailure(failure, '', 'expand', tab, {}) };
     }
+  }
+
+  // The box with note and surroundings (FLAS-20). Without a tab to show it in,
+  // the marked text alone is copied, as with "copy for AI".
+  async openAiContext(tab, { frameId, selectionText }) {
+    const { selection, plainTextOnly } = await this.captureFromTab(tab, frameId, selectionText);
+    if (!selection.text.trim()) return this.saveSelection(selection, 'copy-ai', tab, {});
+    try {
+      const target = { tabId: tab.id, frameIds: [selection.frameId || 0] };
+      await chrome.scripting.executeScript({ target, files: ['selection-payload.js', 'panel.js', 'expand-selection.js', 'ai-context.js'] });
+      await chrome.scripting.executeScript({
+        target, func: (data) => globalThis.FlashDocAiPanel.start(data), args: [{ selection, offerSource: this.settings.sourcePolicy === 'explicit' }]
+      });
+      return { success: true };
+    } catch (error) {
+      console.warn('AI context box unavailable:', error?.name);
+      return this.saveSelection(selection, 'copy-ai', tab, { plainTextOnly });
+    }
+  }
+
+  // From that box: count, copy or save. All three make the same text.
+  async runAiContext({ run, selection: input, context, note, source }, sender) {
+    const selection = FlashDocSelection.withRuntimeContext(input, { sourceUrl: sender.tab?.url || null, frameId: sender.frameId ?? null });
+    const options = { html: selection.html, selection, context, note, source: source === true, fromPage: true, ownBox: true };
+    if (run === 'measure') {
+      const origin = this.wantsSource(options) ? FlashDocSource.describe({ ...this.originOf(selection, sender.tab), now: new Date() }) : null;
+      const { blob } = await this.createBlob(selection.text, 'ai-context', selection.html, { source: origin, context, note });
+      return FlashDocAiContext.measure(await blob.text());
+    }
+    return (run === 'download' ? this.handleSave : this.handleCopy).call(this, selection.text, 'ai-context', sender.tab, options);
   }
 
   async captureFromTab(tab, frameId = null, fallbackText = '') {
@@ -1332,7 +1369,7 @@ class FlashDoc {
       let output;
       let address;
       try {
-        output = await this.createBlob(content, targetType, options.html || '', { source, sourceInCode: this.settings.sourceInCode });
+        output = await this.createBlob(content, targetType, options.html || '', { source, sourceInCode: this.settings.sourceInCode, context: options.context, note: options.note });
         address = await this.prepareDownloadUrl(output.blob, output.mimeType);
       } catch (error) {
         // Messages of libraries can quote content; the type is enough here.
@@ -1370,7 +1407,7 @@ class FlashDoc {
     } catch (error) {
       const failure = error instanceof SaveFailure ? error : new SaveFailure('errorRender');
       console.error('Saving failed:', error instanceof SaveFailure ? failure.code : error?.name);
-      const reported = await this.reportFailure(failure, content, type, tab, options);
+      const reported = options.ownBox || await this.reportFailure(failure, content, type, tab, options);
       return { success: false, state: failure.state, code: failure.code, error: failure.message, reported };
     }
   }
@@ -1382,9 +1419,9 @@ class FlashDoc {
     try {
       if (!content || content.trim().length === 0) throw new SaveFailure(options.emptyCode || 'errorNoSelection');
       const wanted = type === 'copy-source';
-      const source = this.wantsSource({ source: wanted }) ? FlashDocSource.describe({ ...this.originOf(options.selection, tab), now: new Date() }) : null;
+      const source = this.wantsSource({ source: wanted || options.source }) ? FlashDocSource.describe({ ...this.originOf(options.selection, tab), now: new Date() }) : null;
       let sourceSkipped;
-      ({ text: copyText, sourceSkipped } = await this.renderCopy(type, content, options.html || '', source));
+      ({ text: copyText, sourceSkipped } = await this.renderCopy(type, content, options.html || '', source, options));
       if (!await this.writeToClipboard(copyText, tab, options.selection?.frameId)) throw new SaveFailure('errorCopy');
 
       const message = [translate('feedback_copiedToClipboard'), options.plainTextOnly && translate('feedback_plainText'),
@@ -1394,12 +1431,12 @@ class FlashDoc {
     } catch (error) {
       const failure = error instanceof SaveFailure ? error : new SaveFailure('errorRender');
       console.error('Copying failed:', error instanceof SaveFailure ? failure.code : error?.name);
-      const reported = await this.reportFailure(failure, content, type, tab, { ...options, copyText });
+      const reported = options.ownBox || await this.reportFailure(failure, content, type, tab, { ...options, copyText });
       return { success: false, state: failure.state, code: failure.code, error: failure.message, reported };
     }
   }
 
-  async renderCopy(type, content, html, source) {
+  async renderCopy(type, content, html, source, { context, note } = {}) {
     if (type === 'copy-code') {
       const { blocks } = FlashDocDocument.fromSelection({ text: content, html });
       const marked = { type: 'code', text: content.replace(/\r\n?/g, '\n').replace(/^(?:[^\S\n]*\n)+/, '').trimEnd() };
@@ -1411,7 +1448,8 @@ class FlashDoc {
       const wording = { label: chrome.i18n?.getMessage('exportSource') || undefined, language: chrome.i18n?.getUILanguage?.() };
       return { text: source ? `${text}\n\n---\n${FlashDocSource.lines(source, wording).join('\n')}\n` : text };
     }
-    return { text: await (await this.createBlob(content, 'md', html, { source })).blob.text() };
+    const { blob } = await this.createBlob(content, /ai/.test(type) ? 'ai-context' : 'md', html, { source, context, note });
+    return { text: await blob.text() };
   }
 
   // The worker has no clipboard. The frame with the selection has the focus; a
@@ -1542,7 +1580,15 @@ class FlashDoc {
     return false;
   }
 
-  async createBlob(content, extension, html = '', { source = null, sourceInCode = false } = {}) {
+  toMarkdown(text, html) {
+    return FlashDocMarkdown.render(FlashDocDocument.fromSelection({ text, html }), {
+      text,
+      isMarkdown: (value) => this.detectContentType(value) === 'md',
+      labels: { mergedCells: chrome.i18n?.getMessage('exportMergedCells') || undefined }
+    });
+  }
+
+  async createBlob(content, extension, html = '', { source = null, sourceInCode = false, context = null, note = '' } = {}) {
     const wording = { label: chrome.i18n?.getMessage('exportSource') || undefined, language: chrome.i18n?.getUILanguage?.() };
     const sourceBlocks = source ? FlashDocSource.blocks(source, wording) : [];
     const withSource = (model) => (source ? { ...model, blocks: [...model.blocks, ...sourceBlocks] } : model);
@@ -1607,12 +1653,14 @@ class FlashDoc {
       return { blob: labelBlob, mimeType: 'application/pdf', sourceSkipped: Boolean(source) };
     }
 
+    if (extension === 'ai-context') {
+      const around = context?.text?.trim() ? this.toMarkdown(context.text, context.html || '') : '';
+      const markup = FlashDocAiContext.render({ selection: this.toMarkdown(content, html), context: around, note: String(note || ''), source });
+      return { blob: new Blob([markup], { type: 'text/markdown;charset=utf-8' }), mimeType: 'text/markdown;charset=utf-8' };
+    }
+
     if (extension === 'md') {
-      const markdownContent = FlashDocMarkdown.render(FlashDocDocument.fromSelection({ text: content, html }), {
-        text: content,
-        isMarkdown: (text) => this.detectContentType(text) === 'md',
-        labels: { mergedCells: chrome.i18n?.getMessage('exportMergedCells') || undefined }
-      });
+      const markdownContent = this.toMarkdown(content, html);
       const origin = source ? FlashDocMarkdown.render({ blocks: sourceBlocks }) : '';
       // Marked Markdown can end inside a code block; the source goes first then.
       const open = (markdownContent.match(/^ {0,3}(?:`{3,}|~{3,})/gm) || []).length % 2;
@@ -1935,7 +1983,7 @@ class FlashDoc {
   // Once per format: whoever switches it off afterwards keeps it off.
   async offerNewFormats() {
     const { contextMenuFormats: stored, offeredFormats = [] } = await chrome.storage.sync.get(['contextMenuFormats', 'offeredFormats']);
-    const added = [...Object.keys(DOCUMENT_FORMATS), ...COPY_ACTIONS, 'expand'].filter(id => !offeredFormats.includes(id));
+    const added = [...Object.keys(DOCUMENT_FORMATS), ...COPY_ACTIONS, 'expand', 'ai-context'].filter(id => !offeredFormats.includes(id));
     if (!added.length) return;
     const update = { offeredFormats: [...offeredFormats, ...added] };
     const before = DEFAULT_CONTEXT_MENU_FORMATS.filter(id => !added.includes(id));

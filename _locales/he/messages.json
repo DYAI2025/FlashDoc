@@ -1781,5 +1781,75 @@
         "content": "$3"
       }
     }
+  },
+  "contextMenu_copy_aiLabel": {
+    "message": "העתקה עבור AI"
+  },
+  "contextMenu_copy_aiDesc": {
+    "message": "הטקסט המסומן, מצוטט כחומר עבור ChatGPT, Claude ואחרים. דבר אינו נשלח."
+  },
+  "contextMenu_ai_contextLabel": {
+    "message": "הקשר עבור AI עם הערה…"
+  },
+  "contextMenu_ai_contextDesc": {
+    "message": "הוספת הערה והטקסט שמסביב, ואז העתקה או שמירה. דבר אינו נשלח."
+  },
+  "content_copyAi": {
+    "message": "AI"
+  },
+  "ai_title": {
+    "message": "הקשר עבור כלי AI"
+  },
+  "ai_note": {
+    "message": "ההערה שלך (לא חובה)"
+  },
+  "ai_around": {
+    "message": "לכלול גם את הטקסט שמסביב:"
+  },
+  "ai_none": {
+    "message": "רק הטקסט המסומן"
+  },
+  "ai_source": {
+    "message": "לכלול כותרת, כתובת ושעה"
+  },
+  "ai_copy": {
+    "message": "העתקה"
+  },
+  "ai_download": {
+    "message": "שמירה כקובץ"
+  },
+  "ai_cancel": {
+    "message": "ביטול"
+  },
+  "ai_busy": {
+    "message": "רגע אחד…"
+  },
+  "ai_failed": {
+    "message": "זה לא הצליח. יש לטעון מחדש את הדף ולנסות שוב."
+  },
+  "ai_size": {
+    "message": "$COUNT$ תווים, כ-$TOKENS$ טוקנים (הערכה)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "tokens": {
+        "content": "$2"
+      }
+    }
+  },
+  "ai_tooLarge": {
+    "message": "$NAME$: גדול מדי, $COUNT$ תווים. אפשר להוסיף לכל היותר $LIMIT$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "limit": {
+        "content": "$3"
+      }
+    }
   }
 }

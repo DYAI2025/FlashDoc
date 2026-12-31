@@ -401,3 +401,27 @@ Nicht behoben, sondern als Ticket erfasst: Schalter „Ton“ und „Automatisch
 - CI: BLOCKED (Abrechnung des GitHub-Kontos).
 
 Nächste Iteration: I12.
+
+---
+
+## I12 · Auswahl kontrolliert erweitern (FLAS-22)
+
+**Rot zuerst.** `expand-e2e.mjs` gegen den Stand `94b6e19`: 1 grün, 9 rot. Grün war nur, dass Speichern allein nur die markierten Wörter nimmt.
+
+**Änderung.** Commit `85f3a84`. `expand-selection.js` bestimmt die Ebenen und zeigt die Vorschau. `panel.js` ist der gemeinsame Kasten für Vorschau und Fehlermeldung. Eintrag „Auswahl erweitern …“ im Menü unter „Weitere Formate“ und Schaltfläche neben der Markierung.
+
+| Kriterium | Ergebnis | Beleg |
+|---|---|---|
+| „iPhone 15“ bleibt „iPhone 15“; Tabelle erst nach Vorschau und Übernahme; Escape stellt die Auswahl wieder her | PASS | `expand-e2e.mjs`, gespeicherte Dateien verglichen |
+| Absatz, Liste, Abschnitt, Codeblock, einzelne Zeile; bleibt im Frame | PASS | ebenda, auch verschachtelte Liste und eingebettete Seite |
+| Geänderte Seite, unklare Grenze, zu großer Teil erweitern nie still | PASS | ebenda: Zeile nach der Vorschau eingefügt, Tabelle entfernt, 300.000 Zeichen |
+| Standardaktion ändert die Auswahl nie | PASS | ebenda |
+
+**Abnahme.** Volle Abnahme grün, ZIP `c82f53a2ffb54f0336aef0523fa2ca0f6bffd70899a1bf2c9ef775b0126795a4`.
+
+- ANNAHME: Obergrenze 200.000 Zeichen je Ebene. Sie ist nicht aus Messungen abgeleitet.
+- Grenze: Ein Abschnitt braucht eine echte Überschrift (h1 bis h6). Nur groß gesetzter Text zählt nicht. Shadow-DOM bleibt außen vor (FLAS-36).
+- Lehre: Im Bild fiel auf, was der erste Testlauf nicht prüfte: Die Speicherleiste kam beim Klick in die Vorschau zurück. Jetzt gibt es dafür eine Prüfung.
+- CI: BLOCKED (Abrechnung des GitHub-Kontos).
+
+Nächste Iteration: I13.

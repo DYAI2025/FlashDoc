@@ -87,7 +87,7 @@ await run('Source switched off', async () => {
   await set({ sourcePolicy: 'never', floatingButtonSlots: ['copy-source', 'copy-md', 'txt', 'md', 'pdf'].map((format) => ({ type: 'format', format })) });
   await visit('/a'); await clear();
   await page.evaluate(() => document.querySelector('#m').dispatchEvent(new MouseEvent('mouseup', { bubbles: true, clientX: 200, clientY: 200 }))); await sleep(100);
-  check('no button for it in the copy row', await page.locator('.flashdoc-ctx-copy [data-format="copy-source"]').count() === 0 && await page.locator('.flashdoc-ctx-copy [data-format]').count() === 3);
+  check('no button for it in the copy row', await page.locator('.flashdoc-ctx-copy [data-format="copy-source"]').count() === 0 && await page.locator('.flashdoc-ctx-copy [data-format]').count() === 4);
   await page.locator('.flashdoc-contextual [data-slot-index="0"]').click(); await sleep(300);
   const toast = await page.locator('.flashdoc-toast').textContent();
   check('an own button copies without source and says so', !(await clipboard()).includes(site.origin) && /switched off/.test(toast), toast);
@@ -134,7 +134,7 @@ await run('Favourite in the options', async () => {
   await options.goto(`chrome-extension://${ext.extId}/options.html`); await sleep(500);
   const first = () => sw.evaluate(() => globalThis.__flashDoc.menuLayout().first);
   const names = await options.locator('#favoriteAction option').allTextContents();
-  check('every ticked entry can be chosen, all with a name', names.length === 24 && names.every((n) => n.trim() && !/__MSG|contextMenu_/.test(n)), String(names));
+  check('every ticked entry can be chosen, all with a name', names.length === 25 && names.every((n) => n.trim() && !/__MSG|contextMenu_/.test(n)), String(names));
   await options.locator('#favoriteAction').focus(); await options.keyboard.type('Copy as plain'); 
   await options.locator('[data-save-section="contextmenu"]').press('Enter'); await sleep(500);
   check('chosen with the keyboard, first in the menu at once', (await first())[0] === 'copy-txt', String(await first()));

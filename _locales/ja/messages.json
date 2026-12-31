@@ -1703,5 +1703,75 @@
         "content": "$3"
       }
     }
+  },
+  "contextMenu_copy_aiLabel": {
+    "message": "AI 用にコピー"
+  },
+  "contextMenu_copy_aiDesc": {
+    "message": "選択したテキストを、ChatGPT や Claude などのための資料として引用します。何も送信されません。"
+  },
+  "contextMenu_ai_contextLabel": {
+    "message": "メモ付きの AI 用コンテキスト…"
+  },
+  "contextMenu_ai_contextDesc": {
+    "message": "メモと周囲のテキストを加えて、コピーまたは保存します。何も送信されません。"
+  },
+  "content_copyAi": {
+    "message": "AI"
+  },
+  "ai_title": {
+    "message": "AI ツール用のコンテキスト"
+  },
+  "ai_note": {
+    "message": "メモ（任意）"
+  },
+  "ai_around": {
+    "message": "周囲のテキストも含める："
+  },
+  "ai_none": {
+    "message": "選択したテキストのみ"
+  },
+  "ai_source": {
+    "message": "タイトル、アドレス、日時を含める"
+  },
+  "ai_copy": {
+    "message": "コピー"
+  },
+  "ai_download": {
+    "message": "ファイルとして保存"
+  },
+  "ai_cancel": {
+    "message": "キャンセル"
+  },
+  "ai_busy": {
+    "message": "お待ちください…"
+  },
+  "ai_failed": {
+    "message": "うまくいきませんでした。ページを再読み込みして、もう一度お試しください。"
+  },
+  "ai_size": {
+    "message": "$COUNT$ 文字、約 $TOKENS$ トークン（推定）",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "tokens": {
+        "content": "$2"
+      }
+    }
+  },
+  "ai_tooLarge": {
+    "message": "$NAME$は $COUNT$ 文字あり、大きすぎます。追加できるのは $LIMIT$ 文字までです。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "limit": {
+        "content": "$3"
+      }
+    }
   }
 }

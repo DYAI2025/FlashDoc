@@ -1917,5 +1917,75 @@
         "content": "$3"
       }
     }
+  },
+  "contextMenu_copy_aiLabel": {
+    "message": "Copy for AI"
+  },
+  "contextMenu_copy_aiDesc": {
+    "message": "The marked text, quoted as material for ChatGPT, Claude and others. Nothing is sent."
+  },
+  "contextMenu_ai_contextLabel": {
+    "message": "AI context with note …"
+  },
+  "contextMenu_ai_contextDesc": {
+    "message": "Add a note and the text around it, then copy or save. Nothing is sent."
+  },
+  "content_copyAi": {
+    "message": "AI"
+  },
+  "ai_title": {
+    "message": "Context for AI tools"
+  },
+  "ai_note": {
+    "message": "Your note (optional)"
+  },
+  "ai_around": {
+    "message": "Also include the text around it:"
+  },
+  "ai_none": {
+    "message": "Marked text only"
+  },
+  "ai_source": {
+    "message": "Include title, address and time"
+  },
+  "ai_copy": {
+    "message": "Copy"
+  },
+  "ai_download": {
+    "message": "Save as file"
+  },
+  "ai_cancel": {
+    "message": "Cancel"
+  },
+  "ai_busy": {
+    "message": "One moment …"
+  },
+  "ai_failed": {
+    "message": "That did not work. Reload the page and try again."
+  },
+  "ai_size": {
+    "message": "$COUNT$ characters, about $TOKENS$ tokens (estimate)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "tokens": {
+        "content": "$2"
+      }
+    }
+  },
+  "ai_tooLarge": {
+    "message": "$NAME$ is too large with $COUNT$ characters. At most $LIMIT$ can be added.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "limit": {
+        "content": "$3"
+      }
+    }
   }
 }

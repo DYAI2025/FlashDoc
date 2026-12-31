@@ -5,7 +5,7 @@
  */
 (() => {
   // Formats whose file extension is not their own name.
-  const EXTENSIONS = { 'html-document': 'html', 'json-document': 'json', label: 'pdf' };
+  const EXTENSIONS = { 'html-document': 'html', 'json-document': 'json', 'ai-context': 'md', label: 'pdf' };
   const extensionOf = (format) => EXTENSIONS[format] || format;
   const RESERVED = /^(?:(?:con|prn|aux|nul|com\d|lpt\d|clock\$|conin\$|conout\$)\s*(?:\.|$)|(?:desktop\.ini|thumbs\.db)$)/i;
   const NAME_BYTES = 180; // room for the extension, " (12)" and ".crdownload"

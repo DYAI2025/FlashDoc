@@ -26,7 +26,8 @@
     sheet.replaceSync(STYLE + css);
     root.adoptedStyleSheets = [sheet];
     const panel = document.createElement('section');
-    panel.dir = chrome.i18n.getMessage('@@bidi_dir') || 'ltr';
+    // The direction of the texts, not that of Chrome (see i18n.js).
+    panel.dir = chrome.i18n.getMessage('locale_code') === 'he' ? 'rtl' : 'ltr';
     root.append(panel);
     // Rules of the page, such as "div:empty", must not hide the box.
     for (const [name, value] of [['display', 'block'], ['visibility', 'visible'], ['opacity', '1']]) host.style.setProperty(name, value, 'important');

@@ -12,7 +12,7 @@ const { loadWorker } = require('./lib/load-worker.cjs');
 const root = path.resolve(process.argv[2] || path.join(__dirname, '..'));
 const { test, run } = createContract('Menu contract: ' + root);
 const OLD = ['auto', 'txt', 'md', 'docx', 'html-document', 'json-document', 'json', 'js', 'ts', 'py', 'html', 'css', 'xml', 'sql', 'sh', 'yaml', 'csv', 'pdf', 'label', 'saveas'];
-const COPIES = ['copy-md', 'copy-txt', 'copy-code', 'copy-source'];
+const COPIES = ['copy-md', 'copy-txt', 'copy-code', 'copy-source', 'copy-ai'];
 const menu = async (sync = {}) => {
   const { calls, flashDoc, chrome } = await loadWorker(root, { sync });
   const ids = (parent) => calls.menus.filter((m) => m.parentId === parent && m.type !== 'separator').map((m) => m.id.replace('flashdoc-', ''));
@@ -22,7 +22,7 @@ const menu = async (sync = {}) => {
 test('new installation: Markdown, copy Markdown, PDF, more formats', async () => {
   const { top, more } = await menu();
   assert.deepEqual(top, ['md', 'copy-md', 'pdf', 'more']);
-  assert.deepEqual([...top, ...more].filter((id) => id !== 'more').sort(), [...OLD, 'copy-md', 'copy-txt', 'copy-code', 'expand'].sort());
+  assert.deepEqual([...top, ...more].filter((id) => id !== 'more').sort(), [...OLD, 'copy-md', 'copy-txt', 'copy-code', 'copy-ai', 'expand', 'ai-context'].sort());
 });
 for (const favorite of ['pdf', 'copy-md', 'copy-txt', 'csv', 'saveas']) test(`favourite ${favorite}: first, and nowhere else`, async () => {
   const { top, more, all } = await menu({ favoriteAction: favorite });
@@ -52,7 +52,7 @@ test('update from the full old list adds the copies once', async () => {
   const m = await menu({ contextMenuFormats: OLD, offeredFormats: ['html-document', 'json-document'] });
   await m.flashDoc.offerNewFormats();
   let stored = await m.chrome.storage.sync.get(null);
-  assert.deepEqual([...stored.contextMenuFormats], [...OLD, ...COPIES, 'expand']);
+  assert.deepEqual([...stored.contextMenuFormats], [...OLD, ...COPIES, 'expand', 'ai-context']);
   await m.chrome.storage.sync.set({ contextMenuFormats: OLD });
   await m.flashDoc.offerNewFormats();
   stored = await m.chrome.storage.sync.get(null);

@@ -1803,5 +1803,75 @@
         "content": "$3"
       }
     }
+  },
+  "contextMenu_copy_aiLabel": {
+    "message": "Für KI kopieren"
+  },
+  "contextMenu_copy_aiDesc": {
+    "message": "Der markierte Text, als Material zitiert, für ChatGPT, Claude und andere. Es wird nichts gesendet."
+  },
+  "contextMenu_ai_contextLabel": {
+    "message": "KI-Kontext mit Notiz …"
+  },
+  "contextMenu_ai_contextDesc": {
+    "message": "Notiz und Umgebung ergänzen, dann kopieren oder speichern. Es wird nichts gesendet."
+  },
+  "content_copyAi": {
+    "message": "KI"
+  },
+  "ai_title": {
+    "message": "Kontext für KI-Werkzeuge"
+  },
+  "ai_note": {
+    "message": "Deine Notiz (optional)"
+  },
+  "ai_around": {
+    "message": "Umgebung mit aufnehmen:"
+  },
+  "ai_none": {
+    "message": "Nur markierter Text"
+  },
+  "ai_source": {
+    "message": "Titel, Adresse und Zeitpunkt aufnehmen"
+  },
+  "ai_copy": {
+    "message": "Kopieren"
+  },
+  "ai_download": {
+    "message": "Als Datei speichern"
+  },
+  "ai_cancel": {
+    "message": "Abbrechen"
+  },
+  "ai_busy": {
+    "message": "Einen Moment …"
+  },
+  "ai_failed": {
+    "message": "Das hat nicht geklappt. Lade die Seite neu und versuche es noch einmal."
+  },
+  "ai_size": {
+    "message": "$COUNT$ Zeichen, etwa $TOKENS$ Token (Schätzung)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "tokens": {
+        "content": "$2"
+      }
+    }
+  },
+  "ai_tooLarge": {
+    "message": "$NAME$ ist mit $COUNT$ Zeichen zu groß. Höchstens $LIMIT$ lassen sich aufnehmen.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "limit": {
+        "content": "$3"
+      }
+    }
   }
 }
