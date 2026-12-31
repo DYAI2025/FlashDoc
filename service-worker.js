@@ -1250,6 +1250,13 @@ const MarkdownRenderer = (function() {
 
 const DEFAULT_CONTEXT_MENU_FORMATS = CONTEXT_MENU_ITEMS.map(item => item.id);
 
+// Runs the shared capture (selection-payload.js) in the given frames. The file
+// is injected first because privacy mode may have kept it off the page.
+async function captureSelectionInTab(target) {
+  await chrome.scripting.executeScript({ target, files: ['selection-payload.js'] });
+  return chrome.scripting.executeScript({ target, func: () => globalThis.FlashDocSelection.captureFromWindow() });
+}
+
 class FlashDoc {
   constructor() {
     this.stats = {
@@ -1688,41 +1695,15 @@ class FlashDoc {
       const target = runtimeFrameId !== null
         ? { tabId: tab.id, frameIds: [runtimeFrameId] }
         : { tabId: tab.id, allFrames: true };
-      const results = await chrome.scripting.executeScript({
-        target,
-        func: () => {
-          const sel = window.getSelection();
-          if (!sel || sel.rangeCount === 0) {
-            return { text: '', html: '', sourceUrl: window.location.href };
-          }
-          const text = sel.toString();
-          let html = '';
-          try {
-            const range = sel.getRangeAt(0);
-            const container = document.createElement('div');
-            container.appendChild(range.cloneContents());
-            html = container.innerHTML
-              .replace(/<span[^>]*>\s*<\/span>/gi, '')
-              .replace(/<font[^>]*>/gi, '')
-              .replace(/<\/font>/gi, '')
-              .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
-              .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
-              .replace(/<!--[\s\S]*?-->/g, '')
-              .replace(/\n+/g, '\n')
-              .trim();
-          } catch (_) {
-            html = '';
-          }
-          return { text, html, sourceUrl: window.location.href };
-        }
-      });
-
-      const result = results.find((entry) => entry?.result?.text?.trim()) || results[0];
+      const results = await captureSelectionInTab(target);
+      const entry = runtimeFrameId !== null ? results[0] : FlashDocSelection.pickActiveFrame(results);
+      const captured = entry?.result || null;
       return FlashDocSelection.createSelectionPayload({
-        text: result?.result?.text || fallbackText,
-        html: result?.result?.html || '',
-        sourceUrl: result?.result?.sourceUrl || tab.url || null,
-        frameId: Number.isInteger(result?.frameId) ? result.frameId : runtimeFrameId
+        text: captured?.text || fallbackText,
+        // HTML is only valid together with the text it was captured with.
+        html: captured?.text ? captured.html : '',
+        sourceUrl: captured?.sourceUrl || tab.url || null,
+        frameId: Number.isInteger(entry?.frameId) ? entry.frameId : runtimeFrameId
       });
     } catch (error) {
       console.warn('[FlashDoc] Structured selection extraction unavailable; plain-text fallback will be used', {

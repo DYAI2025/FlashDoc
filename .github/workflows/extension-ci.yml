@@ -61,6 +61,18 @@ jobs:
           FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
         run: node scripts/flas-6-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
 
+      - name: Selection capture browser E2E
+        env:
+          FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
+        run: node scripts/selection-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
+
+      - name: Native right-click browser E2E
+        env:
+          FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
+        run: |
+          sudo apt-get install -y xvfb xdotool imagemagick
+          xvfb-run -a -s "-screen 0 1280x900x24" node scripts/native-menu-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
+
       - name: Upload store artifact
         uses: actions/upload-artifact@v4
         with:

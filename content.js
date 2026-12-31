@@ -110,7 +110,9 @@ class FlashDocContent {
    * Activate FlashDoc on a privacy-blocked page (split-mode activation)
    */
   activateOnPage() {
-    if (this.privacyActivated) return;
+    // Already running (never blocked, or activated before): a second start would
+    // attach a second listener set and remove the existing button.
+    if (!this.privacyBlocked || this.privacyActivated) return;
     this.privacyActivated = true;
     this.privacyBlocked = false;
 
@@ -299,8 +301,7 @@ class FlashDocContent {
         const text = selection.toString().trim();
 
         if (text.length > this.settings.selectionThreshold) {
-          this.selectedText = text;
-          this.selectedHtml = this.captureSelectionHtml(selection);
+          this.readSelection();
           this.onTextSelected(text, selection);
         } else {
           this.onSelectionCleared();
@@ -321,8 +322,7 @@ class FlashDocContent {
         const text = selection.toString().trim();
 
         if (text.length > this.settings.selectionThreshold) {
-          this.selectedText = text;
-          this.selectedHtml = this.captureSelectionHtml(selection);
+          this.readSelection();
           // Use clientX/clientY for fixed positioning (viewport coordinates)
           this.showContextualButton(e.clientX, e.clientY, text);
         }
@@ -336,8 +336,7 @@ class FlashDocContent {
         const text = selection.toString().trim();
 
         if (text.length > this.settings.selectionThreshold) {
-          this.selectedText = text;
-          this.selectedHtml = this.captureSelectionHtml(selection);
+          this.readSelection();
           const touch = e.changedTouches[0];
           // Use clientX/clientY for fixed positioning (viewport coordinates)
           this.showContextualButton(touch.clientX, touch.clientY, text);
@@ -362,146 +361,13 @@ class FlashDocContent {
     }
   }
 
-  // Capture HTML content from selection for formatting preservation
-  // IMPROVED: Better HTML extraction using multiple strategies for maximum compatibility
-  captureSelectionHtml(selection) {
-    try {
-      if (!selection || selection.rangeCount === 0) {
-        return '';
-      }
-
-      const range = selection.getRangeAt(0);
-      
-      // Strategy 1: Try to get the selected portion's parent structure
-      // This preserves headings, lists, and other block elements
-      try {
-        const container = document.createElement('div');
-        container.appendChild(range.cloneContents());
-        
-        // If we got meaningful content, use it
-        if (container.innerHTML.trim() && container.innerHTML !== '&nbsp;') {
-          let html = container.innerHTML;
-          
-          // Clean up while preserving structure
-          html = html
-            // Remove empty elements that add no value
-            .replace(/<span[^>]*>\s*<\/span>/gi, '')
-            // Unwrap legacy font tags without deleting their selected text.
-            .replace(/<font[^>]*>/gi, '')
-            .replace(/<\/font>/gi, '')
-            .replace(/<span[^>]*>(?:\s*&nbsp;\s*)*<\/span>/gi, '')
-            // Remove style blocks (not content)
-            .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
-            // Remove script tags
-            .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
-            // Remove comments
-            .replace(/<!--[\s\S]*?-->/g, '')
-            // Preserve inter-element whitespace; only normalize repeated line breaks.
-            .replace(/\n+/g, '\n')
-            .trim();
-          
-          if (html.length > 0) {
-            console.log('[FlashDoc] HTML captured via cloneContents:', html.length, 'chars');
-            return html;
-          }
-        }
-      } catch (e) {
-        console.warn('[FlashDoc] cloneContents failed:', e);
-      }
-      
-      // Strategy 2: Get common ancestor container
-      const commonAncestor = range.commonAncestorContainer;
-      
-      if (commonAncestor.nodeType === Node.ELEMENT_NODE) {
-        // Deep clone to avoid modifying the live document
-        const clone = commonAncestor.cloneNode(true);
-        
-        // Clean but preserve structure
-        let html = this.sanitizeHtmlForExport(clone);
-        
-        if (html.length > 0) {
-          console.log('[FlashDoc] HTML captured via ancestor:', html.length, 'chars');
-          return html;
-        }
-      } else if (commonAncestor.parentNode) {
-        // For text nodes, get parent element
-        try {
-          const parentClone = commonAncestor.parentNode.cloneNode(false);
-          const fragment = range.cloneContents();
-          parentClone.appendChild(fragment);
-          
-          let html = this.sanitizeHtmlForExport(parentClone);
-          
-          if (html.length > 0) {
-            console.log('[FlashDoc] HTML captured via parent:', html.length, 'chars');
-            return html;
-          }
-        } catch (e) {
-          console.warn('[FlashDoc] parent clone failed:', e);
-        }
-        
-        // Fallback: use parent's outerHTML but limit to selected portion
-        try {
-          const parent = commonAncestor.parentNode.cloneNode(true);
-          let html = this.sanitizeHtmlForExport(parent);
-          
-          // Extract only the selected text portion
-          const selectedText = selection.toString();
-          if (selectedText && html.includes(selectedText.substring(0, 100))) {
-            // Keep the structure around the selected text
-            console.log('[FlashDoc] HTML captured via fallback:', html.length, 'chars');
-            return html;
-          }
-        } catch (e) {
-          console.warn('[FlashDoc] parent fallback failed:', e);
-        }
-      }
-      
-      // Final fallback: return empty string (will use plain text)
-      console.log('[FlashDoc] HTML capture failed, using plain text');
-      return '';
-    } catch (error) {
-      console.warn('[FlashDoc] Could not capture HTML selection:', error);
-      return '';
-    }
-  }
-
-  // Sanitize and clean HTML for export
-  // IMPROVED: Better sanitization that preserves structure while removing artifacts
-  sanitizeHtmlForExport(node) {
-    if (!node) return '';
-
-    // If node is an Element, use innerHTML
-    if (node.nodeType === Node.ELEMENT_NODE) {
-      let html = node.innerHTML;
-
-      // Clean up common artifacts while preserving structure
-      html = html
-        // Remove empty spans (often from formatting)
-        .replace(/<span[^>]*>\s*<\/span>/gi, '')
-        // Remove empty divs
-        .replace(/<div[^>]*>\s*<\/div>/gi, '')
-        // Remove empty paragraphs
-        .replace(/<p[^>]*>\s*<\/p>/gi, '')
-        // Remove empty line breaks
-        .replace(/<br\s*\/?>\s*<br\s*\/?>/gi, '<br>')
-        // Clean legacy font tags
-        .replace(/<font[^>]*>/gi, '')
-        .replace(/<\/font>/gi, '')
-        // Clean style tags in content
-        .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
-        // Clean script tags (shouldn't be in selection but just in case)
-        .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
-        // Remove comments
-        .replace(/<!--[\s\S]*?-->/g, '')
-        // Preserve inter-element and preformatted whitespace; renderer normalization
-        // must not change the user's selected text semantics.
-        .trim();
-
-      return html;
-    }
-
-    return '';
+  // Takes over the current page selection. Returns false when nothing is marked.
+  readSelection() {
+    const captured = FlashDocSelection.captureFromWindow(window);
+    if (!captured.text.trim()) return false;
+    this.selectedText = captured.text;
+    this.selectedHtml = captured.html;
+    return true;
   }
 
   onSelectionCleared() {
@@ -973,7 +839,10 @@ class FlashDocContent {
 
         const retryOrReject = (rawError) => {
           const message = rawError && rawError.message ? rawError.message : String(rawError || 'Unknown error');
-          if (remaining > 0 && this.isTransientRuntimeErrorMessage(message)) {
+          // A closed port means the worker HAD the message. Repeating a save
+          // then could create a second file for one click.
+          const maybeDelivered = payload.action === 'saveContent' && message.includes('message port closed');
+          if (remaining > 0 && !maybeDelivered && this.isTransientRuntimeErrorMessage(message)) {
             setTimeout(() => {
               attemptSend(remaining - 1).then(resolve).catch(reject);
             }, delay);
@@ -1106,19 +975,15 @@ class FlashDocContent {
   }
 
   async saveWithFormat(format) {
-    const requiresSelection = format !== 'smart' && format !== 'saveas';
-    if (!this.selectedText && requiresSelection) {
+    if (!this.selectedText) {
       this.showToast('⚠️ No text selected', 'warning');
       return;
     }
 
-    const content = this.selectedText || document.title + '\n' + window.location.href;
-    const html = this.selectedHtml || '';
-
     try {
       const response = await this.safeSendMessage({
         action: 'saveContent',
-        selection: this.createSelectionPayload(content, html),
+        selection: this.createSelectionPayload(),
         type: format === 'smart' ? 'auto' : format
       });
 
@@ -1169,32 +1034,6 @@ class FlashDocContent {
       console.error('Save error:', error);
       const ignorable = this.isIgnorableRuntimeError(error);
       const message = ignorable ? '⚠️ Extension unavailable' : '❌ Save failed';
-      this.showToast(message, ignorable ? 'warning' : 'error');
-    }
-  }
-
-  async savePageSource() {
-    const pageInfo = {
-      title: document.title,
-      url: window.location.href,
-      html: document.documentElement.outerHTML
-    };
-    
-    try {
-      const response = await this.safeSendMessage({
-        action: 'saveContent',
-        content: pageInfo.html,
-        type: 'html'
-      });
-      
-      if (response && response.success) {
-        this.showToast('✅ Page source saved', 'success');
-        this.updateButtonStats();
-      }
-    } catch (error) {
-      console.error('Save error:', error);
-      const ignorable = this.isIgnorableRuntimeError(error);
-      const message = ignorable ? '⚠️ Extension unavailable' : '❌ Failed to save page';
       this.showToast(message, ignorable ? 'warning' : 'error');
     }
   }

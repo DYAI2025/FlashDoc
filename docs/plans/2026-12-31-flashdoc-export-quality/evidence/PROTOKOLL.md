@@ -41,3 +41,36 @@ Tickets: [FLAS-11](https://dyai2026.atlassian.net/browse/FLAS-11), [FLAS-26](htt
 Die roten Fälle tragen im Test eine Iterationsmarke. Sie halten den Hauptlauf nicht rot, der Lauf scheitert aber, sobald ein Fall grün wird und die Marke stehen bleibt.
 
 Abnahme I00: **PASS**. Rückweg: neue Dateien unter `scripts/` und dieses Protokoll entfernen.
+
+## I01 · Auswahl und genau eine Aktion
+
+Tickets: [FLAS-6](https://dyai2026.atlassian.net/browse/FLAS-6), [FLAS-7](https://dyai2026.atlassian.net/browse/FLAS-7). ZIP-SHA-256 des letzten Laufs `9fbdc01670f501a57b1eccdaa935fb7c3c5885507107003bc2257a421af3a860`.
+
+**Bereits korrekt, nur belegt:** fünf Wege, je eine Datei, identischer Inhalt für A und B. Ein `popup.js`-Verweis, Guard gegen Mehrfachinjektion.
+
+**Vorher rot, jetzt grün** (`selection-e2e.mjs`, vorher am Baseline-ZIP ausgeführt):
+
+| Befund an 33bbc50 | Korrektur |
+|---|---|
+| Tastatur und Popup nahmen eine alte Markierung im Hauptframe, obwohl der Unterframe aktiv war, und wichen bei leerer Auswahl auf Nachbarframes aus | Nur der aktive Frame zählt, bei Mehrdeutigkeit keine Ausgabe |
+| Unsichtbarer und nicht auswählbarer Text gelangte ins HTML | Erfassung folgt der sichtbaren Markierung |
+| Markierung innerhalb von `<pre>` verlor Codeumgebung und Leerzeilen | Codeumgebung bleibt |
+| Teilmarkierte Liste ab 6 verlor Liste und Nummer | Startnummer der ersten markierten Position |
+| Relative Links blieben relativ | Auflösung gegen die Seitenbasis, ohne Netzzugriff |
+| Dreifachklick auf eine Zelle brachte eine leere Nachbarzelle mit | Randelemente ohne Text entfallen |
+| Leere Auswahl speicherte Titel und URL bzw. den ganzen Seitenquelltext | Nichts wird gespeichert |
+| Erneute Aktivierung auf aktiver Seite entfernte den schwebenden Button | Start nur, wenn die Seite blockiert war |
+| Nach geschlossenem Nachrichtenkanal wurde der Speicherauftrag erneut gesendet | Keine Wiederholung nach möglicher Zustellung |
+
+Drei Erfassungen (Content Script, Popup, Worker) sind durch eine in `selection-payload.js` ersetzt. Transportvertrag unverändert.
+
+**Verhaltensänderung:** Popup „Code“ ohne Markierung speichert keinen Seitenquelltext mehr.
+
+| Prüfung am ZIP | Exit | Ergebnis | Klasse |
+|---|---|---|---|
+| `selection-e2e.mjs` | 0 | 49/49 | real-boundary-smoke |
+| `native-menu-e2e.mjs` | 0 | 4/4, echter Rechtsklick mit Betriebssystem-Tasten unter Xvfb | real-boundary-smoke |
+| `e2e-smoke.mjs`, `flas-6-e2e.mjs` | 0 | grün | real-boundary-smoke |
+| Node-Suiten | 0 | grün | unit-only |
+
+Abnahme I01: PASS für Auswahl, Frames, leere Auswahl, Mehrfachaktivierung und nativen Rechtsklick. Worker-Neustart wird in I02 mitgeprüft. Rückweg: Commit zurücknehmen.

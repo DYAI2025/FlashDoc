@@ -264,57 +264,25 @@ document.addEventListener('DOMContentLoaded', () => {
       return { selection: FlashDocSelection.createSelectionPayload(), success: false };
     }
     try {
+      const target = { tabId, allFrames: true };
+      await chrome.scripting.executeScript({ target, files: ['selection-payload.js'] });
       const results = await chrome.scripting.executeScript({
-        target: { tabId, allFrames: true },
-        func: () => {
-          const sel = window.getSelection();
-          if (!sel || sel.rangeCount === 0) {
-            return { text: '', html: '', sourceUrl: window.location.href };
-          }
-          const text = sel.toString();
-          let html = '';
-          try {
-            const range = sel.getRangeAt(0);
-            const container = document.createElement('div');
-            container.appendChild(range.cloneContents());
-            html = container.innerHTML
-              .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
-              .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
-              .replace(/<!--[\s\S]*?-->/g, '')
-              .trim();
-          } catch (_) {
-            html = '';
-          }
-          return { text, html, sourceUrl: window.location.href };
-        }
+        target,
+        func: () => globalThis.FlashDocSelection.captureFromWindow()
       });
-      const result = results.find((entry) => entry?.result?.text?.trim()) || results[0];
+      const entry = FlashDocSelection.pickActiveFrame(results);
       return {
         selection: FlashDocSelection.createSelectionPayload({
-          text: result?.result?.text || '',
-          html: result?.result?.html || '',
-          sourceUrl: result?.result?.sourceUrl || null,
-          frameId: Number.isInteger(result?.frameId) ? result.frameId : null
+          text: entry?.result?.text || '',
+          html: entry?.result?.html || '',
+          sourceUrl: entry?.result?.sourceUrl || null,
+          frameId: Number.isInteger(entry?.frameId) ? entry.frameId : null
         }),
         success: true
       };
     } catch (error) {
       console.warn('Selection read failed:', error);
       return { selection: FlashDocSelection.createSelectionPayload(), success: false, error };
-    }
-  };
-
-  const getPageSource = async (tabId) => {
-    if (!tabId) return '';
-    try {
-      const [result] = await chrome.scripting.executeScript({
-        target: { tabId },
-        func: () => document.documentElement.outerHTML
-      });
-      return (result && result.result) || '';
-    } catch (error) {
-      console.warn('Page source read failed:', error);
-      return '';
     }
   };
 
@@ -351,38 +319,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const selectionResult = await getSelectionPayload(tab.id);
-    let selection = selectionResult.selection;
-    let text = selection.text.trim();
-
-    if (!text && action === 'smart') {
-      text = `${tab.title || 'Untitled'}\n${tab.url || ''}`.trim();
-      selection = FlashDocSelection.createSelectionPayload({
-        text,
-        html: '',
-        sourceUrl: tab.url || null,
-        frameId: null
-      });
-    }
-
-    if (!text && action === 'code') {
-      text = await getPageSource(tab.id);
-      if (text) {
-        setStatus('Saving page source...', 'info');
-        const response = await sendSaveRequest(FlashDocSelection.createSelectionPayload({
-          text,
-          html: '',
-          sourceUrl: tab.url || null,
-          frameId: null
-        }), 'html');
-        if (response.success) {
-          await loadStats(true);
-          setStatus('Page source saved', 'ok');
-        } else {
-          setStatus(response.error || 'Save failed', 'error');
-        }
-        return;
-      }
-    }
+    const selection = selectionResult.selection;
+    const text = selection.text.trim();
 
     if (!text) {
       if (selectionResult.error) {
