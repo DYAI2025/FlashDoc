@@ -12,9 +12,10 @@ One direction, no way back: **capture → model → renderer → output**.
 
 - **`selection-payload.js`** – captures the selection in the page. Transport is exactly `{text, html, sourceUrl, frameId}`. Never widen a selection.
 - **`export/document-model.js`** (`FlashDocDocument`) – model v1, ordered blocks. Contract: `export/document.schema.json`.
-- **`export/render-markdown.js`, `render-pdf.js`, `render-html.js`, `json.js`** – one renderer per format. They know neither Chrome nor the UI.
+- **`export/render-markdown.js`, `render-text.js`, `render-pdf.js`, `render-html.js`, `json.js`** – one renderer per format. They know neither Chrome nor the UI.
 - **`export/source.js`** (`FlashDocSource`), **`file-name.js`** (`FlashDocNames`) – source line and file name. The options preview and the download use the same function.
 - **`service-worker.js`** (`FlashDoc`) – menus, `createBlob`, downloads, save states, retry, settings, privacy mode. No DOM, no `URL.createObjectURL` there. DOCX, TXT and labels still use the older `HtmlTokenizer` → `BlockBuilder` pipeline in this file.
+- **`clipboard.js`** (`FlashDocClipboard`) – the only place that writes to the clipboard, injected on demand. `copy-md`, `copy-txt`, `copy-code` and `copy-source` go through `handleCopy`, never through a download.
 - **`content.js`** (`FlashDocContent`), **`failure-panel.js`** – UI in the page.
 - **`options.*`, `popup.*`, `sync-manager.js`** – settings, popup, sync and backup. A new setting also belongs in `SYNCED_KEYS`.
 - **`i18n.js`, `_locales/`** – every visible text, all seven languages complete.
@@ -71,7 +72,7 @@ TypeScript/JavaScript detection explicitly checks `hasHTMLStructure()` first to 
 
 ## Extension Settings (chrome.storage.sync)
 
-Key settings: `folderPath`, `namingPattern`, `sourcePolicy` ('never'|'explicit'|'always'), `sourceInCode`, `organizeByType`, `showFloatingButton`, `showCornerBall`, `contextMenuFormats`, `categoryShortcuts`, `privacyMode` ('off'|'on'|'smart'), `privacyPatterns` (URL glob array)
+Key settings: `folderPath`, `namingPattern`, `sourcePolicy` ('never'|'explicit'|'always'), `sourceInCode`, `organizeByType`, `showFloatingButton`, `showCornerBall`, `contextMenuFormats`, `favoriteAction` (first menu entry), `categoryShortcuts`, `privacyMode` ('off'|'on'|'smart'), `privacyPatterns` (URL glob array)
 
 
 ## Export Quality Implementation (2026-12-31)

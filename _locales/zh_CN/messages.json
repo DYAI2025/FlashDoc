@@ -1499,7 +1499,7 @@
     "message": "从不"
   },
   "options_sourceExplicit": {
-    "message": "仅用于带来源的快捷方式"
+    "message": "仅在我选择时"
   },
   "options_sourceAlways": {
     "message": "始终"
@@ -1553,5 +1553,62 @@
   "shortcuts_sourceOff": {
     "message": "在设置中允许之前，不会添加来源。",
     "description": "Added after a shortcut with source was created while the source setting is off"
+  },
+  "menu_moreFormats": {
+    "message": "更多格式"
+  },
+  "contextMenu_copy_mdLabel": {
+    "message": "复制为 Markdown"
+  },
+  "contextMenu_copy_mdDesc": {
+    "message": "复制到剪贴板，不生成文件。内容与 Markdown 文件相同。"
+  },
+  "contextMenu_copy_txtLabel": {
+    "message": "复制为纯文本"
+  },
+  "contextMenu_copy_txtDesc": {
+    "message": "不含格式标记。保留段落和列表编号，表格单元格以制表符分隔。"
+  },
+  "contextMenu_copy_codeLabel": {
+    "message": "复制为代码块"
+  },
+  "contextMenu_copy_codeDesc": {
+    "message": "将所选文本原样放入 Markdown 代码块，保留缩进和空行。"
+  },
+  "contextMenu_copy_sourceLabel": {
+    "message": "复制为带来源的 Markdown"
+  },
+  "contextMenu_copy_sourceDesc": {
+    "message": "添加标题、地址和时间。仅当在“来源”中允许时才显示。"
+  },
+  "content_copy": {
+    "message": "复制"
+  },
+  "content_copyText": {
+    "message": "文本"
+  },
+  "content_copyCode": {
+    "message": "代码"
+  },
+  "content_copySource": {
+    "message": "带来源"
+  },
+  "feedback_copiedToClipboard": {
+    "message": "已复制到剪贴板。"
+  },
+  "feedback_sourceNotCopied": {
+    "message": "代码块无法存放来源信息，因此未包含来源。"
+  },
+  "feedback_errorCopy": {
+    "message": "浏览器阻止了复制。未保存任何文件。"
+  },
+  "feedback_copyNow": {
+    "message": "立即复制"
+  },
+  "options_favoriteLabel": {
+    "message": "收藏：右键菜单的第一项"
+  },
+  "options_favoriteHelp": {
+    "message": "其下依次为 Markdown、复制为 Markdown 和 PDF，其余在“更多格式”中。顺序不会自行改变。"
   }
 }

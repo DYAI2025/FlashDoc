@@ -1499,7 +1499,7 @@
     "message": "Jamais"
   },
   "options_sourceExplicit": {
-    "message": "Uniquement pour les raccourcis avec source"
+    "message": "Seulement quand je le choisis"
   },
   "options_sourceAlways": {
     "message": "Toujours"
@@ -1553,5 +1553,62 @@
   "shortcuts_sourceOff": {
     "message": "La source reste désactivée tant que vous ne l’autorisez pas dans les paramètres.",
     "description": "Added after a shortcut with source was created while the source setting is off"
+  },
+  "menu_moreFormats": {
+    "message": "Autres formats"
+  },
+  "contextMenu_copy_mdLabel": {
+    "message": "Copier en Markdown"
+  },
+  "contextMenu_copy_mdDesc": {
+    "message": "Dans le presse-papiers, sans fichier. Même contenu que le fichier Markdown."
+  },
+  "contextMenu_copy_txtLabel": {
+    "message": "Copier en texte brut"
+  },
+  "contextMenu_copy_txtDesc": {
+    "message": "Sans balisage. Les paragraphes et numéros de liste restent, les cellules sont séparées par des tabulations."
+  },
+  "contextMenu_copy_codeLabel": {
+    "message": "Copier en bloc de code"
+  },
+  "contextMenu_copy_codeDesc": {
+    "message": "Le texte sélectionné inchangé dans un bloc de code Markdown, avec retraits et lignes vides."
+  },
+  "contextMenu_copy_sourceLabel": {
+    "message": "Copier en Markdown avec la source"
+  },
+  "contextMenu_copy_sourceDesc": {
+    "message": "Ajoute le titre, l’adresse et l’heure. N’apparaît que si la source est autorisée sous « Source »."
+  },
+  "content_copy": {
+    "message": "Copier"
+  },
+  "content_copyText": {
+    "message": "Texte"
+  },
+  "content_copyCode": {
+    "message": "Code"
+  },
+  "content_copySource": {
+    "message": "Avec source"
+  },
+  "feedback_copiedToClipboard": {
+    "message": "Copié dans le presse-papiers."
+  },
+  "feedback_sourceNotCopied": {
+    "message": "Un bloc de code ne peut pas contenir la source ; elle n’a donc pas été ajoutée."
+  },
+  "feedback_errorCopy": {
+    "message": "Le navigateur a bloqué la copie. Aucun fichier n’a été enregistré."
+  },
+  "feedback_copyNow": {
+    "message": "Copier maintenant"
+  },
+  "options_favoriteLabel": {
+    "message": "Favori : première entrée du menu contextuel"
+  },
+  "options_favoriteHelp": {
+    "message": "En dessous : Markdown, copier en Markdown et PDF. Le reste est sous « Autres formats ». L’ordre ne change jamais tout seul."
   }
 }

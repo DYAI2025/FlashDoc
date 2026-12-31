@@ -24,7 +24,9 @@ class FlashDocContent {
       saveCharacters: 'content_saveCharacters', slotEmpty: 'content_slotEmpty', save: 'slots_savePreset',
       activated: 'status_flashdocActivated', smart: 'commands_smartDesc', txt: 'actions_text', word: 'contextMenu_docxLabel',
       saveas: 'contextMenu_saveasLabel', json: 'contextMenu_jsonLabel', jsonDocument: 'contextMenu_json_documentLabel',
-      html: 'contextMenu_htmlLabel', htmlDocument: 'contextMenu_html_documentLabel'
+      html: 'contextMenu_htmlLabel', htmlDocument: 'contextMenu_html_documentLabel',
+      copyMd: 'contextMenu_copy_mdLabel', copyTxt: 'contextMenu_copy_txtLabel', copyCode: 'contextMenu_copy_codeLabel', copySource: 'contextMenu_copy_sourceLabel',
+      copyRow: 'content_copy', copyTxtShort: 'content_copyText', copyCodeShort: 'content_copyCode', copySourceShort: 'content_copySource'
     }).map(([name, key]) => [name, chrome.i18n?.getMessage(key, ['{value}']) || key]));
     this.floatingButton = null;
     this.cornerBall = null; // F3: Separate corner ball element
@@ -50,12 +52,14 @@ class FlashDocContent {
     this.FORMAT_ICONS = {
       txt: '📄', md: '📝', docx: '📜', pdf: '📕', json: '🧩', 'json-document': '🧩',
       js: '🟡', ts: '🔵', py: '🐍', html: '🌐', 'html-document': '🌐', css: '🎨',
-      yaml: '🧾', sql: '📑', sh: '⚙️', xml: '📰', csv: '📊', saveas: '📁'
+      yaml: '🧾', sql: '📑', sh: '⚙️', xml: '📰', csv: '📊', saveas: '📁',
+      'copy-md': '📋', 'copy-txt': '📋', 'copy-code': '📋', 'copy-source': '📋'
     };
     this.FORMAT_LABELS = {
       txt: this.text.txt, md: 'Markdown', docx: 'Word', pdf: 'PDF', json: this.text.json, 'json-document': this.text.jsonDocument,
       js: 'JavaScript', ts: 'TypeScript', py: 'Python', html: this.text.html, 'html-document': this.text.htmlDocument, css: 'CSS',
-      yaml: 'YAML', sql: 'SQL', sh: 'Shell', xml: 'XML', csv: 'CSV', saveas: this.text.saveas
+      yaml: 'YAML', sql: 'SQL', sh: 'Shell', xml: 'XML', csv: 'CSV', saveas: this.text.saveas,
+      'copy-md': this.text.copyMd, 'copy-txt': this.text.copyTxt, 'copy-code': this.text.copyCode, 'copy-source': this.text.copySource
     };
     this.stats = { totalSaves: 0 };
     this.runtimeUnavailable = false;
@@ -511,13 +515,14 @@ class FlashDocContent {
       <div class="flashdoc-ctx-options">
         ${this.renderSlotButtons()}
       </div>
+      ${this.renderCopyRow()}
     `;
 
     // Smart positioning: ~1.5cm (57px) from cursor, always in viewport
     const viewportWidth = window.innerWidth;
     const viewportHeight = window.innerHeight;
-    const buttonWidth = 180; // Approximate width including slots
-    const buttonHeight = 80; // Approximate height with options row
+    document.body.appendChild(button);
+    const { offsetWidth: buttonWidth, offsetHeight: buttonHeight } = button;
     const cursorOffset = 57; // ~1.5cm at 96dpi
     const padding = 12; // Minimum distance from viewport edges
 
@@ -648,7 +653,7 @@ class FlashDocContent {
     });
 
     // v3.2: Handle slot button clicks (format or shortcut)
-    button.querySelectorAll('.flashdoc-ctx-options button').forEach(btn => {
+    button.querySelectorAll('.flashdoc-ctx-options button, .flashdoc-ctx-copy button').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (btn.disabled) return;
@@ -670,8 +675,6 @@ class FlashDocContent {
       }
     }, { once: true });
 
-    document.body.appendChild(button);
-    
     // Auto-hide after 5 seconds
     this.contextualTimeout = setTimeout(() => {
       this.hideContextualButton();
@@ -688,6 +691,16 @@ class FlashDocContent {
   }
 
   // v3.2: Render dynamic slot buttons for contextual chip
+  // The copy actions that are ticked for the menu. Without a stored list the
+  // user has not changed anything, so all are there.
+  renderCopyRow() {
+    const shown = this.settings.contextMenuFormats;
+    const buttons = [['copy-md', 'Markdown'], ['copy-txt', this.text.copyTxtShort], ['copy-code', this.text.copyCodeShort], ['copy-source', this.text.copySourceShort]]
+      .filter(([type]) => (!Array.isArray(shown) || shown.includes(type)) && (type !== 'copy-source' || !['never', undefined].includes(this.settings.sourcePolicy)))
+      .map(([type, short]) => `<button type="button" data-format="${type}" title="${this.escapeHtml(this.FORMAT_LABELS[type])}" aria-label="${this.escapeHtml(this.FORMAT_LABELS[type])}">${this.escapeHtml(short)}</button>`);
+    return buttons.length ? `<div class="flashdoc-ctx-copy" role="group" aria-label="${this.escapeHtml(this.text.copyRow)}"><span aria-hidden="true">📋</span>${buttons.join('')}</div>` : '';
+  }
+
   renderSlotButtons() {
     const slots = this.settings.floatingButtonSlots || [];
     const shortcuts = this.settings.categoryShortcuts || [];
@@ -698,7 +711,7 @@ class FlashDocContent {
       if (slot.type === 'format') {
         const icon = this.FORMAT_ICONS[slot.format] || '📄';
         const label = this.FORMAT_LABELS[slot.format] || slot.format.toUpperCase();
-        const name = slot.format === 'saveas' ? label : this.fill(this.text.saveAsFormat, label);
+        const name = /^(saveas|copy-)/.test(slot.format) ? label : this.fill(this.text.saveAsFormat, label);
         return `<button type="button" data-format="${this.escapeHtml(slot.format)}" data-slot-index="${index}" title="${this.escapeHtml(label)}" aria-label="${this.escapeHtml(name)}">${icon}</button>`;
       }
 
@@ -1062,6 +1075,7 @@ class FlashDocContent {
       return;
     }
     this.showToast(response.message, 'success');
+    if (type.startsWith('copy-')) return;
     this.updateButtonStats();
     this.addSaveAnimation();
     if (!keepSelection) {
@@ -1422,6 +1436,34 @@ class FlashDocContent {
       .flashdoc-ctx-options button:hover {
         transform: scale(1.15);
         box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      }
+
+      .flashdoc-ctx-copy {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-top: 4px;
+        padding: 2px 4px 2px 8px;
+        width: max-content;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        font-size: 13px;
+      }
+
+      .flashdoc-ctx-copy button {
+        min-height: 28px;
+        padding: 2px 8px;
+        border: none;
+        border-radius: 14px;
+        background: #e8f3ef;
+        color: #1E5C4A;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .flashdoc-ctx-copy button:hover {
+        background: #cfe6dc;
       }
 
       .flashdoc-ctx-options button.slot-disabled {

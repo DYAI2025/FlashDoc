@@ -32,6 +32,7 @@ const SyncManager = {
     'trackDetectionAccuracy',
     'showFormatRecommendations',
     'contextMenuFormats',
+    'favoriteAction',
     'categoryShortcuts',
     'privacyMode',
     'privacyPatterns',
@@ -263,7 +264,7 @@ const SyncManager = {
       case 'floatingButtonSlots': return listOf((entry) => texts(entry, 'type'));
       case 'floatingButtonPresets': return listOf((entry) => texts(entry, 'id', 'name') && Array.isArray(entry.slots));
       case 'selectionThreshold': return Number.isFinite(value) && value >= 0;
-      case 'folderPath': case 'customPattern': return typeof value === 'string';
+      case 'folderPath': case 'customPattern': case 'favoriteAction': return typeof value === 'string';
       default: return typeof value === 'boolean'; // all others are switches
     }
   },

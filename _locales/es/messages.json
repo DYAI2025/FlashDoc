@@ -1506,7 +1506,7 @@
     "message": "Nunca"
   },
   "options_sourceExplicit": {
-    "message": "Solo en atajos con fuente"
+    "message": "Solo cuando yo lo elija"
   },
   "options_sourceAlways": {
     "message": "Siempre"
@@ -1560,5 +1560,62 @@
   "shortcuts_sourceOff": {
     "message": "La fuente seguirá desactivada hasta que la permitas en los ajustes.",
     "description": "Added after a shortcut with source was created while the source setting is off"
+  },
+  "menu_moreFormats": {
+    "message": "Más formatos"
+  },
+  "contextMenu_copy_mdLabel": {
+    "message": "Copiar como Markdown"
+  },
+  "contextMenu_copy_mdDesc": {
+    "message": "Al portapapeles, sin archivo. Mismo contenido que el archivo Markdown."
+  },
+  "contextMenu_copy_txtLabel": {
+    "message": "Copiar como texto sin formato"
+  },
+  "contextMenu_copy_txtDesc": {
+    "message": "Sin marcas de formato. Se conservan párrafos y números de lista; las celdas se separan con tabuladores."
+  },
+  "contextMenu_copy_codeLabel": {
+    "message": "Copiar como bloque de código"
+  },
+  "contextMenu_copy_codeDesc": {
+    "message": "El texto marcado sin cambios en un bloque de código Markdown, con sangrías y líneas en blanco."
+  },
+  "contextMenu_copy_sourceLabel": {
+    "message": "Copiar como Markdown con la fuente"
+  },
+  "contextMenu_copy_sourceDesc": {
+    "message": "Añade título, dirección y hora. Solo aparece si la fuente está permitida en «Fuente»."
+  },
+  "content_copy": {
+    "message": "Copiar"
+  },
+  "content_copyText": {
+    "message": "Texto"
+  },
+  "content_copyCode": {
+    "message": "Código"
+  },
+  "content_copySource": {
+    "message": "Con fuente"
+  },
+  "feedback_copiedToClipboard": {
+    "message": "Copiado al portapapeles."
+  },
+  "feedback_sourceNotCopied": {
+    "message": "Un bloque de código no tiene sitio para la fuente, así que no se incluyó."
+  },
+  "feedback_errorCopy": {
+    "message": "El navegador bloqueó la copia. No se guardó ningún archivo."
+  },
+  "feedback_copyNow": {
+    "message": "Copiar ahora"
+  },
+  "options_favoriteLabel": {
+    "message": "Favorito: primera entrada del menú contextual"
+  },
+  "options_favoriteHelp": {
+    "message": "Debajo están Markdown, copiar como Markdown y PDF. Lo demás está en «Más formatos». El orden nunca cambia por sí solo."
   }
 }

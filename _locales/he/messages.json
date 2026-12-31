@@ -1577,7 +1577,7 @@
     "message": "אף פעם"
   },
   "options_sourceExplicit": {
-    "message": "רק בקיצורי דרך עם מקור"
+    "message": "רק כשאבחר בכך"
   },
   "options_sourceAlways": {
     "message": "תמיד"
@@ -1631,5 +1631,62 @@
   "shortcuts_sourceOff": {
     "message": "המקור יישאר כבוי עד שתאפשרו אותו בהגדרות.",
     "description": "Added after a shortcut with source was created while the source setting is off"
+  },
+  "menu_moreFormats": {
+    "message": "פורמטים נוספים"
+  },
+  "contextMenu_copy_mdLabel": {
+    "message": "העתקה כ-Markdown"
+  },
+  "contextMenu_copy_mdDesc": {
+    "message": "ללוח, בלי קובץ. אותו תוכן כמו בקובץ ה-Markdown."
+  },
+  "contextMenu_copy_txtLabel": {
+    "message": "העתקה כטקסט פשוט"
+  },
+  "contextMenu_copy_txtDesc": {
+    "message": "בלי סימני עיצוב. פסקאות ומספרי רשימות נשמרים, ותאי טבלה מופרדים בטאבים."
+  },
+  "contextMenu_copy_codeLabel": {
+    "message": "העתקה כבלוק קוד"
+  },
+  "contextMenu_copy_codeDesc": {
+    "message": "הטקסט המסומן ללא שינוי בבלוק קוד של Markdown, כולל הזחות ושורות ריקות."
+  },
+  "contextMenu_copy_sourceLabel": {
+    "message": "העתקה כ-Markdown עם המקור"
+  },
+  "contextMenu_copy_sourceDesc": {
+    "message": "מוסיף כותרת, כתובת ושעה. מופיע רק אם המקור מותר תחת \"מקור\"."
+  },
+  "content_copy": {
+    "message": "העתקה"
+  },
+  "content_copyText": {
+    "message": "טקסט"
+  },
+  "content_copyCode": {
+    "message": "קוד"
+  },
+  "content_copySource": {
+    "message": "עם מקור"
+  },
+  "feedback_copiedToClipboard": {
+    "message": "הועתק ללוח."
+  },
+  "feedback_sourceNotCopied": {
+    "message": "בבלוק קוד אין מקום למקור, ולכן הוא לא נכלל."
+  },
+  "feedback_errorCopy": {
+    "message": "הדפדפן חסם את ההעתקה. לא נשמר קובץ."
+  },
+  "feedback_copyNow": {
+    "message": "העתקה עכשיו"
+  },
+  "options_favoriteLabel": {
+    "message": "מועדף: הפריט הראשון בתפריט ההקשר"
+  },
+  "options_favoriteHelp": {
+    "message": "מתחתיו Markdown, העתקה כ-Markdown ו-PDF. כל השאר תחת \"פורמטים נוספים\". הסדר לעולם לא משתנה מעצמו."
   }
 }

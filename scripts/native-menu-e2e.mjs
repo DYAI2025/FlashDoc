@@ -13,17 +13,30 @@ const fixture = fs.readFileSync(new URL('./fixtures/release-check.html', import.
 const site = await servePages({ '/a': `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Fixture</title></head><body style="font-size:16px"><main id="a">${fixture}</main></body></html>` });
 const ext = await launchExtension(process.argv[2] || '.', { headless: false });
 const { ctx, sw } = ext;
-const key = (...keys) => { for (const k of keys) { execFileSync('xdotool', ['key', '--clearmodifiers', k]); execFileSync('sleep', ['0.12']); } };
-// Observes which entries the extension creates, in order.
-const items = () => sw.evaluate(async () => {
-  const original = chrome.contextMenus.create.bind(chrome.contextMenus);
-  const seen = [];
-  chrome.contextMenus.create = (item, cb) => { if (item.parentId === 'flashdoc-parent' && item.type !== 'separator') seen.push(item.id); return original(item, cb); };
-  globalThis.__flashDoc.setupContextMenus();
-  await new Promise((r) => setTimeout(r, 400));
-  chrome.contextMenus.create = original;
-  return seen;
-});
+const key = (...keys) => { for (const k of keys) { execFileSync('xdotool', ['key', '--clearmodifiers', k]); execFileSync('sleep', [k === 'Right' ? '0.5' : '0.12']); } };
+// The keys that lead to an entry of the real menu: first level, or inside "More formats".
+const keysTo = async (id) => {
+  const { first, more } = await sw.evaluate(() => globalThis.__flashDoc.menuLayout());
+  const enter = await entering();
+  if (first.includes(id)) return [...enter, ...Array(first.indexOf(id)).fill('Down')];
+  const index = more.flat().indexOf(id);
+  if (index < 0) throw new Error('menu item missing: ' + id);
+  return [...enter, ...Array(first.length).fill('Down'), 'Right', ...Array(index).fill('Down')];
+};
+// Depending on where the pointer is, Chrome opens a submenu with or without
+// marking its first entry. Measured once per menu and place: does Return act?
+const measured = new Map();
+async function entering() {
+  const menu = JSON.stringify([await sw.evaluate(() => globalThis.__flashDoc.menuLayout().first), await place()]);
+  if (!measured.has(menu)) {
+    await rightClick([]);
+    await sleep(800);
+    const acted = await sw.evaluate(() => globalThis.__native.length) > 0;
+    if (!acted) key('Escape', 'Escape', 'Escape');
+    measured.set(menu, acted ? [] : ['Down']);
+  }
+  return measured.get(menu);
+}
 
 const page = await ctx.newPage();
 await page.goto(site.origin + '/a');
@@ -34,30 +47,47 @@ await sw.evaluate(() => {
   chrome.contextMenus.onClicked.addListener((info) => globalThis.__native.push({ id: info.menuItemId, frameId: info.frameId }));
 });
 
-async function nativeSave(select, format) {
-  await select();
+const place = () => page.evaluate(() => { const r = getSelection().getRangeAt(0).getClientRects()[0]; return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+async function rightClick(path) {
+  await sw.evaluate(() => { globalThis.__native.length = 0; });
+  const box = await place();
+  await page.mouse.click(box.x, box.y, { button: 'right' });
   await sleep(500);
-  const order = await items();
-  const index = order.indexOf('flashdoc-' + format);
-  if (index < 0) throw new Error('menu item missing: ' + format + ' in ' + order);
-  return ext.captureDownloads(async () => {
-    const box = await page.evaluate(() => { const r = getSelection().getRangeAt(0).getClientRects()[0]; return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
-    await page.mouse.click(box.x, box.y, { button: 'right' });
-    await sleep(500);
-    // "Inspect" is last, FlashDoc is directly above it.
-    key('Up', 'Up', 'Right', ...Array(index).fill('Down'));
-    if (process.env.FD_SHOT) execFileSync('import', ['-window', 'root', process.env.FD_SHOT]);
-    key('Return');
-  });
+  // "Inspect" is last, FlashDoc is directly above it.
+  key('Up', 'Up', 'Right', ...path);
+  if (process.env.FD_SHOT) execFileSync('import', ['-window', 'root', process.env.FD_SHOT]);
+  key('Return');
+}
+
+async function nativeSave(select, format, options) {
+  await select(); await sleep(500);
+  const path = await keysTo(format);
+  await select(); await sleep(500);
+  return ext.captureDownloads(() => rightClick(path), options);
 }
 
 for (const format of ['md', 'pdf', 'txt']) {
-  const clicksBefore = await sw.evaluate(() => globalThis.__native.length);
   const files = await nativeSave(() => page.locator('tbody tr:nth-child(2) td:first-child').click({ clickCount: 3 }), format);
-  const clicks = (await sw.evaluate(() => globalThis.__native)).slice(clicksBefore);
+  const clicks = await sw.evaluate(() => globalThis.__native.splice(0));
   check(`native right click -> ${format}: exactly one menu event and one finished file`,
     clicks.length === 1 && clicks[0].id === 'flashdoc-' + format && files.length === 1 && files[0].state === 'complete', JSON.stringify({ clicks, files }));
   if (format === 'md') check('native md holds only the clicked cell', fs.readFileSync(files[0].filename, 'utf8').trim() === 'iPhone 15', fs.readFileSync(files[0].filename, 'utf8'));
+}
+
+// ---- Copying and the favourite, in the real menu ----------------------------
+await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: site.origin });
+const row = () => page.evaluate(() => getSelection().selectAllChildren(document.querySelector('table')));
+for (const [type, wanted] of [['copy-md', '| iPhone 15 | 2.4.0 | Offen |'], ['copy-txt', 'iPhone 15\t2.4.0\tOffen'], ['copy-code', '```']]) {
+  await page.evaluate(() => navigator.clipboard.writeText('LEER'));
+  const files = await nativeSave(row, type, { expected: 0, settle: 500 });
+  const text = (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n');
+  check(`native right click -> ${type}: on the clipboard, no file`, files.length === 0 && text.includes(wanted), JSON.stringify([files, text]));
+}
+await sw.evaluate(async () => { await chrome.storage.sync.set({ favoriteAction: 'csv' }); await globalThis.__flashDoc.loadSettings(); globalThis.__flashDoc.setupContextMenus(); });
+await sleep(400);
+{
+  const files = await nativeSave(row, 'csv');
+  check('native right click -> favourite: first entry, no further question', (await sw.evaluate(() => globalThis.__flashDoc.menuLayout().first[0])) === 'csv' && (await sw.evaluate(() => globalThis.__native.length)) === 1 && files.length === 1 && /\.csv$/.test(files[0].filename), JSON.stringify(files));
 }
 
 // ---- Real save dialog -------------------------------------------------------

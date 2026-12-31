@@ -7,6 +7,8 @@ All notable changes to FlashDoc are documented in this file.
 Not in the Chrome Web Store. The version number is still 3.2.
 
 ### Added
+- Copy instead of save: as Markdown, as plain text, as code block, and as Markdown with source. In the right-click menu and beside the marked text, without a file
+- A favourite as the first entry of the right-click menu
 - HTML document: a reading page for offline use and print
 - JSON document: the marked content as ordered blocks with a schema
 - Source line for documents, off by default
@@ -15,6 +17,7 @@ Not in the Chrome Web Store. The version number is still 3.2.
 - All texts in all seven languages
 
 ### Changed
+- The right-click menu shows the favourite, Markdown, copy as Markdown and PDF. Everything else is under “More formats”. After an update the entry that was first stays first
 - Markdown and PDF keep tables, links, list numbers, quotes and code blocks. PDF embeds its fonts and no longer replaces special characters
 - JSON data is checked and indented. Invalid JSON is no longer saved as `.json`
 - “HTML” in the menu is now named “HTML source”; its content stays the marked text

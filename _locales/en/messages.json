@@ -1704,7 +1704,7 @@
     "description": "Source setting: never"
   },
   "options_sourceExplicit": {
-    "message": "Only for shortcuts with source",
+    "message": "Only when I choose it",
     "description": "Source setting: only for actions that ask for it"
   },
   "options_sourceAlways": {
@@ -1767,5 +1767,62 @@
   "shortcuts_sourceOff": {
     "message": "The source stays off until you allow it in the settings.",
     "description": "Added after a shortcut with source was created while the source setting is off"
+  },
+  "menu_moreFormats": {
+    "message": "More formats"
+  },
+  "contextMenu_copy_mdLabel": {
+    "message": "Copy as Markdown"
+  },
+  "contextMenu_copy_mdDesc": {
+    "message": "To the clipboard, without a file. Same content as the Markdown file."
+  },
+  "contextMenu_copy_txtLabel": {
+    "message": "Copy as plain text"
+  },
+  "contextMenu_copy_txtDesc": {
+    "message": "Without markup. Paragraphs and list numbers stay, table cells are separated by tabs."
+  },
+  "contextMenu_copy_codeLabel": {
+    "message": "Copy as code block"
+  },
+  "contextMenu_copy_codeDesc": {
+    "message": "The marked text unchanged in a Markdown code block, with indents and blank lines."
+  },
+  "contextMenu_copy_sourceLabel": {
+    "message": "Copy as Markdown with source"
+  },
+  "contextMenu_copy_sourceDesc": {
+    "message": "Adds title, address and time. Only appears when the source is allowed under “Source”."
+  },
+  "content_copy": {
+    "message": "Copy"
+  },
+  "content_copyText": {
+    "message": "Text"
+  },
+  "content_copyCode": {
+    "message": "Code"
+  },
+  "content_copySource": {
+    "message": "With source"
+  },
+  "feedback_copiedToClipboard": {
+    "message": "Copied to the clipboard."
+  },
+  "feedback_sourceNotCopied": {
+    "message": "A code block has no place for the source, so it was left out."
+  },
+  "feedback_errorCopy": {
+    "message": "Copying was blocked by the browser. No file was saved."
+  },
+  "feedback_copyNow": {
+    "message": "Copy now"
+  },
+  "options_favoriteLabel": {
+    "message": "Favourite: first entry in the right-click menu"
+  },
+  "options_favoriteHelp": {
+    "message": "Below it are Markdown, copy as Markdown and PDF. Everything else is under “More formats”. The order never changes by itself."
   }
 }

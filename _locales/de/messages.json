@@ -1590,7 +1590,7 @@
     "description": "Source setting: never"
   },
   "options_sourceExplicit": {
-    "message": "Nur bei Kürzeln mit Quelle",
+    "message": "Nur wenn ich es auswähle",
     "description": "Source setting: only for actions that ask for it"
   },
   "options_sourceAlways": {
@@ -1653,5 +1653,62 @@
   "shortcuts_sourceOff": {
     "message": "Die Quelle bleibt aus, bis du sie in den Einstellungen erlaubst.",
     "description": "Added after a shortcut with source was created while the source setting is off"
+  },
+  "menu_moreFormats": {
+    "message": "Weitere Formate"
+  },
+  "contextMenu_copy_mdLabel": {
+    "message": "Als Markdown kopieren"
+  },
+  "contextMenu_copy_mdDesc": {
+    "message": "In die Zwischenablage, ohne Datei. Gleicher Inhalt wie die Markdown-Datei."
+  },
+  "contextMenu_copy_txtLabel": {
+    "message": "Als reinen Text kopieren"
+  },
+  "contextMenu_copy_txtDesc": {
+    "message": "Ohne Formatzeichen. Absätze und Listennummern bleiben, Tabellenzellen sind durch Tabulatoren getrennt."
+  },
+  "contextMenu_copy_codeLabel": {
+    "message": "Als Codeblock kopieren"
+  },
+  "contextMenu_copy_codeDesc": {
+    "message": "Der markierte Text unverändert in einem Markdown-Codeblock, mit Einzügen und Leerzeilen."
+  },
+  "contextMenu_copy_sourceLabel": {
+    "message": "Als Markdown mit Quelle kopieren"
+  },
+  "contextMenu_copy_sourceDesc": {
+    "message": "Ergänzt Titel, Adresse und Zeitpunkt. Erscheint nur, wenn die Quelle unter „Quelle“ erlaubt ist."
+  },
+  "content_copy": {
+    "message": "Kopieren"
+  },
+  "content_copyText": {
+    "message": "Text"
+  },
+  "content_copyCode": {
+    "message": "Code"
+  },
+  "content_copySource": {
+    "message": "Mit Quelle"
+  },
+  "feedback_copiedToClipboard": {
+    "message": "In die Zwischenablage kopiert."
+  },
+  "feedback_sourceNotCopied": {
+    "message": "Ein Codeblock hat keinen Platz für die Quelle. Sie fehlt deshalb."
+  },
+  "feedback_errorCopy": {
+    "message": "Der Browser hat das Kopieren blockiert. Es wurde keine Datei gespeichert."
+  },
+  "feedback_copyNow": {
+    "message": "Jetzt kopieren"
+  },
+  "options_favoriteLabel": {
+    "message": "Favorit: erster Eintrag im Rechtsklick-Menü"
+  },
+  "options_favoriteHelp": {
+    "message": "Darunter stehen Markdown, Als Markdown kopieren und PDF, alles andere unter „Weitere Formate“. Die Reihenfolge ändert sich nie von selbst."
   }
 }

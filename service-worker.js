@@ -7,6 +7,7 @@ importScripts('./lib/docx.umd.min.js');
 importScripts('./selection-payload.js');
 importScripts('./export/document-model.js');
 importScripts('./export/render-markdown.js');
+importScripts('./export/render-text.js');
 importScripts('./export/render-pdf.js');
 importScripts('./export/render-html.js');
 importScripts('./export/json.js');
@@ -781,14 +782,25 @@ const CONTEXT_MENU_ITEMS = [
   { id: 'csv', icon: '\uD83D\uDCCA' },
   { id: 'pdf', icon: '\uD83D\uDCD5' },
   { id: 'label', icon: '\uD83C\uDFF7\uFE0F' },
-  { id: 'saveas', icon: '\uD83D\uDCC1' }
+  { id: 'saveas', icon: '\uD83D\uDCC1' },
+  { id: 'copy-md', icon: '\uD83D\uDCCB' },
+  { id: 'copy-txt', icon: '\uD83D\uDCCB' },
+  { id: 'copy-code', icon: '\uD83D\uDCCB' },
+  { id: 'copy-source', icon: '\uD83D\uDCCB' }
+];
+const COPY_ACTIONS = ['copy-md', 'copy-txt', 'copy-code', 'copy-source'];
+const MENU_GROUPS = [
+  ['auto', 'saveas'],
+  ['md', 'pdf', 'docx', 'html-document', 'txt', 'json-document', 'label'],
+  COPY_ACTIONS,
+  ['json', 'csv', 'yaml', 'xml', 'html', 'css', 'js', 'ts', 'py', 'sql', 'sh']
 ];
 const MENU_ICONS = Object.fromEntries(CONTEXT_MENU_ITEMS.map((item) => [item.id, item.icon]));
 
-// "Save as Markdown (.md)". These entries are complete sentences already.
+// "Save as Markdown (.md)". The entries of the list are complete sentences already.
 function menuTitle(id) {
   const label = translate(`contextMenu_${id.replace(/-/g, '_')}Label`);
-  return ['auto', 'saveas'].includes(id) ? label : translate('menu_saveAs', [label]);
+  return ['auto', 'saveas', ...COPY_ACTIONS].includes(id) ? label : translate('menu_saveAs', [label]);
 }
 
 const DEFAULT_CONTEXT_MENU_FORMATS = CONTEXT_MENU_ITEMS.map(item => item.id);
@@ -874,6 +886,7 @@ class FlashDoc {
       trackDetectionAccuracy: true,
       showFormatRecommendations: true,
       contextMenuFormats: DEFAULT_CONTEXT_MENU_FORMATS,
+      favoriteAction: 'md',
       // Category Shortcuts: prefix + format combo
       categoryShortcuts: [], // Array of {id, name, format} objects, max 10
       // Privacy Mode: on-demand injection only
@@ -914,64 +927,51 @@ class FlashDoc {
   }
 
   setupContextMenus() {
-
-    // Remove existing menus
+    // Two changes in a row must not build the menu twice.
+    const build = this.menuBuild = {};
     chrome.contextMenus.removeAll(() => {
       if (chrome.runtime.lastError) {
         console.warn('Context menu cleanup warning:', chrome.runtime.lastError.message);
       }
+      if (build !== this.menuBuild || !this.settings.enableContextMenu) return;
 
-      if (!this.settings.enableContextMenu) {
-        console.log('â­ï¸ Context menu disabled in settings');
-        return;
+      const add = (id, title, parentId) => chrome.contextMenus.create({ id: `flashdoc-${id}`, ...(parentId && { parentId: `flashdoc-${parentId}` }), title, contexts: ['selection'] });
+      const separate = (id, parentId) => chrome.contextMenus.create({ id: `flashdoc-${id}`, parentId: `flashdoc-${parentId}`, type: 'separator', contexts: ['selection'] });
+
+      const { first, more } = this.menuLayout();
+      add('parent', '\u26A1 FlashDoc');
+      first.forEach((id) => add(id, `${id === this.settings.favoriteAction ? '\u2605' : MENU_ICONS[id]} ${menuTitle(id)}`, 'parent'));
+      if (more.length) {
+        add('more', translate('menu_moreFormats'), 'parent');
+        more.forEach((group, index) => {
+          if (index) separate(`more-${index}`, 'more');
+          group.forEach((id) => add(id, `${MENU_ICONS[id]} ${menuTitle(id)}`, 'more'));
+        });
       }
 
-      const selectedFormats = Array.isArray(this.settings.contextMenuFormats) && this.settings.contextMenuFormats.length
-        ? this.settings.contextMenuFormats
-        : DEFAULT_CONTEXT_MENU_FORMATS;
-      const itemsToRender = CONTEXT_MENU_ITEMS.filter(item => selectedFormats.includes(item.id));
-      const menuItems = itemsToRender.length ? itemsToRender : [CONTEXT_MENU_ITEMS[0]];
-
-      // Parent menu
-      chrome.contextMenus.create({
-        id: 'flashdoc-parent',
-        title: '\u26A1 FlashDoc',
-        contexts: ['selection']
-      });
-
-      // Child menus - Standard formats
-      menuItems.forEach(type => {
-        chrome.contextMenus.create({
-          id: `flashdoc-${type.id}`,
-          parentId: 'flashdoc-parent',
-          title: `${type.icon} ${menuTitle(type.id)}`,
-          contexts: ['selection']
-        });
-      });
-
-      // Add category shortcuts (prefix combos) if any exist
+      // Category shortcuts (prefix combos)
       const shortcuts = this.settings.categoryShortcuts || [];
-      if (shortcuts.length > 0) {
-        // Add separator
-        chrome.contextMenus.create({
-          id: 'flashdoc-separator',
-          parentId: 'flashdoc-parent',
-          type: 'separator',
-          contexts: ['selection']
-        });
-
-        // Add each shortcut
-        shortcuts.forEach(shortcut => {
-          const icon = MENU_ICONS[shortcut.format] || MENU_ICONS.txt;
-          chrome.contextMenus.create({
-            id: `flashdoc-shortcut-${shortcut.id}`,
-            parentId: 'flashdoc-parent',
-            title: `${icon} ${shortcut.name}_save.${DOCUMENT_FORMATS[shortcut.format] || shortcut.format}${shortcut.source && this.settings.sourcePolicy !== 'never' ? ' + ' + translate('exportSource') : ''}`,
-            contexts: ['selection']
-          });
-        });
-      }
+      if (shortcuts.length) separate('separator', 'parent');
+      shortcuts.forEach((shortcut) => {
+        const source = shortcut.source && this.settings.sourcePolicy !== 'never' ? ' + ' + translate('exportSource') : '';
+        add(`shortcut-${shortcut.id}`, `${MENU_ICONS[shortcut.format] || MENU_ICONS.txt} ${shortcut.name}_save.${DOCUMENT_FORMATS[shortcut.format] || shortcut.format}${source}`, 'parent');
+      });
     });
+  }
+
+  // The favourite comes first, then the three most common actions, then the
+  // rest in fixed groups. Only the settings decide, never the use so far.
+  menuLayout() {
+    const chosen = Array.isArray(this.settings.contextMenuFormats) && this.settings.contextMenuFormats.length
+      ? this.settings.contextMenuFormats : DEFAULT_CONTEXT_MENU_FORMATS;
+    let shown = DEFAULT_CONTEXT_MENU_FORMATS.filter((id) => chosen.includes(id) && (id !== 'copy-source' || this.settings.sourcePolicy !== 'never'));
+    if (!shown.length) shown = ['auto'];
+    const first = [...new Set([this.settings.favoriteAction, 'md', 'copy-md', 'pdf'])].filter((id) => shown.includes(id));
+    const rest = shown.filter((id) => !first.includes(id));
+    // A second level for one or two entries would only be in the way.
+    if (rest.length <= 2 || !first.length) return { first: [...first, ...rest], more: [] };
+    const more = MENU_GROUPS.map((group) => group.filter((id) => rest.includes(id))).filter((group) => group.length);
+    return { first, more };
   }
 
   setupCommandListeners() {
@@ -1202,7 +1202,8 @@ class FlashDoc {
     return this.saveSelection(selection, message.type, tab, {
       prefix: message.prefix || null,
       source: message.source === true,
-      saveAs: message.saveAs || false
+      saveAs: message.saveAs || false,
+      fromPage: Boolean(sender.tab)
     });
   }
 
@@ -1277,7 +1278,8 @@ class FlashDoc {
         frameId: selection.frameId
       });
     }
-    return this.handleSave(selection.text, type, tab, {
+    const handle = COPY_ACTIONS.includes(type) ? this.handleCopy : this.handleSave;
+    return handle.call(this, selection.text, type, tab, {
       ...options,
       html: selection.html,
       selection
@@ -1351,6 +1353,62 @@ class FlashDoc {
       const reported = await this.reportFailure(failure, content, type, tab, options);
       return { success: false, state: failure.state, code: failure.code, error: failure.message, reported };
     }
+  }
+
+  // Copy instead of save: the same renderers, the clipboard as the target. No
+  // file, no counter, nothing stored. Answers like handleSave.
+  async handleCopy(content, type, tab, options = {}) {
+    let copyText;
+    try {
+      if (!content || content.trim().length === 0) throw new SaveFailure(options.emptyCode || 'errorNoSelection');
+      const wanted = type === 'copy-source';
+      const source = this.wantsSource({ source: wanted }) ? FlashDocSource.describe({ ...this.originOf(options.selection, tab), now: new Date() }) : null;
+      let sourceSkipped;
+      ({ text: copyText, sourceSkipped } = await this.renderCopy(type, content, options.html || '', source));
+      if (!await this.writeToClipboard(copyText, tab, options.selection?.frameId)) throw new SaveFailure('errorCopy');
+
+      const message = [translate('feedback_copiedToClipboard'), options.plainTextOnly && translate('feedback_plainText'),
+        wanted && !source && translate('feedback_sourceOff'), sourceSkipped && translate('feedback_sourceNotCopied')].filter(Boolean).join(' ');
+      if (!options.fromPage) this.showNotification(message);
+      return { success: true, state: 'complete', message, result: { type } };
+    } catch (error) {
+      const failure = error instanceof SaveFailure ? error : new SaveFailure('errorRender');
+      console.error('Copying failed:', error instanceof SaveFailure ? failure.code : error?.name);
+      const reported = await this.reportFailure(failure, content, type, tab, { ...options, copyText });
+      return { success: false, state: failure.state, code: failure.code, error: failure.message, reported };
+    }
+  }
+
+  async renderCopy(type, content, html, source) {
+    if (type === 'copy-code') {
+      const { blocks } = FlashDocDocument.fromSelection({ text: content, html });
+      const marked = { type: 'code', text: content.replace(/\r\n?/g, '\n').replace(/^(?:[^\S\n]*\n)+/, '').trimEnd() };
+      const block = blocks.length === 1 && blocks[0].type === 'code' ? blocks[0] : marked;
+      return { text: FlashDocMarkdown.render({ blocks: [block] }), sourceSkipped: Boolean(source) };
+    }
+    if (type === 'copy-txt') {
+      const text = FlashDocText.render(FlashDocDocument.fromSelection({ text: content, html }), { text: content });
+      const wording = { label: chrome.i18n?.getMessage('exportSource') || undefined, language: chrome.i18n?.getUILanguage?.() };
+      return { text: source ? `${text}\n\n---\n${FlashDocSource.lines(source, wording).join('\n')}\n` : text };
+    }
+    return { text: await (await this.createBlob(content, 'md', html, { source })).blob.text() };
+  }
+
+  // The worker has no clipboard. The frame with the selection has the focus; a
+  // frame that may not write leaves it to the page around it.
+  async writeToClipboard(text, tab, frameId) {
+    if (!tab?.id) return false;
+    for (const id of new Set([frameId || 0, 0])) {
+      const target = { tabId: tab.id, frameIds: [id] };
+      try {
+        await chrome.scripting.executeScript({ target, files: ['clipboard.js'] });
+        const [written] = await chrome.scripting.executeScript({ target, func: (value) => globalThis.FlashDocClipboard.write(value), args: [text] });
+        if (written?.result === true) return true;
+      } catch (error) {
+        console.warn('Clipboard unavailable in this frame:', error?.name);
+      }
+    }
+    return false;
   }
 
   // Resolves once Chrome has finished the file; throws a SaveFailure otherwise.
@@ -1440,11 +1498,12 @@ class FlashDoc {
     if (keepsSelection && tab?.id && tab.url) {
       const job = {
         selection: options.selection || FlashDocSelection.createSelectionPayload({ text: content, html: options.html }),
-        type, prefix: options.prefix || null, saveAs: options.saveAs || false, source: options.source === true
+        type, prefix: options.prefix || null, saveAs: options.saveAs || false, source: options.source === true,
+        copyText: options.copyText
       };
       try {
         const target = { tabId: tab.id };
-        await chrome.scripting.executeScript({ target, files: ['failure-panel.js'] });
+        await chrome.scripting.executeScript({ target, files: ['clipboard.js', 'failure-panel.js'] });
         const [shown] = await chrome.scripting.executeScript({
           target,
           func: (data) => globalThis.FlashDocFailurePanel.show(data),
@@ -1841,11 +1900,22 @@ class FlashDoc {
     return /^(ar|fa|he|iw|ur)\b/.test(language) && !/[\u0590-\u08ff]/.test(text) ? '' : language;
   }
 
+  // Before there was a favourite, the first ticked entry stood first. After an
+  // update it stays there; only new installations start with Markdown.
+  async keepFirstEntry() {
+    const { contextMenuFormats, favoriteAction } = await chrome.storage.sync.get(['contextMenuFormats', 'favoriteAction']);
+    if (favoriteAction) return;
+    const first = DEFAULT_CONTEXT_MENU_FORMATS.find((id) => !contextMenuFormats?.length || contextMenuFormats.includes(id)) || 'auto';
+    await chrome.storage.sync.set({ favoriteAction: first });
+    this.settings.favoriteAction = first;
+    this.setupContextMenus();
+  }
+
   // Formats added later show up for everyone who had all formats switched on.
   // Once per format: whoever switches it off afterwards keeps it off.
   async offerNewFormats() {
     const { contextMenuFormats: stored, offeredFormats = [] } = await chrome.storage.sync.get(['contextMenuFormats', 'offeredFormats']);
-    const added = Object.keys(DOCUMENT_FORMATS).filter(id => !offeredFormats.includes(id));
+    const added = [...Object.keys(DOCUMENT_FORMATS), ...COPY_ACTIONS].filter(id => !offeredFormats.includes(id));
     if (!added.length) return;
     const update = { offeredFormats: [...offeredFormats, ...added] };
     const before = DEFAULT_CONTEXT_MENU_FORMATS.filter(id => !added.includes(id));
@@ -1918,6 +1988,9 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   // automatic injection (FLAS-5). Privacy-blocked pages stay untouched.
   try {
     await flashDoc.ready;
+    if (details.reason === 'update') {
+      await flashDoc.keepFirstEntry().catch((error) => console.warn('First menu entry not kept:', error?.name));
+    }
     if (details.reason === 'install' || details.reason === 'update') {
       await flashDoc.offerNewFormats().catch((error) => console.warn('New formats not offered:', error?.name));
     }

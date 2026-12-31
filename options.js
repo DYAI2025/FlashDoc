@@ -25,14 +25,18 @@ const CONTEXT_MENU_OPTIONS = [
   { id: 'csv', emoji: '📊' },
   { id: 'pdf', emoji: '📕' },
   { id: 'label', emoji: '🏷️' },
-  { id: 'saveas', emoji: '📁' }
+  { id: 'saveas', emoji: '📁' },
+  { id: 'copy-md', emoji: '📋' },
+  { id: 'copy-txt', emoji: '📋' },
+  { id: 'copy-code', emoji: '📋' },
+  { id: 'copy-source', emoji: '📋' }
 ];
 
 // v3.2 Constants (must be defined before DEFAULT_SETTINGS)
 const MAX_SHORTCUTS = 10;
 const MAX_SLOTS = 5;
 const MAX_PRESETS = 5;
-const VALID_FORMATS = ['txt', 'md', 'docx', 'pdf', 'html-document', 'json-document', 'json', 'js', 'ts', 'py', 'html', 'css', 'yaml', 'sql', 'sh', 'xml', 'csv', 'saveas'];
+const VALID_FORMATS = ['txt', 'md', 'docx', 'pdf', 'html-document', 'json-document', 'json', 'js', 'ts', 'py', 'html', 'css', 'yaml', 'sql', 'sh', 'xml', 'csv', 'saveas', 'copy-md', 'copy-txt', 'copy-code', 'copy-source'];
 
 const DEFAULT_SLOTS = [
   { type: 'format', format: 'txt' },
@@ -63,6 +67,7 @@ const DEFAULT_SETTINGS = {
   trackDetectionAccuracy: true,
   showFormatRecommendations: true,
   contextMenuFormats: CONTEXT_MENU_OPTIONS.map(option => option.id),
+  favoriteAction: 'md', // first entry of the right-click menu
   // Category Shortcuts: prefix + format combo
   categoryShortcuts: [], // Array of {id, name, format} objects, max 10
   // Privacy Mode: On-demand injection
@@ -170,6 +175,7 @@ function setupForm() {
   const resetButton = document.getElementById('reset-defaults');
 
   renderContextMenuFormatOptions(DEFAULT_SETTINGS.contextMenuFormats);
+  document.getElementById('context-menu-formats').addEventListener('change', () => renderFavoriteOptions());
 
   if (namingPattern && customPatternRow) {
     namingPattern.addEventListener('change', () => {
@@ -209,7 +215,7 @@ function setupForm() {
         // Which formats were offered once is no setting: they must not come back.
         const { offeredFormats } = await chrome.storage.sync.get('offeredFormats');
         await chrome.storage.sync.clear();
-        await chrome.storage.sync.set({ ...DEFAULT_SETTINGS, offeredFormats: offeredFormats || ['html-document', 'json-document'] });
+        await chrome.storage.sync.set({ ...DEFAULT_SETTINGS, offeredFormats: offeredFormats || CONTEXT_MENU_OPTIONS.map((option) => option.id).filter((id) => /-/.test(id)) });
         applySettings(DEFAULT_SETTINGS);
         renderSlotDropdowns();
         renderPresetSelector();
@@ -308,7 +314,7 @@ async function saveSectionSettings(section) {
         showStatusMessage(t('options_formatNeeded'), 'error');
         return;
       }
-      updates = { contextMenuFormats: selectedFormats };
+      updates = { contextMenuFormats: selectedFormats, favoriteAction: document.getElementById('favoriteAction').value };
       break;
 
     case 'cornerball':
@@ -388,6 +394,7 @@ async function readFormSettings(form) {
   settings.privacyMode = privacySelect ? privacySelect.value : DEFAULT_SETTINGS.privacyMode;
   const selectedFormats = getSelectedContextMenuFormats(form);
   settings.contextMenuFormats = selectedFormats.length ? selectedFormats : DEFAULT_SETTINGS.contextMenuFormats;
+  settings.favoriteAction = document.getElementById('favoriteAction').value || DEFAULT_SETTINGS.favoriteAction;
 
   return settings;
 }
@@ -431,6 +438,7 @@ function applySettings(settings) {
     }
   }
   setContextMenuFormatSelections(merged.contextMenuFormats);
+  renderFavoriteOptions(merged.favoriteAction);
   updatePrivacyStatus(merged.privacyMode);
 
   const customPatternRow = document.getElementById('custom-pattern-row');
@@ -634,6 +642,18 @@ function renderContextMenuFormatOptions(selectedFormats = []) {
     label.appendChild(copy);
     container.appendChild(label);
   });
+}
+
+// Only what is ticked can be the favourite. If the favourite is unticked, the
+// first remaining entry takes its place, visibly in the list.
+function renderFavoriteOptions(wanted = document.getElementById('favoriteAction').value) {
+  const select = document.getElementById('favoriteAction');
+  const ticked = getSelectedContextMenuFormats(document);
+  select.replaceChildren(...CONTEXT_MENU_OPTIONS.filter(({ id }) => ticked.includes(id)).map(({ id }) => {
+    const label = t(`contextMenu_${id.replace(/-/g, '_')}Label`);
+    return new Option(/^(auto|saveas|copy-)/.test(id) ? label : t('menu_saveAs', [label]), id);
+  }));
+  select.value = ticked.includes(wanted) ? wanted : select.options[0]?.value ?? '';
 }
 
 function setContextMenuFormatSelections(selectedFormats = []) {
@@ -949,7 +969,7 @@ async function renderSlotDropdowns() {
     for (const fmt of VALID_FORMATS) {
       const selected = slot.type === 'format' && slot.format === fmt ? 'selected' : '';
       // The extension alone does not say which of the two HTML or JSON formats it is, or what "saveas" does.
-      const name = /^(html|json|saveas)/.test(fmt) ? t(`contextMenu_${fmt.replace(/-/g, '_')}Label`) : `.${fmt}`;
+      const name = /^(html|json|saveas|copy-)/.test(fmt) ? t(`contextMenu_${fmt.replace(/-/g, '_')}Label`) : `.${fmt}`;
       optionsHtml += `<option value="format:${fmt}" ${selected}>${FORMAT_EMOJIS[fmt] || '📄'} ${escapeHtmlForPatterns(name)}</option>`;
     }
 
@@ -1811,6 +1831,7 @@ const SETTING_NAME_KEYS = {
   trackDetectionAccuracy: 'options_trackAccuracyLabel',
   showFormatRecommendations: 'options_recommendationsLabel',
   contextMenuFormats: 'options_contextMenuSection',
+  favoriteAction: 'options_favoriteLabel',
   categoryShortcuts: 'shortcuts_sectionTitle',
   privacyMode: 'options_privacyModeName',
   privacyPatterns: 'options_patternsTitle',

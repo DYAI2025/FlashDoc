@@ -68,33 +68,11 @@
     say(response?.error || text(code));
   }
 
-  // Pages without https have no clipboard API. The text goes straight into the
-  // copy event: in the document, scripts of the page could read it, and it may
-  // come from a frame that this page has no access to.
-  function copyByEvent(value) {
-    let copied = false;
-    const fill = (event) => {
-      event.stopImmediatePropagation();
-      event.preventDefault();
-      event.clipboardData.setData('text/plain', value);
-      copied = true;
-    };
-    addEventListener('copy', fill, true);
-    try { copied = document.execCommand('copy') && copied; } catch { copied = false; }
-    removeEventListener('copy', fill, true);
-    return copied;
-  }
-
   async function copy() {
     const shown = current;
-    const value = shown.job.selection.text;
-    let copied = false;
-    try { await navigator.clipboard.writeText(value); copied = true; }
-    catch {
-      copied = copyByEvent(value);
-    }
+    const copied = await globalThis.FlashDocClipboard.write(shown.job.copyText ?? shown.job.selection.text);
     if (current !== shown) return;
-    if (copied) finish(text('copied')); else say(text('copyFailed'));
+    if (copied) finish(text(shown.job.copyText ? 'copiedToClipboard' : 'copied')); else say(text('copyFailed'));
   }
 
   const ACTIONS = {
@@ -105,7 +83,7 @@
     copy, close: drop
   };
   // Invalid data fails again in the same way, so a retry is not offered.
-  const CHOICES = { errorJson: ['text', 'document', 'copy', 'close'] };
+  const CHOICES = { errorJson: ['text', 'document', 'copy', 'close'], errorCopy: ['copy', 'text', 'close'] };
 
   // While a modal dialog of the page is open, only its content can be used. The
   // message goes inside and moves out again when the dialog is closed.
@@ -142,7 +120,7 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.act = act;
-      button.textContent = text(act);
+      button.textContent = text(act === 'copy' && job.copyText ? 'copyNow' : act);
       // Only the user may act here, not a script of the page.
       button.addEventListener('click', (event) => { if (event.isTrusted) ACTIONS[act](); });
       buttons.append(button);

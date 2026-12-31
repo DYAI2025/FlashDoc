@@ -1499,7 +1499,7 @@
     "message": "追加しない"
   },
   "options_sourceExplicit": {
-    "message": "出典付きのショートカットのみ"
+    "message": "自分で選んだときだけ"
   },
   "options_sourceAlways": {
     "message": "常に追加"
@@ -1553,5 +1553,62 @@
   "shortcuts_sourceOff": {
     "message": "出典は、設定で許可するまで追加されません。",
     "description": "Added after a shortcut with source was created while the source setting is off"
+  },
+  "menu_moreFormats": {
+    "message": "その他の形式"
+  },
+  "contextMenu_copy_mdLabel": {
+    "message": "Markdown としてコピー"
+  },
+  "contextMenu_copy_mdDesc": {
+    "message": "ファイルを作らずクリップボードへ。内容は Markdown ファイルと同じです。"
+  },
+  "contextMenu_copy_txtLabel": {
+    "message": "プレーンテキストとしてコピー"
+  },
+  "contextMenu_copy_txtDesc": {
+    "message": "書式記号なし。段落とリスト番号は残り、表のセルはタブで区切られます。"
+  },
+  "contextMenu_copy_codeLabel": {
+    "message": "コードブロックとしてコピー"
+  },
+  "contextMenu_copy_codeDesc": {
+    "message": "選択したテキストをそのまま Markdown のコードブロックに。字下げと空行も残ります。"
+  },
+  "contextMenu_copy_sourceLabel": {
+    "message": "出典付き Markdown としてコピー"
+  },
+  "contextMenu_copy_sourceDesc": {
+    "message": "タイトル、アドレス、日時を追加します。「出典」で許可した場合のみ表示されます。"
+  },
+  "content_copy": {
+    "message": "コピー"
+  },
+  "content_copyText": {
+    "message": "テキスト"
+  },
+  "content_copyCode": {
+    "message": "コード"
+  },
+  "content_copySource": {
+    "message": "出典付き"
+  },
+  "feedback_copiedToClipboard": {
+    "message": "クリップボードにコピーしました。"
+  },
+  "feedback_sourceNotCopied": {
+    "message": "コードブロックには出典を入れられないため、含まれていません。"
+  },
+  "feedback_errorCopy": {
+    "message": "ブラウザーがコピーをブロックしました。ファイルは保存されていません。"
+  },
+  "feedback_copyNow": {
+    "message": "今すぐコピー"
+  },
+  "options_favoriteLabel": {
+    "message": "お気に入り：右クリックメニューの先頭"
+  },
+  "options_favoriteHelp": {
+    "message": "その下に Markdown、Markdown としてコピー、PDF が並びます。その他は「その他の形式」にあります。順序が自動で変わることはありません。"
   }
 }
