@@ -77,6 +77,12 @@ jobs:
           FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
         run: node scripts/capture-cases-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
 
+      - name: HTML reading document and HTML source
+        env:
+          FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules
+          FLASHDOC_TEST_DEPS: ${{ runner.temp }}/flashdoc-deps/node_modules
+        run: node scripts/html-document-e2e.mjs "$RUNNER_TEMP/flashdoc-zip"
+
       - name: Content privacy browser E2E
         env:
           FLASHDOC_PW_ROOT: ${{ runner.temp }}/flashdoc-pw/node_modules

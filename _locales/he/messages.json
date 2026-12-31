@@ -858,11 +858,11 @@
     "description": "PY description (HE)"
   },
   "contextMenu_htmlLabel": {
-    "message": "HTML (.html)",
+    "message": "קוד מקור HTML‏ (.html)",
     "description": "HTML label (HE)"
   },
   "contextMenu_htmlDesc": {
-    "message": "תבניות וקטעי קוד",
+    "message": "שומר את קוד המקור המסומן ללא שינוי",
     "description": "HTML description (HE)"
   },
   "contextMenu_cssLabel": {
@@ -936,5 +936,29 @@
   "contextMenu_saveasDesc": {
     "message": "בחר תיקייה ושם קובץ בכל פעם",
     "description": "Save as description (HE)"
+  },
+  "contextMenu_html_documentLabel": {
+    "message": "מסמך HTML‏ (.html)",
+    "description": "Format name: HTML reading document"
+  },
+  "contextMenu_html_documentDesc": {
+    "message": "דף קריאה לדפדפן",
+    "description": "Short explanation of that format"
+  },
+  "exportContents": {
+    "message": "תוכן עניינים",
+    "description": "HTML document: name of the contents list"
+  },
+  "exportTable": {
+    "message": "טבלה",
+    "description": "HTML document: spoken name of a table that can be scrolled"
+  },
+  "exportDone": {
+    "message": "בוצע",
+    "description": "HTML document: spoken state of a ticked task"
+  },
+  "exportOpen": {
+    "message": "פתוח",
+    "description": "HTML document: spoken state of an open task"
   }
 }

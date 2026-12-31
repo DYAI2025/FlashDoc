@@ -226,3 +226,25 @@ Vier unabhängige Prüfer und vier Gegenprüfer, 28 bestätigte Befunde, einer v
 **Bewusste Grenzen:** Eingerückter Text mit sichtbaren Leerzeichen wird als Codeblock gespeichert, weil Markdown Einrückung sonst nicht zeigt. Gesetzte Formeln erscheinen als TeX-Quelltext. Ein PDF mit hebräischen Vokalzeichen wird richtig dargestellt, manche Leser fügen beim Kopieren Leerzeichen ein.
 
 Abnahme I06: PASS für Markdown und PDF. Offen: Fehlerfall „ungültiges JSON“ folgt in I08. CI: BLOCKED, GitHub Actions startet wegen einer Abrechnungssperre des Kontos keinen Job.
+
+## I07 · HTML-Lesedokument und Quelltext getrennt
+
+Ticket: [FLAS-30](https://dyai2026.atlassian.net/browse/FLAS-30). ZIP sha256 `93f8746b0a8f5013c7bc6e9449343b23fdf34af3093e2dbde653e9057061b5a3`
+
+**Vorher:** „HTML“ speicherte nur den reinen Text der Auswahl mit der Endung `.html`. Der neue Browsertest lief rot (8 Fehler).
+
+**Jetzt:** Zwei Aktionen. `html` bleibt der unveränderte Quelltext, `html-document` erzeugt eine Leseseite nur aus dem Modell (`export/render-html.js`).
+
+| Kriterium | Ergebnis | Beleg |
+|---|---|---|
+| Vollständiges UTF-8-Dokument, Struktur aus FLAS-26 | PASS | gespeicherte Datei in frischem Browser geöffnet, DOM geprüft |
+| Nur erlaubte Felder, nichts Aktives, null Netzanforderungen | PASS | Fall G, Netzprotokoll, CSP `default-src 'none'` |
+| 320 und 1280 Pixel, Druck, Inhaltsverzeichnis ab vier Überschriften | PASS | Messung und Bilder in `i07/`, Druck-PDF mit allen Testwerten |
+| Quelltext eigene Aktion, nie ausgeführt | PASS | Zeichenvergleich, auch beim automatischen Speichern |
+| Kein geladener Fremdinhalt | PASS | Bilder erscheinen als Link mit Alternativtext |
+
+- `html-document-e2e.mjs` 27/27, alle übrigen Suiten am selben ZIP Exit 0 (real-boundary-smoke).
+- Sprache: Chrome erkennt sie lokal. Bei kurzen Texten gilt die Sprache der Oberfläche.
+- Wer alle Formate im Menü hatte, sieht das neue Format einmalig zusätzlich. Eine eigene Auswahl bleibt unverändert.
+- Umbenannt: „HTML (.html)“ heißt jetzt „HTML-Quelltext (.html)“, in allen sieben Sprachen.
+- Nicht geprüft: Firefox, Safari, Drucker.

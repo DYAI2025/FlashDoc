@@ -8,6 +8,7 @@ importScripts('./selection-payload.js');
 importScripts('./export/document-model.js');
 importScripts('./export/render-markdown.js');
 importScripts('./export/render-pdf.js');
+importScripts('./export/render-html.js');
 
 // Shared detection helpers (also used in content script and tests)
 try {
@@ -762,11 +763,12 @@ const CONTEXT_MENU_ITEMS = [
   { id: 'txt', title: '\uD83D\uDCC4 Save as .txt' },
   { id: 'md', title: '\uD83D\uDCDD Save as .md' },
   { id: 'docx', title: '\uD83D\uDCDC Save as .docx' },
+  { id: 'html-document', title: '\uD83C\uDF10 Save as HTML document' },
   { id: 'json', title: '\uD83D\uDCCB Save as .json' },
   { id: 'js', title: '\uD83D\uDFE8 Save as .js' },
   { id: 'ts', title: '\uD83D\uDD35 Save as .ts' },
   { id: 'py', title: '\uD83D\uDC0D Save as .py' },
-  { id: 'html', title: '\uD83C\uDF10 Save as .html' },
+  { id: 'html', title: '\uD83C\uDF10 Save as .html (source)' },
   { id: 'css', title: '\uD83C\uDFA8 Save as .css' },
   { id: 'xml', title: '\uD83D\uDCF0 Save as .xml' },
   { id: 'sql', title: '\uD83D\uDDC4 Save as .sql' },
@@ -779,6 +781,9 @@ const CONTEXT_MENU_ITEMS = [
 ];
 
 const DEFAULT_CONTEXT_MENU_FORMATS = CONTEXT_MENU_ITEMS.map(item => item.id);
+
+// Formats that render the document model; "html" alone means source text.
+const DOCUMENT_FORMATS = { 'html-document': 'html' };
 
 // Runs the shared capture (selection-payload.js) in the given frames. The file
 // is injected first because privacy mode may have kept it off the page.
@@ -944,7 +949,7 @@ class FlashDoc {
           chrome.contextMenus.create({
             id: `flashdoc-shortcut-${shortcut.id}`,
             parentId: 'flashdoc-parent',
-            title: `${emoji} ${shortcut.name}_save.${shortcut.format}`,
+            title: `${emoji} ${shortcut.name}_save.${DOCUMENT_FORMATS[shortcut.format] || shortcut.format}`,
             contexts: ['selection']
           });
         });
@@ -1276,7 +1281,7 @@ class FlashDoc {
 
       // Optional prefix from category shortcuts, optional folder per type
       const filename = this.generateFilename(content, targetType, tab, options.prefix || null);
-      const folder = this.settings.folderPath + (this.settings.organizeByType ? `${targetType}/` : '');
+      const folder = this.settings.folderPath + (this.settings.organizeByType ? `${DOCUMENT_FORMATS[targetType] || targetType}/` : '');
 
       let output;
       let source;
@@ -1310,7 +1315,7 @@ class FlashDoc {
       return {
         success: true,
         state: 'complete',
-        message: message('feedback_savedAs', [targetType.toUpperCase()]),
+        message: message('feedback_savedAs', [(DOCUMENT_FORMATS[targetType] || targetType).toUpperCase()]),
         result: { filename: download.name || filename, downloadId: download.id, type: targetType }
       };
     } catch (error) {
@@ -1431,7 +1436,8 @@ class FlashDoc {
     return false;
   }
 
-  generateFilename(content, extension, tab, prefix = null) {
+  generateFilename(content, format, tab, prefix = null) {
+    const extension = DOCUMENT_FORMATS[format] || format;
     const fileExtension = extension === 'label' ? 'pdf' : extension;
     const timestamp = new Date().toISOString()
       .replace(/[:.]/g, '-')
@@ -1487,6 +1493,17 @@ class FlashDoc {
       }).filter(([, label]) => label));
       const { blob, missing } = await FlashDocPdf.render(FlashDocDocument.fromSelection({ text: content, html }), { labels });
       return { blob, mimeType: 'application/pdf', missingCharacters: missing };
+    }
+
+    if (extension === 'html-document') {
+      const label = (key) => chrome.i18n?.getMessage(key) || undefined;
+      const labels = Object.fromEntries(Object.entries({
+        contents: label('exportContents'), table: label('exportTable'), done: label('exportDone'), open: label('exportOpen')
+      }).filter(([, value]) => value));
+      const model = FlashDocDocument.fromSelection({ text: content, html });
+      const markup = FlashDocHtml.render(model, { language: await this.languageOf(FlashDocDocument.textOf(model.blocks)), labels });
+      const mimeType = 'text/html;charset=utf-8';
+      return { blob: new Blob([markup], { type: mimeType }), mimeType };
     }
 
     if (extension === 'docx') {
@@ -1792,6 +1809,33 @@ class FlashDoc {
     return await Packer.toBlob(docDocument);
   }
 
+  // Recognised on this device by Chrome; short texts fall back to the UI language.
+  async languageOf(text) {
+    try {
+      const { isReliable, languages } = await chrome.i18n.detectLanguage(text.slice(0, 5000));
+      if (isReliable && languages[0] && languages[0].language !== 'und') return Intl.getCanonicalLocales(languages[0].language)[0]; // iw -> he
+    } catch { /* not available */ }
+    return chrome.i18n?.getUILanguage?.() || '';
+  }
+
+  // Formats added later show up for everyone who had all formats switched on.
+  // Once per format: whoever switches it off afterwards keeps it off.
+  async offerNewFormats() {
+    const { contextMenuFormats: stored, offeredFormats = [] } = await chrome.storage.sync.get(['contextMenuFormats', 'offeredFormats']);
+    const added = Object.keys(DOCUMENT_FORMATS).filter(id => !offeredFormats.includes(id));
+    if (!added.length) return;
+    const update = { offeredFormats: [...offeredFormats, ...added] };
+    const before = DEFAULT_CONTEXT_MENU_FORMATS.filter(id => !added.includes(id));
+    if (Array.isArray(stored) && before.every(id => stored.includes(id))) {
+      update.contextMenuFormats = [...new Set([...stored, ...added])];
+    }
+    await chrome.storage.sync.set(update);
+    if (update.contextMenuFormats) {
+      this.settings.contextMenuFormats = update.contextMenuFormats;
+      this.setupContextMenus();
+    }
+  }
+
   detectContentType(content) {
     if (typeof DetectionUtils?.detectContentType === 'function') {
       return DetectionUtils.detectContentType(content);
@@ -1851,6 +1895,9 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   // automatic injection (FLAS-5). Privacy-blocked pages stay untouched.
   try {
     await flashDoc.ready;
+    if (details.reason === 'install' || details.reason === 'update') {
+      await flashDoc.offerNewFormats().catch((error) => console.warn('New formats not offered:', error?.name));
+    }
     const tabs = await chrome.tabs.query({});
     for (const tab of tabs) {
       if (tab.id && tab.url &&

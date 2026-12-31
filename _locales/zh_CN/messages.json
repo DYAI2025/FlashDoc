@@ -502,11 +502,11 @@
     "description": "PY description (ZH)"
   },
   "contextMenu_htmlLabel": {
-    "message": "HTML (.html)",
+    "message": "HTML源代码 (.html)",
     "description": "HTML label (ZH)"
   },
   "contextMenu_htmlDesc": {
-    "message": "模板和代码片段",
+    "message": "原样保存所选源代码",
     "description": "HTML description (ZH)"
   },
   "contextMenu_cssLabel": {
@@ -580,5 +580,29 @@
   "contextMenu_saveasDesc": {
     "message": "每次选择文件夹和文件名",
     "description": "Save as description (ZH)"
+  },
+  "contextMenu_html_documentLabel": {
+    "message": "HTML文档 (.html)",
+    "description": "Format name: HTML reading document"
+  },
+  "contextMenu_html_documentDesc": {
+    "message": "供浏览器阅读的页面",
+    "description": "Short explanation of that format"
+  },
+  "exportContents": {
+    "message": "目录",
+    "description": "HTML document: name of the contents list"
+  },
+  "exportTable": {
+    "message": "表格",
+    "description": "HTML document: spoken name of a table that can be scrolled"
+  },
+  "exportDone": {
+    "message": "已完成",
+    "description": "HTML document: spoken state of a ticked task"
+  },
+  "exportOpen": {
+    "message": "未完成",
+    "description": "HTML document: spoken state of an open task"
   }
 }

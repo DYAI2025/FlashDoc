@@ -607,11 +607,11 @@
     "description": "PY description"
   },
   "contextMenu_htmlLabel": {
-    "message": "HTML (.html)",
+    "message": "HTML source (.html)",
     "description": "HTML label"
   },
   "contextMenu_htmlDesc": {
-    "message": "Templates and snippets",
+    "message": "Saves marked source text unchanged",
     "description": "HTML description"
   },
   "contextMenu_cssLabel": {
@@ -1078,5 +1078,29 @@
   "rtl_warning": {
     "message": "RTL Support: Hebrew and Arabic interfaces are supported. Layout will adapt automatically.",
     "description": "RTL support notice"
+  },
+  "contextMenu_html_documentLabel": {
+    "message": "HTML document (.html)",
+    "description": "Format name: HTML reading document"
+  },
+  "contextMenu_html_documentDesc": {
+    "message": "Reading page for the browser",
+    "description": "Short explanation of that format"
+  },
+  "exportContents": {
+    "message": "Contents",
+    "description": "HTML document: name of the contents list"
+  },
+  "exportTable": {
+    "message": "Table",
+    "description": "HTML document: spoken name of a table that can be scrolled"
+  },
+  "exportDone": {
+    "message": "Done",
+    "description": "HTML document: spoken state of a ticked task"
+  },
+  "exportOpen": {
+    "message": "Open",
+    "description": "HTML document: spoken state of an open task"
   }
 }

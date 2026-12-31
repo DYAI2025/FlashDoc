@@ -40,12 +40,12 @@ class FlashDocContent {
     // v3.2: Format icons and labels for dynamic slots
     this.FORMAT_ICONS = {
       txt: '📄', md: '📝', docx: '📜', pdf: '📕', json: '🧩',
-      js: '🟡', ts: '🔵', py: '🐍', html: '🌐', css: '🎨',
+      js: '🟡', ts: '🔵', py: '🐍', html: '🌐', 'html-document': '🌐', css: '🎨',
       yaml: '🧾', sql: '📑', sh: '⚙️', xml: '📰', csv: '📊', saveas: '📁'
     };
     this.FORMAT_LABELS = {
       txt: 'Text', md: 'Markdown', docx: 'Word', pdf: 'PDF', json: 'JSON',
-      js: 'JavaScript', ts: 'TypeScript', py: 'Python', html: 'HTML', css: 'CSS',
+      js: 'JavaScript', ts: 'TypeScript', py: 'Python', html: 'HTML source', 'html-document': 'HTML', css: 'CSS',
       yaml: 'YAML', sql: 'SQL', sh: 'Shell', xml: 'XML', csv: 'CSV', saveas: 'Save As'
     };
     this.stats = { totalSaves: 0 };
@@ -634,13 +634,13 @@ class FlashDocContent {
 
     const formatEmojis = {
       txt: '📄', md: '📝', docx: '📜', pdf: '📕', json: '🧩',
-      js: '🟡', ts: '🔵', py: '🐍', html: '🌐', css: '🎨',
+      js: '🟡', ts: '🔵', py: '🐍', html: '🌐', 'html-document': '🌐', css: '🎨',
       yaml: '🧾', sql: '📑', sh: '⚙️'
     };
 
     return shortcuts.map(s => {
       const emoji = formatEmojis[s.format] || '📄';
-      const label = `${s.name}_save.${s.format}`;
+      const label = `${s.name}_save.${s.format.replace('-document', '')}`;
       return `
         <button data-shortcut="${s.id}" data-shortcut-name="${s.name}" data-shortcut-format="${s.format}"
                 class="flashdoc-fab-option flashdoc-shortcut" title="${label}">

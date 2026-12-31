@@ -3,11 +3,12 @@ const CONTEXT_MENU_OPTIONS = [
   { id: 'txt', label: 'Plain text (.txt)', description: 'Simple notes and prose', emoji: '📄' },
   { id: 'md', label: 'Markdown (.md)', description: 'Lightweight formatted docs', emoji: '📝' },
   { id: 'docx', label: 'Word (.docx)', description: 'Microsoft Word documents', emoji: '📜' },
+  { id: 'html-document', label: 'HTML document (.html)', description: 'Reading page for the browser', emoji: '🌐' },
   { id: 'json', label: 'JSON (.json)', description: 'APIs and structured data', emoji: '🧩' },
   { id: 'js', label: 'JavaScript (.js)', description: 'Browser and Node snippets', emoji: '🟡' },
   { id: 'ts', label: 'TypeScript (.ts)', description: 'Typed code blocks', emoji: '🔵' },
   { id: 'py', label: 'Python (.py)', description: 'Scripts & notebooks', emoji: '🐍' },
-  { id: 'html', label: 'HTML (.html)', description: 'Templates and snippets', emoji: '🌐' },
+  { id: 'html', label: 'HTML source (.html)', description: 'Saves marked source text unchanged', emoji: '🌐' },
   { id: 'css', label: 'CSS (.css)', description: 'Stylesheets', emoji: '🎨' },
   { id: 'xml', label: 'XML (.xml)', description: 'Configs and feeds', emoji: '📰' },
   { id: 'sql', label: 'SQL (.sql)', description: 'Database queries', emoji: '📑' },
@@ -23,7 +24,7 @@ const CONTEXT_MENU_OPTIONS = [
 const MAX_SHORTCUTS = 10;
 const MAX_SLOTS = 5;
 const MAX_PRESETS = 5;
-const VALID_FORMATS = ['txt', 'md', 'docx', 'pdf', 'json', 'js', 'ts', 'py', 'html', 'css', 'yaml', 'sql', 'sh', 'xml', 'csv', 'saveas'];
+const VALID_FORMATS = ['txt', 'md', 'docx', 'pdf', 'html-document', 'json', 'js', 'ts', 'py', 'html', 'css', 'yaml', 'sql', 'sh', 'xml', 'csv', 'saveas'];
 
 const DEFAULT_SLOTS = [
   { type: 'format', format: 'txt' },
@@ -622,7 +623,7 @@ function renderShortcutList(shortcuts = []) {
 
   const formatEmojis = {
     txt: '📄', md: '📝', docx: '📜', pdf: '📕', json: '🧩',
-    js: '🟡', ts: '🔵', py: '🐍', html: '🌐', css: '🎨',
+    js: '🟡', ts: '🔵', py: '🐍', html: '🌐', 'html-document': '🌐', css: '🎨',
     yaml: '🧾', sql: '📑', sh: '⚙️'
   };
 
@@ -633,7 +634,7 @@ function renderShortcutList(shortcuts = []) {
 
     item.innerHTML = `
       <span class="shortcut-emoji">${emoji}</span>
-      <span class="shortcut-label">${shortcut.name}_save.${shortcut.format}</span>
+      <span class="shortcut-label">${shortcut.name}_save.${shortcut.format.replace('-document', '')}</span>
       <button type="button" class="shortcut-delete" title="Löschen">✕</button>
     `;
 
@@ -913,7 +914,7 @@ function setupSlotConfiguration() {
 
 const FORMAT_EMOJIS = {
   txt: '📄', md: '📝', docx: '📜', pdf: '📕', json: '🧩',
-  js: '🟡', ts: '🔵', py: '🐍', html: '🌐', css: '🎨',
+  js: '🟡', ts: '🔵', py: '🐍', html: '🌐', 'html-document': '🌐', css: '🎨',
   yaml: '🧾', sql: '📑', sh: '⚙️', xml: '📰', csv: '📊', saveas: '📁'
 };
 

@@ -543,11 +543,11 @@
     "description": "PY description (ES)"
   },
   "contextMenu_htmlLabel": {
-    "message": "HTML (.html)",
+    "message": "Código fuente HTML (.html)",
     "description": "HTML label (ES)"
   },
   "contextMenu_htmlDesc": {
-    "message": "Plantillas y snippets",
+    "message": "Guarda el código marcado sin cambios",
     "description": "HTML description (ES)"
   },
   "contextMenu_cssLabel": {
@@ -621,5 +621,29 @@
   "contextMenu_saveasDesc": {
     "message": "Elegir carpeta y nombre cada vez",
     "description": "Save as description (ES)"
+  },
+  "contextMenu_html_documentLabel": {
+    "message": "Documento HTML (.html)",
+    "description": "Format name: HTML reading document"
+  },
+  "contextMenu_html_documentDesc": {
+    "message": "Página de lectura para el navegador",
+    "description": "Short explanation of that format"
+  },
+  "exportContents": {
+    "message": "Contenido",
+    "description": "HTML document: name of the contents list"
+  },
+  "exportTable": {
+    "message": "Tabla",
+    "description": "HTML document: spoken name of a table that can be scrolled"
+  },
+  "exportDone": {
+    "message": "Hecho",
+    "description": "HTML document: spoken state of a ticked task"
+  },
+  "exportOpen": {
+    "message": "Pendiente",
+    "description": "HTML document: spoken state of an open task"
   }
 }

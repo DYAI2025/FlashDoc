@@ -502,11 +502,11 @@
     "description": "PY description (JA)"
   },
   "contextMenu_htmlLabel": {
-    "message": "HTML (.html)",
+    "message": "HTMLソース (.html)",
     "description": "HTML label (JA)"
   },
   "contextMenu_htmlDesc": {
-    "message": "テンプレートとスニペット",
+    "message": "選択したソースをそのまま保存",
     "description": "HTML description (JA)"
   },
   "contextMenu_cssLabel": {
@@ -580,5 +580,29 @@
   "contextMenu_saveasDesc": {
     "message": "毎回フォルダとファイル名を選択",
     "description": "Save as description (JA)"
+  },
+  "contextMenu_html_documentLabel": {
+    "message": "HTML文書 (.html)",
+    "description": "Format name: HTML reading document"
+  },
+  "contextMenu_html_documentDesc": {
+    "message": "ブラウザーで読むページ",
+    "description": "Short explanation of that format"
+  },
+  "exportContents": {
+    "message": "目次",
+    "description": "HTML document: name of the contents list"
+  },
+  "exportTable": {
+    "message": "表",
+    "description": "HTML document: spoken name of a table that can be scrolled"
+  },
+  "exportDone": {
+    "message": "完了",
+    "description": "HTML document: spoken state of a ticked task"
+  },
+  "exportOpen": {
+    "message": "未完了",
+    "description": "HTML document: spoken state of an open task"
   }
 }
