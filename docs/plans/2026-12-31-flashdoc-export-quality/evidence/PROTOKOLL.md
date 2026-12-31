@@ -371,3 +371,33 @@ Nicht behoben, sondern als Ticket erfasst: Schalter „Ton“ und „Automatisch
 - Lehre: Ein Test, der direkt nach dem Klick nachsieht, übersieht Dinge, die kurz danach verschwinden. So war das Menü der Eckkugel zweimal grün, obwohl es nach 200 ms zuging.
 - Regression gegen den Ausgangsstand: 65 von 75 Dateien identisch, die 10 Abweichungen sind die beabsichtigten aus I05 und I08.
 - SIMULATED: keine neuen simulierten Fälle.
+
+---
+
+## I11 · Direktkopie und Favorit (FLAS-17, FLAS-32)
+
+**Problem.** Kopieren ging nur als Ausweg nach einem Fehler und nur als bloßer Text. Das Rechtsklick-Menü zeigte 20 gleichrangige Einträge.
+
+**Rot zuerst.** Gegen den Stand `f72bb35`: Menüvertrag 13 von 17 rot, `clipboard-e2e.mjs` 0 grün und 27 rot.
+
+**Änderung.** Commit `94b6e19`. `handleCopy` und `renderCopy` im Worker nutzen dieselben Renderer wie die Dateien. `clipboard.js` ist die einzige Stelle, die in die Zwischenablage schreibt, auch für die Fehlermeldung. `export/render-text.js` erzeugt reinen Text aus dem Modell. `menuLayout` ordnet das Menü.
+
+| Kriterium | Ergebnis | Beleg |
+|---|---|---|
+| Markdown aus der Zwischenablage gleich der Datei; Text behält Absätze, Code Einzüge und Leerzeilen; Quelle nach Wahl | PASS | `clipboard-e2e.mjs`, echtes Rücklesen auf drei Seiten |
+| Genau ein Schreibvorgang, kein Download; Ablehnung zeigt eine Alternative | PASS, zweiter Kopierweg dafür SIMULATED abgeschaltet | `clipboard-e2e.mjs` |
+| Favorit zuerst, keine doppelten Einträge, keine Umsortierung | PASS | `menu-contract-test.cjs`, echtes Menü in `native-menu-e2e.mjs` |
+| Eine Auswahl, ein Befehl, ein Ergebnis; eindeutige Namen | PASS | beide Browsersuiten |
+| Upgrade erhält Formatlisten, abgeschaltetes Menü, Kürzel, Ordner; ein Menübaum nach Neustart und Änderung; keine neue Berechtigung | PASS | `menu-contract-test.cjs`, `clipboard-e2e.mjs`; Manifest unverändert |
+| Tastatur, DE/EN, echter Rechtsklick; Abgeschaltetes löst nichts aus | PASS | `native-menu-e2e.mjs` (12), Bildkontrolle Deutsch und Hebräisch |
+| Alle vier Kopien über Menü und Schaltflächen gleich | PASS | `clipboard-e2e.mjs` |
+
+**Abnahme.** Volle Abnahme grün, ZIP `55c7222d4551389293f27851d8bc8ff64393bb62670e85a6c572b0f593979235`. Die drei Prüfungen zu Neustart und Abschalten kamen danach dazu und liefen einzeln (49 von 49).
+
+- ANNAHME: Neue Installationen beginnen mit „Speichern als Markdown“ als Favorit. Es gibt dazu keine Nutzungsdaten. Bestehende Installationen behalten ihren bisherigen ersten Eintrag.
+- Wer früher einzelne Formate abgewählt hat, bekommt die Kopieraktionen nicht ungefragt. Sie lassen sich in den Einstellungen anhaken.
+- Das Popup bietet keine Kopieraktionen an. Dort hat die Seite keinen Fokus.
+- Beobachtung: Je nach Zeigerposition markiert Chrome beim Öffnen des Untermenüs per Tastatur den ersten Eintrag nicht. Das war mit der alten Version ebenso.
+- CI: BLOCKED (Abrechnung des GitHub-Kontos).
+
+Nächste Iteration: I12.
