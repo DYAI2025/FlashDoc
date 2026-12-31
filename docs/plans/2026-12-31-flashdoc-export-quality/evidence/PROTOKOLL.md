@@ -299,3 +299,75 @@ Tickets: [FLAS-18](https://dyai2026.atlassian.net/browse/FLAS-18), [FLAS-14](htt
 - Zwei Quelltextprüfungen in `v3-features-test.cjs` und `format-quality-test.cjs` suchten ersetzte Funktionsnamen und zeigen jetzt auf die gemeinsamen Funktionen.
 - Geändertes Verhalten: Ungültige Ordner werden repariert statt abgelehnt, `%` wird `_`.
 - Umgebung: Ohne UTF-8-Locale lehnt Chrome im Container alle Namen mit Umlauten ab. Die Tests setzen `C.UTF-8`.
+
+## I10 · Kernlieferung absichern
+
+Tickets: [FLAS-11](https://dyai2026.atlassian.net/browse/FLAS-11), [FLAS-13](https://dyai2026.atlassian.net/browse/FLAS-13), [FLAS-1](https://dyai2026.atlassian.net/browse/FLAS-1). Commits `f078cfa` (Abnahmelauf, CI) und `9728c02` (Befunde der zweiten Gegenprüfung).
+
+**Vorher:** Die CI prüfte das Quellverzeichnis statt des Pakets. `detection-check.js` endete immer mit Erfolg.
+
+**Jetzt:** `scripts/accept.mjs` entpackt ein fertiges ZIP, vergleicht es mit dem Repository und lässt alle Suiten dagegen laufen. Bericht: [i10/pruefbericht.md](i10/pruefbericht.md).
+
+### Kandidatenmatrix
+
+| | |
+|---|---|
+| Commit | `9728c0263a0cd21e3f8a93af281e68d7d69855ab` |
+| Paketversion | 3.2, 46 Dateien, 2.817.745 Bytes |
+| SHA-256 | `af7cb00d7c174ef3fcf66050f11509af6b27457ce797c19e20c1d4b0a5002b98` |
+| Browser | Chromium 159.0.8154.112, linux x64 |
+| Lokaler Prüflauf | 40 von 40 Läufen Exit 0 |
+| CI-Lauf | **BLOCKED**: GitHub startet keinen Job, „account is locked due to a billing issue“ |
+| Zuordnung zum Store-Stand 3.2 | **unbekannt**: kein Tag, kein Hash der veröffentlichten Fassung |
+| Offen | CI-Lauf, Screenreader, Muttersprachler, Acrobat, Drucker, Entscheidung zu `offscreen` |
+
+### Kriterien
+
+| Kriterium | Ergebnis | Beleg |
+|---|---|---|
+| Ein ZIP, ein Hash, leerer Ordner, alle Läufe dagegen | PASS lokal, CI BLOCKED | Prüfbericht |
+| Fehlende, leere oder doppelte Ressourcen und fehlender Browser sperren | PASS | `package-probe-test.cjs`: jede der 46 Dateien einmal entfernt und einmal geleert |
+| Gespeicherte Dateien aller Kernformate inhaltlich geprüft | PASS | Vertrags- und Browsersuiten |
+| Handleraufruf und echte Menübedienung getrennt | PASS | Spalte „Evidence“ im Bericht |
+| Kandidatenmatrix, Store-Zuordnung ausdrücklich unbekannt | PASS | oben |
+| Keine Tags, keine Veröffentlichung, keine Branch-Regeln geändert | PASS | – |
+
+### Laufzeit (V5)
+
+Median, in Klammern der langsamste von 5 Läufen, in ms ab Klick: bis zur Annahme / bis zum Abschluss, danach Dateigröße. Gemessen mit `scripts/perf-measure.mjs` am Ausgangsstand und an `f078cfa`, nicht erneut an `9728c02`.
+
+| Eingabe | Format | vorher | jetzt |
+|---|---|---|---|
+| kurze Notiz | PDF | 7 (12) / 14 (23), 4,1 KB | 57 (102) / 58 (105), 23,8 KB |
+| | MD | 6 / 10 | 4 / 7 |
+| | DOCX | 27 (81) / 38 (85), 7,6 KB | 25 (44) / 28 (44), 7,6 KB |
+| | HTML-, JSON-Dokument | – | 7 / 12 und 5 / 8 |
+| 100 Zeilen | PDF | 33 (42) / 46 (52), 146,8 KB | 61 (115) / 64 (126), 33,2 KB |
+| | MD | 6 / 11 | 9 / 12 |
+| | HTML-, JSON-Dokument | – | 12 / 15 und 22 / 26 |
+| 1000 Zeilen | PDF | 220 (325) / 298 (424), 1443,5 KB | 198 (247) / 205 (253), 99,5 KB |
+| | MD | 27 / 32 | 59 (75) / 64 (89) |
+| | HTML-, JSON-Dokument | – | 98 / 105 und 123 (181) / 142 (215) |
+
+Kurze PDFs brauchen rund 50 ms länger, weil die Schriften eingebettet werden.
+
+### Zweite Gegenprüfung
+
+Acht Prüfer, 35 bestätigte Befunde zu Oberfläche und Datenschutz sowie die Befunde zu Inhalt und Quelle. Behoben mit zwei neuen Suiten zu je 42 Prüfungen; gegen den Stand davor waren 37 und 36 davon rot. Die wichtigsten:
+
+- „Immer an“ stoppte FlashDoc in schon offenen Tabs nicht. Auch der Import dieser Einstellung und Zurücksetzen erreichten sie nicht.
+- Ohne Seitentitel landete die Adresse samt Parametern in Datei und Dateiname.
+- Nach einem Adresswechsel ohne Neuladen wurde der alte Text als Text der neuen Adresse gespeichert.
+- „Alles markieren“ speicherte die Beschriftungen von FlashDoc mit.
+- Zweizeilige Tabellenköpfe, gedruckte Tabellen und lange Listennummern im HTML-Dokument waren falsch oder abgeschnitten.
+- Ein fehlerhafter Einstellungsimport meldete einen Fehler, speicherte aber trotzdem.
+- Eigene Regression: Die Empfehlungen in den Einstellungen luden nicht mehr.
+
+Nicht behoben, sondern als Ticket erfasst: Schalter „Ton“ und „Automatisch ausblenden“ ohne Wirkung, Listen mit Buchstaben oder römischen Zahlen, Text in Shadow-DOM.
+
+- Einschränkung: Drei der Prüfungen (Zähler bei schnellen Speicherungen, Zeit der letzten Synchronisation, „außer es ist gesperrt“) waren auch vorher grün. Sie belegen den Zustand, aber nicht die Behebung.
+- Angepasste ältere Prüfungen: `ui-e2e.mjs` sucht die Importmeldung jetzt im Dialog statt dahinter und setzt die Zahlen im laufenden Worker statt nur im Speicher.
+- Korrektur: Die Nachricht zu `9728c02` nennt 78 neue Prüfungen, es sind 84.
+- Lehre: Ein Test, der direkt nach dem Klick nachsieht, übersieht Dinge, die kurz danach verschwinden. So war das Menü der Eckkugel zweimal grün, obwohl es nach 200 ms zuging.
+- Regression gegen den Ausgangsstand: 65 von 75 Dateien identisch, die 10 Abweichungen sind die beabsichtigten aus I05 und I08.
+- SIMULATED: keine neuen simulierten Fälle.
