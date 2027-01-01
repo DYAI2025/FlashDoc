@@ -51,7 +51,7 @@ Alle Texte stehen in `STORE_LISTING_COPY.md`.
 | Category | Tools (wie bisher) |
 | Store icon | 128 × 128 Pixel |
 | Screenshots | fünf Stück, 1280 × 800 Pixel. Die alten entfernen, sie zeigen Version 3.2 oder älter |
-| Promo video | YouTube-Adresse der englischen Fassung, beim deutschen Eintrag die deutsche |
+| Promo video | YouTube-Adresse des Demovideos, dieselbe für beide Einträge (das Video ist englisch, ohne Sprecher) |
 | Small promo tile | 440 × 280 Pixel |
 | Marquee promo tile | 1400 × 560 Pixel, freiwillig |
 | Official URL | machinetool.site (wie bisher bestätigt) |

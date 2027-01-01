@@ -526,8 +526,8 @@ FLAS-34 bleibt offen. Nötig sind etwa 5 Personen und rund 15 Minuten je Person 
 | | |
 |---|---|
 | Version | 3.3, im Store ist 3.2 (gesehen am 01.01.2027) |
-| Paket | `FlashDoc-v3.3.zip`, SHA-256 `@@SHA@@` |
-| Volle Abnahme | @@RESULT@@ ([Bericht](v3.3/abnahmebericht.md)) |
+| Paket | `FlashDoc-v3.3.zip`, SHA-256 `dd1a50b1a918c009713f994a152771f4180229c344e8cd205f0388cd47fbc596` |
+| Volle Abnahme | zweimal hintereinander grün: 47 Läufe, 0 Fehler, 2859 Prüfungen, Commit `b96a457` ([Bericht](v3.3/abnahmebericht.md)) |
 
 Änderungen am Paket seit dem Nachtrag zu I02:
 
@@ -536,5 +536,7 @@ FLAS-34 bleibt offen. Nötig sind etwa 5 Personen und rund 15 Minuten je Person 
 - **Neue Kurzbeschreibung im Manifest,** ohne Zusagen, die das Produkt nicht hält.
 
 **Store-Material** liegt in `store-assets/`. Ansichten der Erweiterung sind echte Aufnahmen, Weltraum und Musik sind berechnet. Die unabhängige Gegenprüfung fand unter anderem ein zu großes Versprechen für Word und CSV, das ist korrigiert: DOCX und TXT behalten Tabellen und Linkadressen noch nicht.
+
+**Zwei Testfehler, behoben:** In den Läufen davor fiel je eine Suite aus (`privacy-e2e`, `ui-e2e`), weil der Test las, bevor die Seite fertig war. Das Produkt war nicht betroffen. Gegenprobe: Ohne Freigabe der Datei wird `privacy-e2e` weiterhin rot.
 
 **Nicht geprüft:** Ablehnung oder Freigabe durch Google, Klang des Videos durch einen Menschen, und alles unter „Offen“ in I10.
