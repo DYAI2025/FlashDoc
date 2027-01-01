@@ -16,7 +16,8 @@
  *  5. Every file referenced by the manifest, HTML script/link tags and
  *     service-worker importScripts() exists on disk.
  *  6. All seven languages, the PDF fonts, their licences, the privacy page and
- *     the JSON schema are there, no file is empty, every script compiles.
+ *     the JSON schema are there, no file is empty, every script compiles,
+ *     no file names a script outside the package.
  *
  * --list-files prints the derived runtime file list (used by build-zip.sh)
  * and suppresses the human-readable report on success.
@@ -220,6 +221,13 @@ for (const f of [...runtimeFiles].filter((f) => f.endsWith('.js') && !f.startsWi
   const src = fs.readFileSync(p, 'utf8');
   for (const m of src.matchAll(/["'`]([\w-]+\.ttf)["'`]/g)) addRef(`lib/fonts/${m[1]}`, `${f} font`);
   try { new vm.Script(src, { filename: f }); } catch (e) { fail(`${f} does not compile: ${e.message}`); }
+}
+// The store refuses packages that could load code from elsewhere, also in
+// unused parts of a library.
+for (const f of [...runtimeFiles].filter((f) => /\.(js|html)$/.test(f))) {
+  const p = path.join(ROOT, f);
+  const src = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '';
+  for (const m of src.matchAll(/["'](https?:\/\/[^"'\s]+\.m?js)["']/g)) fail(`${f} names code outside the package: ${m[1]}`);
 }
 for (const f of runtimeFiles) {
   const p = path.join(ROOT, f);

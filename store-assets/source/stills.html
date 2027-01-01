@@ -1,0 +1,54 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=common.css><body><script>
+const A='../art/',P='../shots/';
+const plain=`What you can see
+Jupiter’s four largest moons show up in any small telescope. Galileo saw them in January 1610.
+
+Moon\tDiameter\tOne orbit\tKnown for
+Io\t3,643 km\t1.8 days\tActive volcanoes
+Europa\t3,122 km\t3.6 days\tIce shell
+Ganymede\t5,268 km\t7.2 days\tLarger than Mercury
+Callisto\t4,821 km\t16.7 days\tOld craters
+Your plan for tonight
+Find the brightest point near Jupiter’s path.
+Start with low magnification.
+Sketch the moons, then look again after two hours.`;
+const img=(f,x,y,w,o='')=>`<img class=abs src="${f}" style="left:${x}px;top:${y}px;width:${w}px;${o}">`;
+const space=(px,py,pw,bgpos='0 0',o='')=>`<div class=bg style="background-image:url(${A}bg.png);background-position:${bgpos};${o}"></div><div class=bg style="background-image:url(${A}stars.png);background-position:${bgpos}"></div>${pw?img(A+'planet.png',px,py,pw):''}`;
+const win=(x,y,w,h,f,o='',view='')=>`<div class=win style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${o}"><div class=bar><i></i><i></i><i></i><b>orbit-notes.example/moons</b></div><div class=view style="height:${h-38}px"><img src="${f}" style="${view}"></div></div>`;
+const head=(t,s,o='')=>`<div class=abs style="left:72px;top:58px;${o}"><h1 style="font-size:66px">${t}</h1>${s?`<p class=sub style="font-size:25px;margin-top:16px">${s}</p>`:''}</div>`;
+const cursor=(x,y,s=1)=>`<svg class=abs style="left:${x}px;top:${y}px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))" width=${30*s} height=${36*s} viewBox="0 0 20 24"><path d="M2 1l15 12.2-6.6.7 3.7 7.3-3 1.5-3.6-7.4L2 20z" fill="#0b1512" stroke="#fff" stroke-width="1.5"/></svg>`;
+
+// The finished PDF, cut to its text so that it can be read at this size.
+const pdf=(x,y,w,h,o='')=>`<div class=sheet style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${o}"><img src="${P}pdf-1.png" style="width:${w*1.1}px;margin:${-w*.06}px 0 0 ${-w*.05}px"></div>`;
+const doc=(x,y,t,c,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-24-32h34l14 14v46a4 4 0 0 1-4 4h-44a4 4 0 0 1-4-4v-56a4 4 0 0 1 4-4z" fill="#fff"/><path d="M10-32l14 14h-14z" fill="#b8d6ca"/><rect x="-28" y="2" width="${t.length*9.5+14}" height="19" rx="4" fill="${c}"/><text x="-21" y="16" font-family="Inter" font-weight="700" font-size="12.5" fill="#fff">${t}</text></g>`;
+const ring=(cx,cy,rx,ry,rot,part)=>`<svg class=abs style="left:0;top:0" width=1280 height=800><defs><linearGradient id=o${part} x1=0 x2=1><stop offset=0 stop-color="#ffd84a" stop-opacity=".25"/><stop offset=.5 stop-color="#ffe89a" stop-opacity="${part?1:.5}"/><stop offset=1 stop-color="#ffd84a" stop-opacity=".25"/></linearGradient></defs><g transform="translate(${cx} ${cy}) rotate(${rot})"><path d="M${-rx} 0A${rx} ${ry} 0 0 ${part?0:1} ${rx} 0" fill=none stroke="url(#o${part})" stroke-width="${part?3:2}"/></g>${(part?[[.14,'PDF','#c0392b',1.15],[.43,'MD','#1e5c4a',1.3],[.78,'DOCX','#2b5fa8',1.15]]:[[1.27,'HTML','#8a6a12',.72],[1.8,'JSON','#4a5a55',.72]]).map(([a,t,c,z])=>{const x=rx*Math.cos(Math.PI*a),y=ry*Math.sin(Math.PI*a),r=rot*Math.PI/180;return doc(cx+x*Math.cos(r)-y*Math.sin(r),cy+x*Math.sin(r)+y*Math.cos(r),t,c,z)}).join('')}</svg>`;
+const S={
+ '1-select-click-keep':[1280,800,()=>space(560,90,1060)+head('Mark it. Click. <span class=gold>Keep it.</span>','Web text becomes a finished PDF, Markdown or HTML file.')
+  +win(56,228,760,536,P+'chip-hover.png','','width:1010px;margin:-122px 0 0 -130px')
+  +pdf(742,262,484,368,'transform:rotate(2.2deg)')+cursor(624,711)],
+ '2-tables-stay-tables':[1280,800,()=>space(-420,430,900,'100% 0')+head('Tables stay <span class=gold>tables.</span>','Headings, links and lists stay too, in PDF, Markdown and HTML.')
+  +`<div class=tag style="left:72px;top:236px;font-size:18px;color:#a9c3b8">Pasted as plain text</div><div class=win style="left:72px;top:270px;width:452px;height:470px;background:#f4f5f4;color:#3b4642;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 30px 70px rgba(0,0,0,.6)"><pre style="font:400 16px/1.56 Inter;padding:22px 24px;white-space:pre-wrap;tab-size:8">${plain}</pre></div>`
+  +`<div class=tag style="left:566px;top:236px;font-size:18px;color:#ffd84a">Saved with FlashDoc as PDF</div>${pdf(566,270,656,470)}`],
+ '3-right-click-formats':[1280,800,()=>space(-300,230,1060,'0 0')+head('One right-click.<br><span class=gold>Your format.</span>','PDF, Markdown, HTML, Word,<br>JSON, labels and more.')
+  +`<div class=win style="left:942px;top:34px;width:270px;height:732px;border-radius:10px"><img src="${P}menu-more.png" style="width:270px;display:block"></div><div class=win style="left:590px;top:330px;width:340px;height:160px;border-radius:10px"><img src="${P}menu-main.png" style="width:340px;display:block"></div>`],
+ '4-context-for-ai':[1280,800,()=>space(0,0,0,'100% 100%')+img(A+'planet.png',760,-330,1000,'-webkit-mask-image:linear-gradient(#000 62%,transparent 84%)')+head('Hand your AI tool<br><span class=gold>the whole picture.</span>','Your selection and your question, ready to copy.')
+  +`<div class=win style="left:72px;top:296px;width:506px;height:454px"><img src="${P}ai-box.png" style="width:506px;display:block"></div>`
+  +`<div class=win style="left:618px;top:296px;width:604px;height:454px;background:#07130f;box-shadow:0 0 0 1px rgba(120,255,215,.28),0 34px 50px -12px rgba(0,0,0,.6)"><pre style="font:400 15.5px/1.68 'JetBrains Mono';padding:22px 26px;color:#cfe6dc;white-space:pre"><span class=gold>## Selection</span>
+…
+| Moon | Diameter | One orbit | Known for |
+| --- | --- | --- | --- |
+| **Io** | 3,643 km | 1.8 days | Active volcanoes |
+| **Europa** | 3,122 km | 3.6 days | Ice shell |
+| **Ganymede** | 5,268 km | 7.2 days | Larger than Mercury |
+| **Callisto** | 4,821 km | 16.7 days | Old craters |
+…
+
+<span class=gold>## Note</span>
+Which moon should I look for first? Explain it …</pre></div>`],
+ '5-private':[1280,800,()=>space(0)+`<div class=abs style="left:0;right:0;top:54px;text-align:center"><h1 style="font-size:70px">Your text stays <span class=gold>in your orbit.</span></h1><p class=sub style="font-size:25px;margin-top:16px">FlashDoc makes your files inside Chrome, on your computer.</p></div>`
+  +ring(640,440,500,104,-9,0)+img(A+'planet.png',300,100,680)+ring(640,440,500,104,-9,1)+`<div class=abs style="left:0;right:0;bottom:38px;display:flex;justify-content:center;gap:20px">${['No account','No upload','No tracking'].map(t=>`<span style="font:650 27px/1 'Inter Display';padding:18px 30px;border-radius:40px;background:rgba(3,12,10,.9);box-shadow:0 0 0 1.5px rgba(120,255,215,.45)">${t}</span>`).join('')}</div>`],
+ 'small-tile-440x280':[440,280,()=>space(214,62,420,'40% 20%','background-size:900px')+`<img class=abs src="${A}icon128.png" style="left:36px;top:52px;width:108px;border-radius:24px;box-shadow:0 0 50px rgba(255,216,74,.35)"><h1 class=abs style="left:34px;top:182px;font-size:52px">FlashDoc</h1>`],
+ 'marquee-1400x560':[1400,560,()=>space(600,-110,980,'0 30%')+`<div class=abs style="left:84px;top:104px"><div class=brand style="font-size:36px"><img src="${A}icon128.png" style="width:66px;border-radius:15px">FlashDoc</div><h1 style="font-size:86px;margin-top:36px">Mark it. Click.<br><span class=gold>Keep it.</span></h1></div>${pdf(780,108,548,400,'transform:rotate(3deg)')}`]};
+const q=new URLSearchParams(location.search).get('s');window.NAMES=Object.fromEntries(Object.entries(S).map(([k,v])=>[k,v.slice(0,2)]));
+if(q){const [w,h,f]=S[q];document.body.innerHTML=`<div class=stage style="width:${w}px;height:${h}px">${f()}</div>`}
+</script>

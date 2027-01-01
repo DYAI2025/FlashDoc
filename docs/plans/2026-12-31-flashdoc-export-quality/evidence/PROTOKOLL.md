@@ -97,7 +97,6 @@ Ticket: [FLAS-10](https://dyai2026.atlassian.net/browse/FLAS-10). Prüfung `priv
 | `notifications` | Rückmeldung außerhalb der Seite |
 | `scripting` | Auswahl lesen, Oberfläche registrieren |
 | `offscreen` | Versteckte Seite hält die Datei, bis Chrome sie gespeichert hat (seit 3.3) |
-| `activeTab` | Zugriff nach Klick, wenn der Nutzer den Websitezugriff einschränkt |
 | `<all_urls>` | Schwebender Button auf Seiten im Modus „aus“. Optionaler Hostzugriff würde das heutige Standardverhalten ändern und bleibt offen |
 
 Inkognito: Standardverhalten von Chrome, nur nach Freigabe durch den Nutzer. Zähler werden dann mit dem normalen Profil geteilt, Inhalte nicht.
@@ -519,3 +518,23 @@ FLAS-34 bleibt offen. Nötig sind etwa 5 Personen und rund 15 Minuten je Person 
 **Lehre:** Die Paketprüfung bemerkte eine fehlende `offscreen.html` nicht. Jede neue Art, eine Datei zu laden, gehört auch in `validate-extension.cjs`.
 
 **Grenzen:** Alte Listeneinträge bleiben, bis der Nutzer die Liste leert. Beim Namensmuster „Erste Zeile der Auswahl“ steht der Anfang des Textes im Dateinamen und damit in der Liste. Ein Speichervorgang dauert etwa 25 ms länger (Einzelmessung). Mindestversion ist Chrome 109 laut Dokumentation, dort nicht ausgeführt.
+
+## Version 3.3 · Kandidat für den Store (FLAS-10, FLAS-13, FLAS-24)
+
+**Auftrag des Eigentümers am 01.01.2027:** live bringen, neue Bilder, Demovideo. Die Einreichung im Chrome-Dashboard macht der Eigentümer, hier gibt es dafür keinen Zugang.
+
+| | |
+|---|---|
+| Version | 3.3, im Store ist 3.2 (gesehen am 01.01.2027) |
+| Paket | `FlashDoc-v3.3.zip`, SHA-256 `@@SHA@@` |
+| Volle Abnahme | @@RESULT@@ ([Bericht](v3.3/abnahmebericht.md)) |
+
+Änderungen am Paket seit dem Nachtrag zu I02:
+
+- **`activeTab` entfernt.** Google nennt die Berechtigung neben `<all_urls>` unnötig. Im Modus „Bei Klick“ speichern Menü und Tastenkürzel mit und ohne sie gleich (VERIFIED, `on-click-access-e2e.mjs`).
+- **Tote Skriptadresse aus `lib/jspdf.umd.min.js` entfernt** (ein nie aufgerufener Zweig, 742 Zeichen). Google lehnt auch ungenutzte Verweise auf fremden Code ab. `validate-extension.cjs` prüft das jetzt, vorher rot.
+- **Neue Kurzbeschreibung im Manifest,** ohne Zusagen, die das Produkt nicht hält.
+
+**Store-Material** liegt in `store-assets/`. Ansichten der Erweiterung sind echte Aufnahmen, Weltraum und Musik sind berechnet. Die unabhängige Gegenprüfung fand unter anderem ein zu großes Versprechen für Word und CSV, das ist korrigiert: DOCX und TXT behalten Tabellen und Linkadressen noch nicht.
+
+**Nicht geprüft:** Ablehnung oder Freigabe durch Google, Klang des Videos durch einen Menschen, und alles unter „Offen“ in I10.

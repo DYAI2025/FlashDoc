@@ -48,7 +48,7 @@ const suites = [
   ...['flas-6-contract-test.cjs', 'document-model-test.cjs', 'export-contract-test.cjs', 'markdown-contract-test.cjs', 'markdown-roundtrip-contract-test.cjs', 'pdf-contract-test.cjs', 'json-contract-test.cjs', 'file-name-contract-test.cjs', 'source-contract-test.cjs', 'locale-contract-test.cjs', 'menu-contract-test.cjs', 'ai-context-contract-test.cjs'].map((f) => [f, 'produced data', [f, root]]),
   ...['e2e-smoke.mjs', 'flas-6-e2e.mjs', 'selection-e2e.mjs', 'capture-cases-e2e.mjs', 'html-document-e2e.mjs', 'json-e2e.mjs', 'privacy-e2e.mjs', 'names-source-e2e.mjs', 'content-edge-e2e.mjs', 'settings-reach-e2e.mjs', 'clipboard-e2e.mjs', 'expand-e2e.mjs', 'ai-context-e2e.mjs', 'counters-e2e.mjs'].map((f) => [f, 'browser', [f, root]]),
   ...parts(2, 'save-states-e2e.mjs'), ...parts(10, 'ui-e2e.mjs'),
-  ...['native-menu-e2e.mjs', 'tab-change-e2e.mjs'].map((f) => [f, 'browser, real mouse and menus', [f, root], XVFB])
+  ...['native-menu-e2e.mjs', 'on-click-access-e2e.mjs', 'tab-change-e2e.mjs'].map((f) => [f, 'browser, real mouse and menus', [f, root], XVFB])
 ];
 const forgotten = fs.readdirSync(here).filter((f) => /(test\.cjs|e2e.*\.mjs|check\.js)$/.test(f) && !suites.some(([, , [file]]) => file === f));
 if (forgotten.length) { console.error('Suites without a place in accept.mjs: ' + forgotten); process.exit(2); }

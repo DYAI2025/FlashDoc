@@ -1,391 +1,263 @@
-# FlashDoc Chrome Web Store Listing Copy
+# Chrome Web Store listing for FlashDoc 3.3
 
-## Store Listing Requirements
-- **Name**: 45 characters max
-- **Summary**: 132 characters max
-- **Description**: 16,000 characters max (recommend 300-500 for readability)
-- **Category**: Productivity
-- **Language**: English (primary), additional languages optional
+Replaces the old `store-assets/STORE_LISTING_COPY.md` completely. Everything inside a code block is plain text, ready to paste. The dashboard steps are in `DASHBOARD_ANTWORTEN.md`.
 
----
+Written on 1 January 2027 against the code of 3.3 (version 3.3). Limits that are stated in the text are real limits of the code. Please do not shorten them away.
 
-## Extension Name
-**Current**: FlashDoc - Instant Document Creator
+## Rules read before writing
 
-**Optimized**: FlashDoc - Quick Save Any Format
+All pages opened on 1 January 2027. In brackets: the date Google shows on the page.
 
-**Reasoning**:
-- Shorter (31 chars vs 37 chars)
-- Emphasizes the "any format" unique value
-- "Quick Save" is more action-oriented than "Instant Document Creator"
+- https://developer.chrome.com/docs/webstore/best-listing (2024-08-02)
+- https://developer.chrome.com/docs/webstore/cws-dashboard-listing (2020-12-07)
+- https://developer.chrome.com/docs/webstore/cws-dashboard-privacy (2020-06-12)
+- https://developer.chrome.com/docs/webstore/program-policies/policies (2025-05-22): keyword spam, single purpose, user data, minimum permissions, limited use
+- https://developer.chrome.com/docs/webstore/program-policies/listing-requirements (2024-07-10)
+- https://developer.chrome.com/docs/webstore/program-policies/limited-use (2022-11-01)
+- https://developer.chrome.com/blog/cws-policy-updates-2026 (2026-07-01, in force since 2026-08-01)
 
-**Alternative**: FlashDoc - Customizable Save Buttons (38 chars)
+What follows from them for this text: summary of 132 characters at most; no superlatives, no comparison with other extensions, no keyword lists, no quotes from users; limits and data handling stated openly; the same features in every language.
 
----
-
-## Summary (132 chars max)
-
-### Option A: Feature-Focused (130 chars)
-```
-Select text → Save in any format. Customizable buttons, workflow presets, 15+ formats. PDF, Markdown, Code. Zero friction saves.
-```
-
-### Option B: Benefit-Focused (127 chars)
-```
-Your personal document creator. Configure 5 quick-save buttons for your workflow. PDF, Markdown, Code, DOCX. Instant downloads.
-```
-
-### Option C: Problem-Solution (131 chars)
-```
-Stop copy-pasting! Turn selected text into instant file downloads. Customizable save buttons. 15+ formats including PDF & Markdown.
-```
-
-### ✅ Recommended: Option B
-- Personal connection ("Your personal")
-- Highlights customization (v3.1 key feature)
-- Concrete format examples
-- Clear value prop (instant)
-
----
-
-## Detailed Description
-
-### Version 1: Comprehensive (Recommended)
+## Name
 
 ```
-⚡ YOUR PERSONAL DOCUMENT CREATOR
-
-FlashDoc transforms any selected text into instant file downloads. Configure your perfect save workflow with customizable quick-save buttons and format presets.
-
-🎯 V3.1 KEY FEATURES
-
-• 5 Customizable Quick-Save Buttons
-  Configure each button with your preferred format or custom shortcut. Changes apply instantly across the extension.
-
-• Workflow Presets
-  Save different button layouts for different tasks. Switch between "Writing", "Coding", "Research" presets with one click. Create up to 5 presets.
-
-• 10 Category Shortcuts
-  Create one-click organized saves like "Meeting Notes + .md" or "Code Review + .txt". Doubled from v3.0.
-
-• Format Override
-  Smart auto-detection with manual override. See the detected format before saving and change it with one click.
-
-• Corner Ball
-  Always-accessible draggable icon in your screen corner. Pin it anywhere or let it snap back automatically.
-
-📄 15+ SUPPORTED FORMATS
-
-Documents: PDF, DOCX, TXT, Markdown
-Code: JavaScript, TypeScript, Python, Java, C++, Go, Rust, PHP
-Data: JSON, YAML, XML, CSV, SQL
-Other: HTML, CSS, Shell Scripts
-
-⚡ THREE WAYS TO SAVE
-
-1. Floating Button - Appears when you select text
-2. Context Menu - Right-click on any selection
-3. Keyboard Shortcuts - Ctrl/Cmd+Shift+S for smart save
-
-🎨 FULLY CUSTOMIZABLE
-
-• Configure button layouts
-• Create category-based shortcuts
-• Choose folder paths and naming patterns
-• Privacy mode for sensitive pages
-• Live filename preview
-• Usage statistics and recommendations
-
-🔒 PRIVACY FIRST
-
-• Zero telemetry
-• All processing happens locally
-• Privacy mode for on-demand activation
-• Open source on GitHub
-
-🚀 ZERO FRICTION WORKFLOW
-
-Select → Click → Done. No copy-paste, no app switching, no manual formatting.
-
-Perfect for:
-✍️ Writers - Save research snippets as Markdown
-💻 Developers - Capture code as .js, .py, .rs files
-📊 Researchers - Organize notes with categories
-🎓 Students - Quick-save lecture materials
-📝 Knowledge Workers - Build personal wikis
-
-Recent improvements in v3.0:
-• Format override dropdown
-• Live filename preview
-• Privacy mode
-• Repeat last action
-• Extended statistics
-
-Install FlashDoc today and never waste time with copy-paste-save again.
+FlashDoc - Instant Document Creator
 ```
 
-**Character Count**: ~2,150
-**Keywords**: customizable, workflow, presets, formats, quick-save, PDF, Markdown, code, productivity
-**Readability**: Short paragraphs, bullet points, emojis for scanning
+Unchanged. The name comes from `manifest.json`.
 
----
+## Summary
 
-### Version 2: Concise (Alternative)
+This is the `description` in `manifest.json`. It cannot be edited in the dashboard, so it has to be in the package before the upload.
 
 ```
-⚡ SELECT → SAVE → DONE
-
-FlashDoc turns any selected text into instant file downloads. No copy-paste, no app switching, just pure productivity.
-
-🎯 WHAT'S NEW IN V3.1
-
-• Customizable Quick-Save Buttons: Configure all 5 buttons to match your workflow
-• Workflow Presets: Switch between different button layouts instantly
-• 10 Category Shortcuts: Double the organized save options (up from 5)
-
-📄 FORMATS
-
-PDF • Markdown • DOCX • TXT • JSON • YAML • JavaScript • TypeScript • Python • Java • C++ • Go • Rust • PHP • HTML • CSS • XML • CSV • SQL
-
-⚡ HOW IT WORKS
-
-1. Select text on any webpage
-2. Click your configured save button
-3. File downloads instantly in your chosen format
-
-🎨 CUSTOMIZE EVERYTHING
-
-• Button configurations
-• Workflow presets
-• Category shortcuts
-• Folder paths & naming
-• Privacy settings
-
-Perfect for writers, developers, researchers, students, and knowledge workers.
-
-Free • Open Source • Zero Friction
+Save selected web text as a finished file: PDF and Markdown keep tables, links, lists and code. No account, no upload.
 ```
 
-**Character Count**: ~895
-**Keywords**: instant, workflow, formats, customizable, productivity
-**Readability**: Very concise, easy to scan
-
----
-
-### ✅ Recommended: Version 1 (Comprehensive)
-
-**Reasoning**:
-- Provides detailed feature explanations (users want to know what they're installing)
-- SEO-friendly with keyword density
-- Structured with clear sections (easy to scan)
-- Highlights v3.1 improvements prominently
-- Includes use-case examples (helps users see relevance)
-- Still under 2,500 chars (well within 16k limit, but digestible)
-
----
-
-## Keywords for Chrome Web Store SEO
-
-### Primary Keywords
-- document creator
-- quick save
-- text to file
-- PDF creator
-- markdown editor
-
-### Secondary Keywords
-- format converter
-- code snippet saver
-- workflow automation
-- productivity extension
-- customizable buttons
-
-### Long-Tail Keywords
-- save selected text as PDF
-- convert text to markdown
-- quick file download
-- customize save buttons
-- workflow presets chrome
-
----
-
-## Promotional Text (for social media / announcements)
-
-### Twitter/X (280 chars)
-```
-🚀 FlashDoc v3.1 is here!
-
-✨ Fully customizable quick-save buttons
-🎯 Workflow presets for instant switching
-⚡ 10 category shortcuts (doubled!)
-📄 15+ formats: PDF, Markdown, Code & more
-
-Select text → Click → Done. Zero friction.
-
-Install: [Chrome Web Store Link]
-```
-
-### Reddit Post
-```
-**FlashDoc v3.1 Released - Customizable Quick-Save Workflow**
-
-Hey r/productivity! I've been working on FlashDoc, a Chrome extension that turns selected text into instant file downloads (PDF, Markdown, code, etc.).
-
-Version 3.1 just launched with full customization:
-
-- **5 configurable quick-save buttons** - Choose formats or custom shortcuts for each
-- **Workflow presets** - Save different layouts (Writing, Coding, Research) and switch with one click
-- **10 category shortcuts** - "Meeting Notes + .md" saves organized instantly
-
-The workflow is dead simple:
-1. Select text
-2. Click your configured button
-3. File downloads
-
-No copy-paste, no app switching.
-
-Supports 15+ formats: PDF, DOCX, Markdown, JavaScript, Python, JSON, YAML, and more.
-
-Completely free, open source, and zero telemetry.
-
-[Chrome Web Store Link] | [GitHub Link]
-
-Happy to answer questions!
-```
-
-### HackerNews Post
-```
-FlashDoc v3.1 – Customizable Text-to-File Chrome Extension
-
-I built FlashDoc to eliminate the copy-paste-save workflow when capturing text from the web. v3.1 adds full customization.
-
-Core idea: Select text → Click configured button → File downloads in your chosen format.
-
-v3.1 features:
-- 5 configurable quick-save buttons (format or shortcut per button)
-- Workflow presets (switch between different button layouts)
-- 10 category shortcuts for organized saves
-- 15+ formats: PDF, Markdown, DOCX, code (JS, Python, Rust, etc.), JSON, YAML
-
-Tech stack: Vanilla JS, Manifest V3, no external dependencies for core functionality.
-
-Use cases:
-- Developers: Save code snippets as .py, .js, .rs files
-- Writers: Research to Markdown
-- Researchers: Organized note-taking
-
-The extension is open source (MIT), zero telemetry, and all processing is local.
-
-Chrome Web Store: [link]
-GitHub: [link]
-
-Feedback welcome!
-```
-
----
-
-## A/B Test Variants
-
-### Description A/B Test
-
-**Control (Current)**:
-```
-⚡ Select → Save → Done. Instant file creation from any text. PDF, Markdown, Code, YAML - all formats, zero friction.
-```
-
-**Variant A: Feature-Focused**:
-```
-⚙️ Customize your perfect save workflow. FlashDoc v3.1 lets you configure five quick-save buttons with any format or shortcut. Create presets for writing, coding, research - switch instantly. Select text → Click button → Done. Supports PDF, Markdown, DOCX, code (15+ formats), zero friction.
-```
-
-**Variant B: Problem-Solution**:
-```
-Stop copy-pasting! FlashDoc turns any selected text into instant downloads. Configure 5 quick-save buttons to match your workflow. Need PDF meeting notes? One click. Code snippet to .py file? One click. Create presets for different projects. 15+ formats including PDF, Markdown, DOCX, JSON, YAML, and all major code languages. Zero friction document creation.
-```
-
-**Variant C: Benefit-Driven (Recommended)**:
-```
-⚡ Your personal document creator. Select text → Save in any format → Done. FlashDoc v3.1 gives you 5 customizable quick-save buttons that adapt to your workflow. Writing? PDF + Markdown. Coding? Python + JSON. Research? TXT + DOCX. Create presets, switch instantly. Supports 15+ formats. Free, fast, zero friction.
-```
-
-**Metrics to Track**:
-- Install conversion rate
-- User engagement (time on page)
-- Post-install retention (7-day, 30-day)
-
-**Recommendation**: Deploy Variant C as primary, test others if Chrome Web Store supports A/B testing.
-
----
-
-## Screenshot Captions (Optional)
-
-Chrome Web Store allows captions below each screenshot. Use these if enabled:
-
-1. **Hero Shot**: "Select any text and save instantly with customizable quick-save buttons"
-2. **Slot Configuration**: "Configure all 5 buttons to match your perfect workflow"
-3. **Slot Presets**: "Create and switch between workflow presets with one click"
-4. **Category Shortcuts**: "10 category shortcuts for organized, one-click saving"
-5. **Format Override**: "Smart detection with manual override. Always accessible corner ball."
-
----
-
-## Video Script (30 seconds)
-
-### Voiceover Script
+German version, only if the manifest is changed to `"description": "__MSG_extensionDescription__"` and the text goes into `_locales/de/messages.json`:
 
 ```
-[0-3s]
-"Tired of copy-paste workflows?"
-
-[4-8s]
-"FlashDoc turns any selected text into instant downloads. No copy, no paste, no hassle."
-
-[9-15s]
-"Version 3.1 gives you full control. Customize five quick-save buttons. Switch between workflow presets. Organize with category shortcuts."
-
-[16-22s]
-"Supports PDF, Markdown, DOCX, and fifteen code formats. For writers, developers, researchers, and knowledge workers."
-
-[23-27s]
-"FlashDoc. Select, save, done."
-
-[28-30s]
-"Free and open source. Install today."
+Markierten Webtext als fertige Datei sichern: PDF und Markdown behalten Tabellen, Links, Listen und Code. Ohne Konto und Upload.
 ```
 
-**Tone**: Confident, professional, friendly
-**Pace**: Moderate (not too fast)
-**Music**: Upbeat, modern, soft (20% volume under voiceover)
+## Category
 
----
+Keep the current one: **Tools**. It is where the live listing stands today, and it fits.
 
-## Implementation Checklist
+## Detailed description, English
 
-- [ ] Update manifest.json to version 3.1
-- [ ] Choose extension name (recommend: "FlashDoc - Quick Save Any Format")
-- [ ] Choose summary (recommend: Option B)
-- [ ] Use detailed description Version 1 (Comprehensive)
-- [ ] Add primary keywords to Chrome Web Store dashboard
-- [ ] Upload 5 screenshots with annotations
-- [ ] Upload promotional graphics (Small Tile, Large Tile, Marquee)
-- [ ] Upload promotional video to YouTube (unlisted or public)
-- [ ] Add video link to Chrome Web Store listing
-- [ ] Set up A/B test tracking (if available)
-- [ ] Monitor install conversion rate for 2 weeks
-- [ ] Iterate based on performance data
+```
+Mark text on a web page, choose a format, and you have a finished file: a PDF to hand on or Markdown to keep working with. Paste the same text into a plain text field and its tables lose their grid and its links their addresses; these files keep both.
 
----
+HOW IT WORKS
+1. Mark the text you need.
+2. Use the button beside it, the right-click menu or a keyboard shortcut.
+3. The file is in the "FlashDocs" folder in your Downloads, sorted by format. FlashDoc says "saved" only after Chrome has finished writing it.
 
-## Notes
+WHAT YOU GET
+- PDF, Markdown and HTML documents with headings, tables, links, list numbers, quotes and code blocks. The PDF is A4, its text can be selected and its links can be clicked.
+- Word documents with headings, bold and italic text and lists.
+- Plain text, JSON documents and small labels (89 × 28 mm, up to four lines).
+- Code and data exactly as marked: JSON, CSV, YAML, XML, HTML, CSS, JavaScript, TypeScript, Python, SQL and Shell. Only JSON is checked and indented; if it is invalid, you are told where. A marked table is not converted to CSV.
+- Copy instead of save: as Markdown, as plain text or as a code block.
 
-- Chrome Web Store does not currently support native A/B testing. Use external analytics (Google Analytics with UTM parameters) if needed.
-- Update listing copy every major version (4.0, 5.0) or when significant features are added.
-- Review and respond to user reviews within 48 hours to maintain high rating.
-- Consider localizing listing for top 5 languages (Spanish, French, German, Japanese, Chinese) if extension gains traction.
+CONTEXT FOR AI TOOLS
+Copy the marked text, clearly quoted from the page. Or add a note and the text around it; FlashDoc shows which part of the page is added before you copy. FlashDoc calls no AI service; you decide where to paste.
 
----
+MADE FOR REPEATED WORK
+- Put your favourite format first in the menu.
+- Marked too little? Expand the selection to the paragraph, list, table or section, with a preview.
+- Set the folder and the file name pattern, or create shortcuts whose file names start with a word of your choice.
+- Add a source line with title, address and time to documents. It is off until you switch it on.
 
-**Document Version**: 1.0
-**Created**: 2026-02-10
-**Last Updated**: 2026-02-10
-**Maintained by**: FlashDoc Development Team
+PRIVATE
+- No account, no upload, no analytics. Your files are made on your computer.
+- When you mark text, FlashDoc reads it in the page to suggest a format and show the button. It does not store it or send it anywhere. In privacy mode "always on", FlashDoc stays out of your pages until you activate it.
+- Chrome says that FlashDoc can read and change data on all websites. It needs this access to show the button beside your text and to read the part you marked.
+- Your settings are kept in Chrome's sync storage. If you use Chrome sync, Google carries them to your other devices. A count of your saved files stays on this computer.
+
+GOOD TO KNOW
+- In Word and plain text files, each table cell becomes a line of its own and link addresses are lost. Plain text files also lose list numbers and bullets, and in Word a second numbered list may continue the numbers of the first. PDF, Markdown, HTML and JSON documents keep all of this.
+- Images are not placed in the file. If an image has a description, PDF, Markdown and HTML documents keep the description and a link to the image.
+- The PDF prints very wide tables as lists of column and value. It covers Latin, Greek, Cyrillic, Hebrew and Japanese. Arabic, Korean, Thai, Indic scripts and many Chinese characters are missing; FlashDoc marks the gaps and tells you.
+- Chrome does not let extensions run on some pages, such as its settings and the Web Store.
+
+NEW IN 3.3
+- Tables, links, list numbers, quotes and code blocks now survive in PDF and Markdown.
+- New: copy without a file, context for AI tools, expand the selection, HTML and JSON documents, a source line.
+- If a save fails, a message in the page offers another way to keep your text.
+- Chrome's download list no longer contains the content of your files. Entries from older versions stay until you clear the list.
+- The menu and settings are available in seven languages.
+- Needs Chrome 109 or newer.
+```
+
+## Ausführliche Beschreibung, Deutsch
+
+```
+Text auf einer Webseite markieren, Format wählen, fertig ist die Datei: ein PDF zum Weitergeben oder Markdown zum Weiterarbeiten. Fügst du denselben Text in ein einfaches Textfeld ein, verlieren Tabellen ihre Form und Links ihre Adresse; diese Dateien behalten beides.
+
+SO GEHT ES
+1. Markiere, was du brauchst.
+2. Nimm den Button daneben, das Rechtsklick-Menü oder ein Tastenkürzel.
+3. Die Datei liegt im Ordner „FlashDocs“ in deinen Downloads, nach Format sortiert. „Gespeichert“ meldet FlashDoc erst, wenn Chrome sie fertig geschrieben hat.
+
+WAS DU BEKOMMST
+- PDF, Markdown und HTML-Dokumente mit Überschriften, Tabellen, Links, Listennummern, Zitaten und Codeblöcken. Das PDF hat A4-Format, der Text lässt sich markieren, die Links lassen sich anklicken.
+- Word-Dokumente mit Überschriften, fetter und kursiver Schrift und Listen.
+- Reinen Text, JSON-Dokumente und kleine Etiketten (89 × 28 mm, höchstens vier Zeilen).
+- Code und Daten genau wie markiert: JSON, CSV, YAML, XML, HTML, CSS, JavaScript, TypeScript, Python, SQL und Shell. Nur JSON wird geprüft und eingerückt. Stimmt etwas nicht, erfährst du die Stelle. Eine markierte Tabelle wird nicht in CSV umgewandelt.
+- Kopieren statt speichern: als Markdown, als reinen Text oder als Codeblock.
+
+KONTEXT FÜR KI-WERKZEUGE
+Kopiere den markierten Text, klar als Zitat von der Webseite gekennzeichnet. Oder ergänze eine Notiz und den Text drumherum. FlashDoc zeigt dir vorher, welcher Teil der Seite dazukommt. FlashDoc ruft keinen KI-Dienst auf. Wo du den Text einfügst, entscheidest du.
+
+FÜR ALLES, WAS DU ÖFTER MACHST
+- Dein Lieblingsformat steht im Menü ganz oben.
+- Zu wenig markiert? Erweitere die Auswahl auf Absatz, Liste, Tabelle oder Abschnitt, mit Vorschau.
+- Ordner und Namensmuster legst du selbst fest. Mit Shortcuts beginnt der Dateiname mit einem Wort deiner Wahl.
+- Auf Wunsch steht die Quelle mit Titel, Adresse und Zeitpunkt im Dokument. Das ist aus, bis du es einschaltest.
+
+PRIVAT
+- Kein Konto, kein Upload, keine Analyse-Dienste. Deine Dateien entstehen auf deinem Rechner.
+- Sobald du Text markierst, liest FlashDoc ihn in der Seite, um ein Format vorzuschlagen und den Button zu zeigen. Er wird dabei weder gespeichert noch verschickt. Im Datenschutzmodus „immer an“ läuft FlashDoc auf keiner Seite, bis du es aktivierst.
+- Chrome meldet, dass FlashDoc Daten auf allen Websites lesen und ändern kann. Diesen Zugriff braucht FlashDoc, um den Button neben deinem Text zu zeigen und die markierte Stelle zu lesen.
+- Deine Einstellungen liegen im Sync-Speicher von Chrome. Nutzt du die Chrome-Synchronisierung, überträgt Google sie auf deine anderen Geräte. Ein Zähler deiner gespeicherten Dateien bleibt auf diesem Rechner.
+
+GUT ZU WISSEN
+- In Word- und reinen Textdateien wird jede Tabellenzelle zu einer eigenen Zeile, und Linkadressen gehen verloren. In reinen Textdateien fehlen auch Listennummern und Aufzählungszeichen, in Word kann eine zweite nummerierte Liste die Zählung der ersten fortsetzen. PDF, Markdown, HTML- und JSON-Dokumente behalten das alles.
+- Bilder kommen nicht in die Datei. Hat ein Bild eine Beschreibung, behalten PDF, Markdown und HTML-Dokumente die Beschreibung und einen Link zum Bild.
+- Im PDF erscheinen sehr breite Tabellen als Liste aus Spalte und Wert. Das PDF zeigt lateinische, griechische, kyrillische, hebräische und japanische Schrift. Arabisch, Koreanisch, Thai, indische Schriften und viele chinesische Zeichen fehlen. FlashDoc markiert die Lücken und sagt dir Bescheid.
+- Auf manchen Seiten lässt Chrome keine Erweiterungen zu, etwa in den Einstellungen und im Web Store.
+
+NEU IN 3.3
+- Tabellen, Links, Listennummern, Zitate und Codeblöcke bleiben jetzt in PDF und Markdown erhalten.
+- Neu: kopieren ohne Datei, Kontext für KI-Werkzeuge, Auswahl erweitern, HTML- und JSON-Dokumente, Quellenangabe.
+- Klappt das Speichern nicht, bietet dir eine Meldung in der Seite einen anderen Weg für deinen Text an.
+- Die Downloadliste von Chrome enthält nicht mehr den Inhalt deiner Dateien. Einträge älterer Versionen bleiben, bis du die Liste löschst.
+- Menü und Einstellungen gibt es in sieben Sprachen.
+- Ab Chrome 109.
+```
+
+## What's new in 3.3, short form
+
+The store has no field of its own for this. The long form is the last part of the description above. This short form is for the website, a release or a post.
+
+English:
+
+```
+FlashDoc 3.3: tables, links, list numbers, quotes and code blocks now survive in PDF and Markdown. You can copy without making a file, prepare context for AI tools and expand a selection that was too small. The content of your files no longer ends up in Chrome's download list. Needs Chrome 109 or newer.
+```
+
+Deutsch:
+
+```
+FlashDoc 3.3: Tabellen, Links, Listennummern, Zitate und Codeblöcke bleiben jetzt in PDF und Markdown erhalten. Du kannst kopieren, ohne eine Datei anzulegen, Kontext für KI-Werkzeuge zusammenstellen und eine zu kleine Auswahl erweitern. Der Inhalt deiner Dateien landet nicht mehr in der Downloadliste von Chrome. Ab Chrome 109.
+```
+
+## Five screenshots
+
+The files are in `images/`, 1280 × 800 pixels. Texts for the alt fields:
+
+English:
+
+```
+1. "Mark it. Click. Keep it." A marked passage on a web page with the FlashDoc button beside it, and the finished PDF with the same headings, table and list.
+2. "Tables stay tables." The same table twice: pasted as plain text it has lost its grid, in the FlashDoc PDF it keeps its rows and columns.
+3. "One right-click. Your format." The FlashDoc menu with Markdown, copy as Markdown and PDF, and all other formats under "More formats".
+4. "Hand your AI tool the whole picture." The FlashDoc window for AI context with an optional note, the choice of text around the selection and a copy button, and beside it the text it makes.
+5. "Your text stays in your orbit." A planet circled by file icons for PDF, Markdown, Word, HTML and JSON, with the words "No account", "No upload", "No tracking".
+```
+
+Deutsch:
+
+```
+1. „Mark it. Click. Keep it.“ Eine markierte Stelle auf einer Webseite mit dem FlashDoc-Button daneben und das fertige PDF mit denselben Überschriften, derselben Tabelle und Liste.
+2. „Tables stay tables.“ Dieselbe Tabelle zweimal: Als reiner Text eingefügt hat sie ihre Form verloren, im PDF von FlashDoc behält sie ihre Zeilen und Spalten.
+3. „One right-click. Your format.“ Das FlashDoc-Menü mit Markdown, als Markdown kopieren und PDF, alle anderen Formate unter „Weitere Formate“.
+4. „Hand your AI tool the whole picture.“ Das FlashDoc-Fenster für KI-Kontext mit einer freiwilligen Notiz, der Wahl der Umgebung und einem Button zum Kopieren, daneben der fertige Text.
+5. „Your text stays in your orbit.“ Ein Planet, um den Dateisymbole für PDF, Markdown, Word, HTML und JSON kreisen, dazu die Worte „No account“, „No upload“, „No tracking“.
+```
+
+## YouTube, 45 second demo
+
+### English
+
+Title:
+
+```
+FlashDoc: save marked web text as a PDF that keeps its tables
+```
+
+Description:
+
+```
+Mark text on a web page, choose a format, done. In 45 seconds you see how FlashDoc turns a selection into a finished PDF, why a table stays a table, and how to copy a passage as context for an AI tool.
+
+FlashDoc is a Chrome extension. Your files are made on your computer: no account, no upload.
+
+Good to know: PDF, Markdown and HTML documents keep tables and links. Word and plain text files do not yet. Images are not placed in the file.
+
+Get FlashDoc in the Chrome Web Store:
+https://chromewebstore.google.com/detail/flashdoc-instant-document/ddligppfpmmdkbpjfhddmajhcmoddoam
+
+Privacy policy:
+https://flashdoc.machinetool.site/privacy/
+```
+
+Tags:
+
+```
+FlashDoc, Chrome extension, save web text, web page to PDF, copy as Markdown, save selection, AI context
+```
+
+### Deutsch
+
+Titel:
+
+```
+FlashDoc: markierten Webtext als PDF sichern, Tabellen bleiben erhalten
+```
+
+Beschreibung:
+
+```
+Text auf einer Webseite markieren, Format wählen, fertig. In 45 Sekunden siehst du, wie FlashDoc aus einer Markierung ein fertiges PDF macht, warum eine Tabelle eine Tabelle bleibt und wie du eine Stelle als Kontext für ein KI-Werkzeug kopierst.
+
+FlashDoc ist eine Erweiterung für Chrome. Deine Dateien entstehen auf deinem Rechner: kein Konto, kein Upload.
+
+Gut zu wissen: PDF, Markdown und HTML-Dokumente behalten Tabellen und Links. Word- und reine Textdateien noch nicht. Bilder kommen nicht in die Datei.
+
+FlashDoc im Chrome Web Store:
+https://chromewebstore.google.com/detail/flashdoc-instant-document/ddligppfpmmdkbpjfhddmajhcmoddoam
+
+Datenschutzerklärung:
+https://flashdoc.machinetool.site/privacy/
+```
+
+Tags:
+
+```
+FlashDoc, Chrome-Erweiterung, Webtext speichern, Webseite als PDF, als Markdown kopieren, Auswahl speichern, KI-Kontext
+```
+
+## Where each claim is proven
+
+`PROTOKOLL.md` is `docs/plans/2026-12-31-flashdoc-export-quality/evidence/PROTOKOLL.md`.
+
+| Claim | Proof |
+|---|---|
+| PDF and Markdown keep headings, tables, links, list numbers, quotes, code | `export/render-pdf.js`, `export/render-markdown.js`; contract tests in `PROTOKOLL.md`; own run of `createBlob` |
+| HTML document keeps them too | `export/render-html.js`; own run |
+| Word loses table structure, link addresses and the list start number | own run: no `<w:tbl>` and no hyperlink in the file; `HtmlTokenizer` and `BlockBuilder` in `service-worker.js` |
+| Plain text file loses table structure and link addresses | own run of `createBlob(…, 'txt')` |
+| JSON is checked, error with its place | `export/json.js`, `service-worker.js` |
+| "Saved" only after Chrome has finished | `chrome.downloads.onChanged` in `service-worker.js` |
+| AI context: preview, no service called | `ai-context.js`, `export/render-ai-context.js`, `scripts/ai-context-e2e.mjs` |
+| Marked text is read when it is marked | `content.js`, listeners for `selectionchange` and `mouseup` |
+| Privacy mode "always on" keeps FlashDoc out until activation | `service-worker.js` (registration of the content script), `PROTOKOLL.md` |
+| No account, upload or analytics | no network address in the own code; requests recorded in `scripts/privacy-e2e.mjs` and `scripts/ai-context-e2e.mjs` |
+| Settings in sync storage | `SYNCED_KEYS` in `sync-manager.js` |
+| Download list without content | `prepareDownloadUrl` in `service-worker.js`, `offscreen.js`, `scripts/privacy-e2e.mjs` |
+| Missing characters in the PDF are marked and reported | `export/render-pdf.js`, `missingCharacters` |
+| Very wide tables become lists in the PDF | `export/render-pdf.js`, `PROTOKOLL.md` |
+| Seven languages | `_locales/`; five of them are machine translated and not checked by native speakers |

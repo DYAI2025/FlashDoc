@@ -104,6 +104,8 @@ const hiddenPages = () => sw.evaluate(async () => (await chrome.runtime.getConte
     const readable = (url) => fetch(url).then((r) => r.ok, () => false);
     const before = [await readable(waiting.url), await readable(done.url)];
     await done.revoke();
+    // The worker only posts the request; the page may carry it out a moment later.
+    for (let i = 0; i < 40 && await readable(done.url); i++) await new Promise((r) => setTimeout(r, 50));
     const between = [await readable(waiting.url), await readable(done.url)];
     await waiting.revoke();
     return { before, between, after: await readable(waiting.url) };

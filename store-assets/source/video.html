@@ -1,0 +1,119 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=common.css>
+<style>
+.stage{width:1920px;height:1080px}.l{position:absolute;left:0;top:0;will-change:transform,opacity}
+.cap{font-size:92px;font-weight:700;letter-spacing:-.035em;line-height:1.05;white-space:nowrap;text-shadow:0 2px 40px rgba(0,0,0,.6)}
+.small{font-size:40px;font-weight:450;letter-spacing:-.01em;color:#c3dbd1;white-space:nowrap;text-shadow:0 2px 24px rgba(0,0,0,.7)}
+.pill{font:650 44px/1 "Inter Display";padding:28px 46px;border-radius:60px;background:rgba(3,12,10,.9);box-shadow:0 0 0 2px rgba(120,255,215,.45);white-space:nowrap}
+.view i{position:absolute;inset:0}.view img{position:absolute;left:0;top:0;width:100%}
+pre{white-space:pre-wrap}
+</style><body><div class=stage id=st></div><script>
+const A='../art/',P='../shots/',st=document.getElementById('st');
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),sg=(t,a,b)=>cl((t-a)/(b-a)),io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,out=x=>1-Math.pow(1-x,4),lerp=(a,b,x)=>a+(b-a)*x;
+const back=x=>1+2.2*Math.pow(x-1,3)+1.2*Math.pow(x-1,2);
+const el=(html,p=st)=>{const d=document.createElement('div');d.className='l';d.innerHTML=html;p.append(d);return d};
+const put=(e,o,x=0,y=0,s=1,r=0,org='0 0')=>{e.style.visibility=o<=.001?'hidden':'visible';e.style.opacity=o;e.style.transformOrigin=org;e.style.transform=`translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`};
+// [t, ...values] with smooth steps in between
+const key=(t,k)=>{let i=0;while(i<k.length-2&&t>=k[i+1][0])i++;const a=k[i],b=k[i+1],x=io(sg(t,a[0],b[0]));return a.slice(1).map((v,j)=>lerp(v,b[j+1],x))};
+// in at a, out at b: opacity and a small rise
+const show=(t,a,b,d=.45)=>out(sg(t,a,a+d))*(1-io(sg(t,b-.4,b)));
+const rise=(t,a,n=34)=>n*(1-out(sg(t,a,a+.6)));
+// --- space
+const bg=el(`<div style="width:2240px;height:1400px;background:url(${A}bg.png) 0 0/100%"></div>`),stars=el(`<div style="width:2300px;height:1437px;background:url(${A}stars.png) 0 0/100%"></div>`);
+const ringB=el('<svg width=1920 height=1080></svg>'),planet=el(`<img src="${A}planet.png" style="width:1000px;display:block">`),ringF=el('<svg width=1920 height=1080></svg>');
+const moons=['io','europa','ganymede','callisto'].map(n=>el(`<img src="${A}${n}.png" style="width:150px;display:block">`));
+const veil=el('<div style="width:1920px;height:1080px;background:linear-gradient(180deg,rgba(2,7,8,.55),rgba(2,7,8,0) 34%)"></div>');
+// --- browser window
+const pages=['page-plain',...Array.from({length:24},(_,i)=>'drag-'+String(i+1).padStart(2,'0')),'chip','chip-hover','saved-1','saved-2'];
+const W=1120,K=W/1280;
+const win=el(`<div class=win style="position:relative;width:${W}px;height:${38+800*K}px"><div class=bar><i></i><i></i><i></i><b>orbit-notes.example/moons</b></div><div class=view style="height:${800*K}px">${pages.map(p=>`<img data-p="${p}" src="${P}${p}.png">`).join('')}</div></div>`);
+const pimg=Object.fromEntries([...win.querySelectorAll('img')].map(i=>[i.dataset.p,i]));
+const page=n=>{for(const k in pimg)pimg[k].style.visibility=k===n?'inherit':'hidden'};
+const cur=el(`<svg width=42 height=50 viewBox="0 0 20 24" style="filter:drop-shadow(0 4px 7px rgba(0,0,0,.45));display:block"><path d="M2 1l15 12.2-6.6.7 3.7 7.3-3 1.5-3.6-7.4L2 20z" fill="#0b1512" stroke="#fff" stroke-width="1.5"/></svg>`),pulse=el(`<div style="width:120px;height:120px;border-radius:50%;border:5px solid #ffd84a"></div>`);
+const flash=el(`<div style="width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,rgba(255,226,120,.85),rgba(255,216,74,.22) 35%,transparent 68%)"></div>`);
+// --- cards
+const note=el(`<div style="width:690px;height:640px;border-radius:14px;background:#f4f5f4;color:#35403c;box-shadow:0 40px 90px rgba(0,0,0,.65)"><pre style="font:400 24px/1.5 Inter;padding:26px 32px;tab-size:8">What you can see
+Jupiter’s four largest moons show up in any small telescope. Galileo saw them in January 1610.
+
+Moon	Diameter	One orbit	Known for
+Io	3,643 km	1.8 days	Active volcanoes
+Europa	3,122 km	3.6 days	Ice shell
+Ganymede	5,268 km	7.2 days	Larger than Mercury
+Callisto	4,821 km	16.7 days	Old craters
+Your plan for tonight
+Find the brightest point near Jupiter’s path.
+Start with low magnification.
+Sketch the moons, then look again after two hours.</pre></div>`);
+const sheet=el(`<div class=sheet style="position:relative;width:880px;height:640px;border-radius:8px"><img src="${P}pdf-1.png" style="width:968px;margin:-52px 0 0 -44px"></div>`);
+const m1=el(`<div class=win style="position:relative;width:480px;height:226px;border-radius:12px"><img src="${P}menu-main.png" style="width:480px;display:block"></div>`);
+const m2=el(`<div class=win style="position:relative;width:368px;height:1000px;border-radius:12px"><img src="${P}menu-more.png" style="width:368px;display:block"></div>`);
+const mark=el('<div style="width:356px;height:42px;border-radius:9px;box-shadow:inset 0 0 0 4px #1e5c4a,0 0 0 3px #ffd84a,0 0 34px rgba(255,216,74,.75)"></div>');
+const ai=el(`<div class=win style="position:relative;width:760px;height:682px"><img src="${P}ai-box.png" style="width:760px;display:block"></div>`);
+const txt=[["h", "## Selection"], ["", "…"], ["", "| Moon | Diameter | One orbit | Known for |"], ["", "| --- | --- | --- | --- |"], ["", "| **Io** | 3,643 km | 1.8 days | Active volcanoes |"], ["", "| **Europa** | 3,122 km | 3.6 days | Ice shell |"], ["", "| **Ganymede** | 5,268 km | 7.2 days | Larger than Mercury |"], ["", "| **Callisto** | 4,821 km | 16.7 days | Old craters |"], ["", "…"], ["", ""], ["h", "## Note"], ["", "Which moon should I look for first? Explain it …"]];
+const code=el(`<div style="width:900px;height:682px;border-radius:14px;background:#07130f;box-shadow:0 0 0 1.5px rgba(120,255,215,.3),0 40px 90px rgba(0,0,0,.65);padding:38px 40px;font:400 22.5px/46px 'JetBrains Mono';color:#cfe6dc">${txt.map(([h,x])=>`<div style="height:46px;white-space:pre;${h?'color:#ffd84a':''}">${x}</div>`).join('')}</div>`);
+const lines=[...code.firstChild.children];
+// --- words
+const cap=(h,c='cap')=>el(`<div class="${c}">${h}</div>`);
+const c1=cap('Found something<br>worth keeping?'),c1b=cap('FlashDoc turns marked web text<br>into a finished file.','small'),c2=cap('Copy and paste?'),c2b=cap('In a plain text field, the table falls apart.','small');
+const w1=cap('Mark it.'),w2=cap('Click.'),w3=cap('<span class=gold>Keep it.</span>'),w4=cap('Headings, table, link and list, in one PDF.','small');
+const c3=cap('One right-click.<br><span class=gold>Your format.</span>'),c3b=cap('PDF, Markdown, HTML, Word,<br>JSON, labels and more.','small');
+const c4=cap('Hand your AI tool<br><span class=gold>the whole picture.</span>'),c4b=cap('Your selection and your question.','small');
+const c5=el('<div class=cap style="width:1920px;text-align:center">Your text stays <span class=gold>in your orbit.</span></div>');
+const pills=['No account','No upload','No tracking'].map(x=>cap(x,'pill'));
+const logo=el(`<img src="${A}icon128.png" style="width:190px;display:block;border-radius:42px;box-shadow:0 0 120px rgba(255,216,74,.45)">`),
+ e1=el('<div class=cap style="width:1920px;text-align:center;font-size:128px">FlashDoc</div>'),e2=el('<div class=cap style="width:1920px;text-align:center;font-size:60px;font-weight:600">Mark it. Click. <span class=gold>Keep it.</span></div>'),e3=el('<div class=small style="width:1920px;text-align:center">Available in the Chrome Web Store</div>');
+const black=el('<div style="width:1920px;height:1080px;background:#010304"></div>');
+const doc=(x,y,t,c,s,o)=>`<g transform="translate(${x} ${y}) scale(${s})" opacity="${o}"><path d="M-24-32h34l14 14v46a4 4 0 0 1-4 4h-44a4 4 0 0 1-4-4v-56a4 4 0 0 1 4-4z" fill="#fff"/><path d="M10-32l14 14h-14z" fill="#b8d6ca"/><rect x="-28" y="2" width="${t.length*9.5+14}" height="19" rx="4" fill="${c}"/><text x="-21" y="16" font-family="Inter" font-weight="700" font-size="12.5" fill="#fff">${t}</text></g>`;
+const DOCS=[['PDF','#c0392b'],['MD','#1e5c4a'],['DOCX','#2b5fa8'],['HTML','#8a6a12'],['JSON','#4a5a55']];
+function orbit(t,o){const cx=960,cy=560,rx=780*out(sg(t,33,34.6)),ry=165,rot=-9*Math.PI/180,half=p=>`<g transform="translate(${cx} ${cy}) rotate(-9)"><path d="M${-rx} 0A${rx} ${ry} 0 0 ${p?0:1} ${rx} 0" fill=none stroke="#ffe08a" stroke-opacity="${p?.85:.35}" stroke-width="${p?4:2.5}"/></g>`;let f='',b='';
+ DOCS.forEach(([n,c],i)=>{const a=(i/5*2+.18)*Math.PI-(t-33)*.34,x=rx*Math.cos(a),y=ry*Math.sin(a),s=1.35+.55*Math.sin(a),g=doc(cx+x*Math.cos(rot)-y*Math.sin(rot),cy+x*Math.sin(rot)+y*Math.cos(rot),n,c,s,1);if(Math.sin(a)>0)f+=g;else b+=g});
+ ringB.firstChild.innerHTML=half(0)+b;ringF.firstChild.innerHTML=half(1)+f;put(ringB,o);put(ringF,o)}
+let G;
+function render(t){
+ // space: one slow move through the whole film
+ put(bg,1,-120-t*3.2,-130+t*1.2);put(stars,.9,-60-t*6.4,-150+t*2.4);
+ const [px,py,ps,po]=key(t,[[0,760,560,1.5,0],[2.2,820,380,1.5,1],[5.4,900,330,1.5,1],[6.6,-760,300,1.5,1],[11.4,-820,280,1.5,1],[12.6,1000,420,1.35,1],[20.4,1060,380,1.35,1],[21.8,-420,420,1.3,1],[26.4,-460,390,1.3,1],[27.6,1150,-520,1.35,1],[32.4,1170,-480,1.35,1],[33.8,540,140,.84,1],[38.4,540,140,.84,1],[40,160,615,1.6,1],[45,160,580,1.6,1]]);
+ put(planet,po,px,py,ps);
+ moons.forEach((m,i)=>{const o=show(t,1+i*.25,6.1,1);put(m,o,[130,262,426,606][i]-t*5,[820,742,668,604][i]+rise(t,1+i*.25,60),[.62,.72,.86,1][i])});
+ put(veil,1);orbit(t,show(t,33.1,39,.8));
+ // 0–6 hook
+ put(c1,show(t,.5,5.7,.8),110,110+rise(t,.5),1);put(c1b,show(t,1.3,5.7,.7),113,328+rise(t,1.3,20));
+ // window: enters at 3, leaves at 12 to the left, back for the demo, zooms on the click
+ const inHook=t<12;
+ let o=0,x=0,y=0,s=1,r=0;
+ if(t<6.2){const q=out(sg(t,3,4.2));o=sg(t,3,3.4);x=lerp(900,760,q);y=lerp(1120,420,q);s=1;r=lerp(5,-2.5,q)}
+ else if(t<12.1){const q=io(sg(t,6,7));o=1-io(sg(t,11.6,12.05));x=lerp(760,90,q);y=lerp(420,290,q);s=lerp(1,.86,q);r=lerp(-2.5,0,q)}
+ else if(t<21.2){const q=out(sg(t,12.1,12.9)),z=io(sg(t,15.1,16.5))*(1-io(sg(t,17.55,18.5))),m=io(sg(t,17.55,18.5));o=sg(t,12.1,12.5)*(1-io(sg(t,20.7,21.1)));s=lerp(lerp(1,1.62,z),.74,m);x=lerp(lerp(400,-180,z),80,m);y=lerp(lerp(262+(1-q)*60,-330,z),300,m)}
+ const pg=t<7.2?'page-plain':t<12.1?'drag-24':t<12.9?'page-plain':t<15?(G.drag.length&&'drag-'+String(Math.max(1,Math.min(24,Math.ceil(io(sg(t,12.9,14.9))*24)))).padStart(2,'0')):t<16.55?'chip':t<17.25?'chip-hover':t<17.6?'saved-1':'saved-2';
+ page(pg);put(win,o,x,y,s,r);
+ const pt=(a,b)=>[x+a*K*s,y+(38+b*K)*s];
+ // cursor
+ let c=0,cx=0,cy=0;
+ if(t>12.3&&t<18.4){const d=G.drag,a0=[560,700],b0=[d[0][0]-20,d[0][1]-15],e=d[23],bt=[G.pdfButton[2]+24,G.pdfButton[3]+24];let p;
+  if(t<12.9){const q=io(sg(t,12.3,12.88));p=[lerp(a0[0],b0[0],q),lerp(a0[1],b0[1],q)]}else if(t<15){const q=io(sg(t,12.9,14.9));p=[lerp(b0[0],e[0],q),lerp(b0[1],e[1],q)]}else{const q=io(sg(t,15.5,16.6));p=[lerp(e[0],bt[0],q),lerp(e[1],bt[1],q)]}
+  [cx,cy]=pt(...p);c=sg(t,12.3,12.5)*(1-sg(t,17.9,18.3));const pr=1-.16*Math.sin(Math.PI*sg(t,17.12,17.42));put(cur,c,cx-4,cy-2,(1+.25*(s-1))*pr);
+  const k=sg(t,17.25,17.85);put(pulse,k>0&&k<1?(1-k):0,cx-60,cy-60,.2+1.5*out(k),0,'60px 60px')}else{put(cur,0);put(pulse,0)}
+ // 6–12 problem
+ put(c2,show(t,6.3,11.8),90,92+rise(t,6.3));put(note,show(t,7.5,11.9),1130,lerp(430,330,out(sg(t,7.5,8.3))),1,lerp(6,2,out(sg(t,7.5,8.3))));
+ put(c2b,show(t,9,11.8),1040,238+rise(t,9,20));
+ // 12–21 solution: each word comes with its action
+ const all=show(t,18.3,20.9,.35);put(w1,Math.max(show(t,12.75,15.5),all),90,92+rise(t,12.75));put(w2,t<17.9?show(t,15.75,17.7):all,t<17.9?90:452,t<17.9?900+rise(t,15.75):92);put(w3,all,738,92+rise(t,18.3,24));
+ {const q=sg(t,17.75,18.75),b=q?back(q):0;const o2=sg(t,17.75,18)*(1-io(sg(t,20.7,21.1)));put(sheet,o2,lerp(620,950,b),lerp(620,300,b),lerp(.15,1.0,b)+.012*sg(t,18.7,21),lerp(-14,2,b),'50% 50%');
+  const f=sg(t,17.7,18.9);put(flash,f>0&&f<1?Math.sin(Math.PI*Math.pow(f,.5))*.9:0,930,170,.6+.9*f,0,'450px 450px')}
+ put(w4,show(t,18.4,20.9),950,988+rise(t,18.4,18));
+ // 21–27 formats
+ put(c3,show(t,21.2,26.8),110,120+rise(t,21.2));put(c3b,show(t,22.5,26.8),112,342+rise(t,22.5,20));
+ {const q=out(sg(t,21.7,22.3));put(m1,show(t,21.7,26.8,.3),860,470+20*(1-q),lerp(.92,1,q),0,'0 0');const k=out(sg(t,22.8,23.5));put(m2,show(t,22.8,26.8,.3),1372-30*(1-k),40,lerp(.94,1,k),0,'0 60%');
+  // one real menu entry per beat: HTML, JSON, Label
+  const Y=[204,285,325];let n=0;[24.25,25.25].forEach((b,i)=>{n+=io(sg(t,b-.12,b+.12))});const a=Math.min(2,Math.floor(n)),yy=lerp(Y[a],Y[Math.min(2,a+1)],n-a);put(mark,show(t,23.25,26.8,.25),1378,40+yy-21)}
+ // 27–33 AI context
+ put(c4,show(t,27.2,32.8),90,40+rise(t,27.2));put(c4b,show(t,28.3,32.8),92,252+rise(t,28.3,20));
+ {const q=out(sg(t,27.6,28.5));put(ai,show(t,27.6,32.8),90,344+70*(1-q));const k=out(sg(t,28.8,29.6));put(code,show(t,28.8,32.8),930+60*(1-k),344);lines.forEach((l,i)=>{l.style.opacity=sg(t,29.1+i*.13,29.4+i*.13)})}
+ // 33–39 private
+ put(c5,show(t,33.5,38.8),0,58+rise(t,33.5));const pw=[330,310,338],gap=34;let qx=960-(pw.reduce((a,b)=>a+b)+2*gap)/2;pills.forEach((p,i)=>{const a=34.5+i*.75;put(p,show(t,a,38.8),qx,930+rise(t,a,26));qx+=pw[i]+gap});
+ // 39–45 end
+ {const q=sg(t,39.2,40.1);put(logo,sg(t,39.2,39.5),865,lerp(200,170,out(q)),lerp(.6,1,back(q)),0,'95px 95px')}
+ put(e1,sg(t,39.8,40.3),0,390+rise(t,39.8));put(e2,sg(t,40.8,41.3),0,552+rise(t,40.8,22));put(e3,sg(t,42,42.5),0,648+rise(t,42,16));
+ put(black,Math.max(1-io(sg(t,0,.9)),.0+io(sg(t,44.3,45))));
+}
+window.ready=(async()=>{G=await (await fetch(P+'geo.json')).json();await Promise.all([...document.images].map(i=>i.decode()));await document.fonts.ready;for(const f of ['700 92px "Inter Display"','400 24px "JetBrains Mono"','400 24px Inter'])await document.fonts.load(f);render(0);return true})();
+</script>

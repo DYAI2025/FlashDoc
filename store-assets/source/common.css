@@ -1,0 +1,18 @@
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#03080a;overflow:hidden}
+body{font-family:"Inter Display",Inter,sans-serif;color:#f3f8f5;-webkit-font-smoothing:antialiased}
+.stage{position:relative;overflow:hidden;background:#03080a}
+.bg{position:absolute;inset:0;background-size:cover}
+.abs{position:absolute}
+h1{font-weight:700;letter-spacing:-.035em;line-height:1.02}
+.sub{font-weight:450;color:#b9d2c8;letter-spacing:-.01em;line-height:1.35}
+.gold{color:#ffd84a}
+.win{position:absolute;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px rgba(160,255,225,.22),0 40px 90px rgba(0,0,0,.6),0 0 110px rgba(40,220,170,.22)}
+.bar{height:38px;background:#e9efec;display:flex;align-items:center;gap:8px;padding:0 16px}
+.bar i{width:11px;height:11px;border-radius:50%;background:#c3cfca}
+.bar b{margin-left:14px;height:24px;flex:1;max-width:420px;border-radius:12px;background:#fff;font:500 13px/24px Inter;color:#5a6a64;padding:0 14px}
+.view{position:relative;overflow:hidden;background:#fff}
+.view img,.sheet img{display:block;width:100%}
+.sheet{position:absolute;background:#fff;border-radius:5px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.3),0 40px 90px rgba(0,0,0,.65),0 0 120px rgba(255,214,74,.18)}
+.tag{position:absolute;font:600 15px/1 Inter;letter-spacing:.01em;color:#d9ebe3;white-space:nowrap}
+.brand{display:flex;align-items:center;gap:12px;font-weight:650;letter-spacing:-.02em}

@@ -35,6 +35,7 @@ All notable changes to FlashDoc are documented in this file.
 - The options page stopped with an error while loading, so sync, import, export and presets did nothing
 - URL patterns for the smart privacy mode could not be set
 - Privacy mode “always on” did not stop FlashDoc in tabs that were already open. Reset and import now reach open tabs too
+- The unneeded permission `activeTab` and an unused script address in the PDF library are gone
 - On pages without a title, the address with all its parameters ended up in the file and its name
 - Text marked before a page changed its address was saved as text of the new address
 - “Select all” saved FlashDoc's own button texts
