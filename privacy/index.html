@@ -145,7 +145,9 @@
       <ul>
         <li><strong>No account and no server transfer:</strong> FlashDoc does not require an account and does not send your selections or files to any server.</li>
         <li><strong>Local processing:</strong> Format detection, file generation, and clipboard/selection handling run entirely in your browser.</li>
-        <li><strong>Local storage:</strong> Preferences, feature toggles, and usage counters (for in-extension recommendations) are stored in <code>chrome.storage</code> so they remain on your device or, if you enable sync, in your browser profile.</li>
+        <li><strong>Local storage:</strong> Preferences, feature toggles, and usage counters (for in-extension recommendations) are stored in <code>chrome.storage</code> so they remain on your device or, if you enable sync, in your browser profile. FlashDoc stores the format of the last save for “Repeat”, but no selected text, file name or page address.</li>
+        <li><strong>Browser download list:</strong> Chrome keeps an entry for every download. For files created by FlashDoc it holds the file name, the location and an internal address, but not the content of the file. With the “First line of selection” file name pattern, the file name contains the beginning of the marked text. Entries made by earlier versions can still contain the file content until you clear the list in Chrome.</li>
+        <li><strong>Source line (off by default):</strong> If you switch it on, FlashDoc writes the page title, address, site and time into the files you save. Login data, parameters and jump marks are removed from the address. Anyone you give the file to can read this. With the “Date, time and title” file name pattern, the page title can then also appear in the file name.</li>
         <li><strong>Downloads:</strong> Created files are saved via the browser download API to the folder you configured.</li>
         <li><strong>Notifications & UI:</strong> Optional notifications and floating buttons only appear locally to guide your actions.</li>
         <li><strong>Website:</strong> The privacy page itself is a static document without cookies, analytics, or tracking scripts.</li>
@@ -155,8 +157,9 @@
       <ul>
         <li><strong>Downloads:</strong> Save generated files to your chosen folder.</li>
         <li><strong>Storage:</strong> Keep your settings, shortcuts, and counts for recommendations.</li>
-        <li><strong>Context menus, activeTab, tabs, scripting, host access:</strong> Inject the content script on pages you visit so selections can be captured and saved.</li>
+        <li><strong>Context menus, scripting, host access:</strong> Inject the content script on pages you visit so selections can be captured and saved.</li>
         <li><strong>Notifications:</strong> Show optional status updates after saves.</li>
+        <li><strong>Offscreen:</strong> Hold a new file in a hidden page of the extension until Chrome has saved it, so that its content does not get into the download list. This gives no access to web pages.</li>
       </ul>
 
       <h3>Retention and sharing</h3>
@@ -173,7 +176,7 @@
       </ul>
 
       <h3>Contact</h3>
-      <p>For privacy questions, open an issue in the project repository at <a href="https://github.com/benjiyo/flashdoc" target="_blank" rel="noopener noreferrer">github.com/benjiyo/flashdoc</a>.</p>
+      <p>For privacy questions, open an issue in the project repository at <a href="https://github.com/DYAI2025/FlashDoc" target="_blank" rel="noopener noreferrer">github.com/DYAI2025/FlashDoc</a>.</p>
     </section>
 
     <section id="de" class="card">
@@ -185,7 +188,9 @@
       <ul>
         <li><strong>Kein Konto, keine Übertragung:</strong> FlashDoc benötigt kein Nutzerkonto und sendet weder Markierungen noch Dateien an Server.</li>
         <li><strong>Lokale Verarbeitung:</strong> Formaterkennung, Dateierstellung und Umgang mit Auswahl/Clipboard erfolgen ausschließlich im Browser.</li>
-        <li><strong>Lokale Speicherung:</strong> Einstellungen, Schalter und Nutzungszähler (für Empfehlungen innerhalb der Erweiterung) werden in <code>chrome.storage</code> abgelegt und verbleiben auf deinem Gerät bzw. im Browserprofil, sofern Synchronisation aktiviert ist.</li>
+        <li><strong>Lokale Speicherung:</strong> Einstellungen, Schalter und Nutzungszähler (für Empfehlungen innerhalb der Erweiterung) werden in <code>chrome.storage</code> abgelegt und verbleiben auf deinem Gerät bzw. im Browserprofil, sofern Synchronisation aktiviert ist. Für „Wiederholen“ merkt sich FlashDoc nur das zuletzt genutzte Format, keinen markierten Text, keinen Dateinamen und keine Seitenadresse.</li>
+        <li><strong>Downloadliste des Browsers:</strong> Chrome führt zu jedem Download einen Eintrag. Bei Dateien von FlashDoc stehen darin Dateiname, Speicherort und eine interne Adresse, aber nicht der Inhalt der Datei. Mit dem Namensmuster „Erste Zeile der Auswahl“ enthält der Dateiname den Anfang des markierten Textes. Einträge früherer Versionen können den Dateiinhalt noch enthalten, bis du die Liste in Chrome löschst.</li>
+        <li><strong>Quellenangabe (standardmäßig aus):</strong> Wenn du sie einschaltest, schreibt FlashDoc Seitentitel, Adresse, Website und Zeitpunkt in die gespeicherten Dateien. Zugangsdaten, Parameter und Sprungmarken werden aus der Adresse entfernt. Wer die Datei bekommt, kann das lesen. Mit dem Namensmuster „Datum, Uhrzeit und Titel“ kann der Seitentitel dann auch im Dateinamen stehen.</li>
         <li><strong>Downloads:</strong> Erstellte Dateien werden über die Download-API des Browsers in den von dir gewählten Ordner gespeichert.</li>
         <li><strong>Benachrichtigungen & UI:</strong> Optionale Hinweise und Schaltflächen werden nur lokal angezeigt, um deine Aktionen zu unterstützen.</li>
         <li><strong>Website:</strong> Diese Datenschutzseite ist ein statisches Dokument ohne Cookies, Analytics oder Tracking-Skripte.</li>
@@ -195,8 +200,9 @@
       <ul>
         <li><strong>Downloads:</strong> Speichert generierte Dateien in deinem Zielordner.</li>
         <li><strong>Storage:</strong> Behält Einstellungen, Shortcuts und Zähler für Empfehlungen.</li>
-        <li><strong>Context Menus, activeTab, tabs, scripting, Hostzugriff:</strong> Ermöglichen das Einfügen des Content-Skripts auf besuchten Seiten, damit Markierungen erfasst und gespeichert werden können.</li>
+        <li><strong>Context Menus, scripting, Hostzugriff:</strong> Ermöglichen das Einfügen des Content-Skripts auf besuchten Seiten, damit Markierungen erfasst und gespeichert werden können.</li>
         <li><strong>Notifications:</strong> Zeigt optionale Statusmeldungen nach dem Speichern an.</li>
+        <li><strong>Offscreen:</strong> Hält eine neue Datei in einer versteckten Seite der Erweiterung, bis Chrome sie gespeichert hat. So gelangt ihr Inhalt nicht in die Downloadliste. Ein Zugriff auf Webseiten ist damit nicht verbunden.</li>
       </ul>
 
       <h3>Aufbewahrung und Weitergabe</h3>
@@ -213,9 +219,9 @@
       </ul>
 
       <h3>Kontakt</h3>
-      <p>Bei Fragen zum Datenschutz kannst du ein Issue im Projekt-Repository unter <a href="https://github.com/benjiyo/flashdoc" target="_blank" rel="noopener noreferrer">github.com/benjiyo/flashdoc</a> eröffnen.</p>
+      <p>Bei Fragen zum Datenschutz kannst du ein Issue im Projekt-Repository unter <a href="https://github.com/DYAI2025/FlashDoc" target="_blank" rel="noopener noreferrer">github.com/DYAI2025/FlashDoc</a> eröffnen.</p>
 
-      <p class="muted note">Letzte Aktualisierung: Februar 2025</p>
+      <p class="muted note">Letzte Aktualisierung: Januar 2027</p>
     </section>
   </main>
 </body>

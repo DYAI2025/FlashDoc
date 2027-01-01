@@ -14,6 +14,20 @@ class FlashDocContent {
   constructor() {
     this.selectedText = '';
     this.selectedHtml = ''; // HTML content of selection for formatting
+    // Read now: after an update of the extension this page can no longer ask.
+    this.feedback = Object.fromEntries(['errorNoSelection', 'errorUnavailable', 'errorUnknown', 'chooseFolder']
+      .map((key) => [key, chrome.i18n?.getMessage('feedback_' + key) || key]));
+    // {value} is filled in by fill() at the moment of use.
+    this.text = Object.fromEntries(Object.entries({
+      auto: 'content_auto', chooseFormat: 'content_chooseFormat', filesSaved: 'content_filesSaved',
+      openMenu: 'content_openMenu', pin: 'content_pinPosition', saveAsFormat: 'content_saveAsFormat',
+      saveCharacters: 'content_saveCharacters', slotEmpty: 'content_slotEmpty', save: 'slots_savePreset',
+      activated: 'status_flashdocActivated', smart: 'commands_smartDesc', txt: 'actions_text', word: 'contextMenu_docxLabel',
+      saveas: 'contextMenu_saveasLabel', json: 'contextMenu_jsonLabel', jsonDocument: 'contextMenu_json_documentLabel',
+      html: 'contextMenu_htmlLabel', htmlDocument: 'contextMenu_html_documentLabel',
+      copyMd: 'contextMenu_copy_mdLabel', copyTxt: 'contextMenu_copy_txtLabel', copyCode: 'contextMenu_copy_codeLabel', copySource: 'contextMenu_copy_sourceLabel', copyAi: 'contextMenu_copy_aiLabel',
+      copyRow: 'content_copy', expand: 'contextMenu_expandLabel', copyTxtShort: 'content_copyText', copyCodeShort: 'content_copyCode', copySourceShort: 'content_copySource', copyAiShort: 'content_copyAi'
+    }).map(([name, key]) => [name, chrome.i18n?.getMessage(key, ['{value}']) || key]));
     this.floatingButton = null;
     this.cornerBall = null; // F3: Separate corner ball element
     this.settings = {
@@ -36,14 +50,16 @@ class FlashDocContent {
     };
     // v3.2: Format icons and labels for dynamic slots
     this.FORMAT_ICONS = {
-      txt: '📄', md: '📝', docx: '📜', pdf: '📕', json: '🧩',
-      js: '🟡', ts: '🔵', py: '🐍', html: '🌐', css: '🎨',
-      yaml: '🧾', sql: '📑', sh: '⚙️', xml: '📰', csv: '📊', saveas: '📁'
+      txt: '📄', md: '📝', docx: '📜', pdf: '📕', json: '🧩', 'json-document': '🧩',
+      js: '🟡', ts: '🔵', py: '🐍', html: '🌐', 'html-document': '🌐', css: '🎨',
+      yaml: '🧾', sql: '📑', sh: '⚙️', xml: '📰', csv: '📊', saveas: '📁',
+      'copy-md': '📋', 'copy-txt': '📋', 'copy-code': '📋', 'copy-source': '📋', 'copy-ai': '📋'
     };
     this.FORMAT_LABELS = {
-      txt: 'Text', md: 'Markdown', docx: 'Word', pdf: 'PDF', json: 'JSON',
-      js: 'JavaScript', ts: 'TypeScript', py: 'Python', html: 'HTML', css: 'CSS',
-      yaml: 'YAML', sql: 'SQL', sh: 'Shell', xml: 'XML', csv: 'CSV', saveas: 'Save As'
+      txt: this.text.txt, md: 'Markdown', docx: 'Word', pdf: 'PDF', json: this.text.json, 'json-document': this.text.jsonDocument,
+      js: 'JavaScript', ts: 'TypeScript', py: 'Python', html: this.text.html, 'html-document': this.text.htmlDocument, css: 'CSS',
+      yaml: 'YAML', sql: 'SQL', sh: 'Shell', xml: 'XML', csv: 'CSV', saveas: this.text.saveas,
+      'copy-md': this.text.copyMd, 'copy-txt': this.text.copyTxt, 'copy-code': this.text.copyCode, 'copy-source': this.text.copySource, 'copy-ai': this.text.copyAi
     };
     this.stats = { totalSaves: 0 };
     this.runtimeUnavailable = false;
@@ -51,6 +67,26 @@ class FlashDocContent {
     this.ballSnapBackTimer = null; // F3: Timer for snap-back
     this.ballPinned = false; // F3: Pin state
     this.init();
+  }
+
+  fill(text, value) { return text.replace('{value}', () => String(value)); }
+
+  escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+  }
+
+  // Our UI must not take the focus or the selection away from the page when it
+  // is clicked. With the keyboard, role="button" elements act like a button.
+  setupAccess(container) {
+    container.addEventListener('mousedown', (e) => e.preventDefault());
+    container.addEventListener('keydown', (e) => {
+      if ((e.key !== 'Enter' && e.key !== ' ') || e.target.getAttribute('role') !== 'button') return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.repeat) return;
+      this.ballDragState = null; // an earlier drag must not swallow this key press
+      e.target.click();
+    });
   }
 
   async init() {
@@ -73,20 +109,44 @@ class FlashDocContent {
       return;
     }
 
+    this.injectStyles();
+    this.startOnPage(privacyCheck.mode);
+    console.log('⚡ FlashDoc content script initialized');
+  }
+
+  // Everything that listens to the page or shows something in it starts here
+  // and ends in stopOnPage(), so that privacy mode reaches open tabs.
+  startOnPage(mode) {
+    this.privacyBlocked = false;
+    this.listeners = new AbortController();
     this.setupSelectionListener();
     this.setupKeyboardShortcuts();
-    this.injectStyles();
+    if (this.settings.showFloatingButton) this.createFloatingButton();
+    if (this.settings.showCornerBall) this.createCornerBall();
+    if (mode === 'smart') this.reportLateFrames();
+  }
 
-    if (this.settings.showFloatingButton) {
-      this.createFloatingButton();
-    }
+  stopOnPage() {
+    this.privacyBlocked = true;
+    this.listeners?.abort();
+    clearTimeout(this.selectionTimer);
+    clearTimeout(this.ballSnapBackTimer);
+    this.onSelectionCleared();
+    this.floatingButton?.remove();
+    this.floatingButton = null;
+    this.cornerBall?.remove();
+    this.cornerBall = null;
+  }
 
-    // F3: Create corner ball (separate from floating button)
-    if (this.settings.showCornerBall) {
-      this.createCornerBall();
-    }
-
-    console.log('⚡ FlashDoc content script initialized');
+  // In smart mode the worker adds FlashDoc once a tab has loaded. Frames that
+  // get their page later have to be reported.
+  reportLateFrames() {
+    let timer = null;
+    document.addEventListener('load', (e) => {
+      if (!/^i?frame$/.test(e.target.localName)) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => this.safeSendMessage({ action: 'frameLoaded' }, { retries: 0 }).catch(() => {}), 300);
+    }, { capture: true, signal: this.listeners.signal });
   }
 
   /**
@@ -97,7 +157,7 @@ class FlashDocContent {
     try {
       const response = await this.safeSendMessage({
         action: 'checkPrivacyForUrl',
-        url: window.location.href
+        url: FlashDocSelection.pageAddress(window)
       }, { retries: 1, delay: 100 });
       return response || { blocked: false, mode: 'off' };
     } catch (e) {
@@ -110,22 +170,13 @@ class FlashDocContent {
    * Activate FlashDoc on a privacy-blocked page (split-mode activation)
    */
   activateOnPage() {
-    if (this.privacyActivated) return;
+    // Already running (never blocked, or activated before): a second start would
+    // attach a second listener set and remove the existing button.
+    if (!this.privacyBlocked || this.privacyActivated) return;
     this.privacyActivated = true;
-    this.privacyBlocked = false;
+    this.startOnPage();
 
-    // Now initialize all the UI and listeners that were skipped
-    this.setupSelectionListener();
-    this.setupKeyboardShortcuts();
-
-    if (this.settings.showFloatingButton) {
-      this.createFloatingButton();
-    }
-    if (this.settings.showCornerBall) {
-      this.createCornerBall();
-    }
-
-    this.showToast('⚡ FlashDoc activated on this page', 'success');
+    this.showToast('⚡ ' + this.text.activated, 'success');
     console.log('⚡ FlashDoc activated on privacy-blocked page');
   }
 
@@ -141,23 +192,31 @@ class FlashDocContent {
     const ball = document.createElement('div');
     ball.className = 'flashdoc-corner-ball';
     ball.innerHTML = `
-      <div class="flashdoc-ball-icon">⚡</div>
-      <div class="flashdoc-ball-pin" title="Pin position">📌</div>
+      <div class="flashdoc-ball-icon" role="button" tabindex="0">⚡</div>
+      <div class="flashdoc-ball-pin" role="button" tabindex="0">📌</div>
     `;
+    const icon = ball.querySelector('.flashdoc-ball-icon');
+    const pin = ball.querySelector('.flashdoc-ball-pin');
+    icon.setAttribute('aria-label', this.text.openMenu);
+    pin.setAttribute('aria-label', this.text.pin);
+    pin.setAttribute('aria-pressed', String(this.ballPinned));
+    pin.title = this.text.pin;
+    this.setupAccess(ball);
 
     // Default position (bottom-right corner)
     this.ballDefaultPosition = { bottom: '80px', right: '20px' };
     Object.assign(ball.style, this.ballDefaultPosition);
 
     // Drag functionality
+    const { signal } = this.listeners;
     ball.addEventListener('mousedown', (e) => this.startBallDrag(e));
-    document.addEventListener('mousemove', (e) => this.onBallDrag(e));
-    document.addEventListener('mouseup', (e) => this.endBallDrag(e));
+    document.addEventListener('mousemove', (e) => this.onBallDrag(e), { signal });
+    document.addEventListener('mouseup', (e) => this.endBallDrag(e), { signal });
 
     // Touch support
     ball.addEventListener('touchstart', (e) => this.startBallDrag(e), { passive: false });
-    document.addEventListener('touchmove', (e) => this.onBallDrag(e), { passive: false });
-    document.addEventListener('touchend', (e) => this.endBallDrag(e));
+    document.addEventListener('touchmove', (e) => this.onBallDrag(e), { passive: false, signal });
+    document.addEventListener('touchend', (e) => this.endBallDrag(e), { signal });
 
     // Pin button click
     ball.querySelector('.flashdoc-ball-pin').addEventListener('click', (e) => {
@@ -264,6 +323,7 @@ class FlashDocContent {
   toggleBallPin() {
     this.ballPinned = !this.ballPinned;
     this.cornerBall.classList.toggle('pinned', this.ballPinned);
+    this.cornerBall.querySelector('.flashdoc-ball-pin').setAttribute('aria-pressed', String(this.ballPinned));
 
     if (this.ballPinned && this.ballSnapBackTimer) {
       clearTimeout(this.ballSnapBackTimer);
@@ -274,7 +334,9 @@ class FlashDocContent {
   showBallMenu(e) {
     // Show format menu near the ball
     const rect = this.cornerBall.getBoundingClientRect();
-    this.showContextualButton(rect.left, rect.top, this.selectedText || '');
+    const chip = this.showContextualButton(rect.left, rect.top, this.selectedText || '', { asked: true });
+    // Opened with the keyboard (no mouse click count): go on inside the menu.
+    if (chip && e.detail === 0) chip.querySelector('[role="button"]').focus({ preventScroll: true });
   }
 
   async loadSettings() {
@@ -288,67 +350,65 @@ class FlashDocContent {
 
   // Advanced Selection Detection
   setupSelectionListener() {
-    let selectionTimer = null;
-    
+    const { signal } = this.listeners;
+    const isLongEnough = (text) => text.length > 0 && text.length >= this.settings.selectionThreshold;
+
+    // Using FlashDoc's own controls is not marking text.
+    const isOurs = (target) => Boolean(target.closest?.('[class^="flashdoc-"],[id^="flashdoc-"]'));
+
     // Monitor selection changes
     document.addEventListener('selectionchange', () => {
-      clearTimeout(selectionTimer);
-      
-      selectionTimer = setTimeout(() => {
+      clearTimeout(this.selectionTimer);
+
+      this.selectionTimer = setTimeout(() => {
         const selection = window.getSelection();
         const text = selection.toString().trim();
 
-        if (text.length > this.settings.selectionThreshold) {
-          this.selectedText = text;
-          this.selectedHtml = this.captureSelectionHtml(selection);
+        if (isLongEnough(text) && !signal.aborted) {
+          this.readSelection();
           this.onTextSelected(text, selection);
         } else {
           this.onSelectionCleared();
         }
       }, 200);
-    });
+    }, { signal });
 
     // Mouse up for immediate feedback
     document.addEventListener('mouseup', (e) => {
-      // Skip if clicking on our UI elements
-      if (e.target.closest('.flashdoc-floating') ||
-          e.target.closest('.flashdoc-contextual')) {
-        return;
-      }
+      if (isOurs(e.target)) return;
 
       setTimeout(() => {
         const selection = window.getSelection();
         const text = selection.toString().trim();
 
-        if (text.length > this.settings.selectionThreshold) {
-          this.selectedText = text;
-          this.selectedHtml = this.captureSelectionHtml(selection);
+        if (isLongEnough(text) && !signal.aborted) {
+          this.readSelection();
           // Use clientX/clientY for fixed positioning (viewport coordinates)
           this.showContextualButton(e.clientX, e.clientY, text);
         }
       }, 10);
-    });
+    }, { signal });
 
     // Touch support for mobile
     document.addEventListener('touchend', (e) => {
+      if (isOurs(e.target)) return;
       setTimeout(() => {
         const selection = window.getSelection();
         const text = selection.toString().trim();
 
-        if (text.length > this.settings.selectionThreshold) {
-          this.selectedText = text;
-          this.selectedHtml = this.captureSelectionHtml(selection);
+        if (isLongEnough(text) && !signal.aborted) {
+          this.readSelection();
           const touch = e.changedTouches[0];
           // Use clientX/clientY for fixed positioning (viewport coordinates)
           this.showContextualButton(touch.clientX, touch.clientY, text);
         }
       }, 100);
-    });
+    }, { signal });
   }
 
   onTextSelected(text, selection) {
     // Visual feedback
-    this.highlightSelection(selection);
+    if (this.settings.enableSmartDetection) this.highlightSelection(selection);
 
     // Update floating button
     if (this.floatingButton) {
@@ -362,146 +422,14 @@ class FlashDocContent {
     }
   }
 
-  // Capture HTML content from selection for formatting preservation
-  // IMPROVED: Better HTML extraction using multiple strategies for maximum compatibility
-  captureSelectionHtml(selection) {
-    try {
-      if (!selection || selection.rangeCount === 0) {
-        return '';
-      }
-
-      const range = selection.getRangeAt(0);
-      
-      // Strategy 1: Try to get the selected portion's parent structure
-      // This preserves headings, lists, and other block elements
-      try {
-        const container = document.createElement('div');
-        container.appendChild(range.cloneContents());
-        
-        // If we got meaningful content, use it
-        if (container.innerHTML.trim() && container.innerHTML !== '&nbsp;') {
-          let html = container.innerHTML;
-          
-          // Clean up while preserving structure
-          html = html
-            // Remove empty elements that add no value
-            .replace(/<span[^>]*>\s*<\/span>/gi, '')
-            // Unwrap legacy font tags without deleting their selected text.
-            .replace(/<font[^>]*>/gi, '')
-            .replace(/<\/font>/gi, '')
-            .replace(/<span[^>]*>(?:\s*&nbsp;\s*)*<\/span>/gi, '')
-            // Remove style blocks (not content)
-            .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
-            // Remove script tags
-            .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
-            // Remove comments
-            .replace(/<!--[\s\S]*?-->/g, '')
-            // Preserve inter-element whitespace; only normalize repeated line breaks.
-            .replace(/\n+/g, '\n')
-            .trim();
-          
-          if (html.length > 0) {
-            console.log('[FlashDoc] HTML captured via cloneContents:', html.length, 'chars');
-            return html;
-          }
-        }
-      } catch (e) {
-        console.warn('[FlashDoc] cloneContents failed:', e);
-      }
-      
-      // Strategy 2: Get common ancestor container
-      const commonAncestor = range.commonAncestorContainer;
-      
-      if (commonAncestor.nodeType === Node.ELEMENT_NODE) {
-        // Deep clone to avoid modifying the live document
-        const clone = commonAncestor.cloneNode(true);
-        
-        // Clean but preserve structure
-        let html = this.sanitizeHtmlForExport(clone);
-        
-        if (html.length > 0) {
-          console.log('[FlashDoc] HTML captured via ancestor:', html.length, 'chars');
-          return html;
-        }
-      } else if (commonAncestor.parentNode) {
-        // For text nodes, get parent element
-        try {
-          const parentClone = commonAncestor.parentNode.cloneNode(false);
-          const fragment = range.cloneContents();
-          parentClone.appendChild(fragment);
-          
-          let html = this.sanitizeHtmlForExport(parentClone);
-          
-          if (html.length > 0) {
-            console.log('[FlashDoc] HTML captured via parent:', html.length, 'chars');
-            return html;
-          }
-        } catch (e) {
-          console.warn('[FlashDoc] parent clone failed:', e);
-        }
-        
-        // Fallback: use parent's outerHTML but limit to selected portion
-        try {
-          const parent = commonAncestor.parentNode.cloneNode(true);
-          let html = this.sanitizeHtmlForExport(parent);
-          
-          // Extract only the selected text portion
-          const selectedText = selection.toString();
-          if (selectedText && html.includes(selectedText.substring(0, 100))) {
-            // Keep the structure around the selected text
-            console.log('[FlashDoc] HTML captured via fallback:', html.length, 'chars');
-            return html;
-          }
-        } catch (e) {
-          console.warn('[FlashDoc] parent fallback failed:', e);
-        }
-      }
-      
-      // Final fallback: return empty string (will use plain text)
-      console.log('[FlashDoc] HTML capture failed, using plain text');
-      return '';
-    } catch (error) {
-      console.warn('[FlashDoc] Could not capture HTML selection:', error);
-      return '';
-    }
-  }
-
-  // Sanitize and clean HTML for export
-  // IMPROVED: Better sanitization that preserves structure while removing artifacts
-  sanitizeHtmlForExport(node) {
-    if (!node) return '';
-
-    // If node is an Element, use innerHTML
-    if (node.nodeType === Node.ELEMENT_NODE) {
-      let html = node.innerHTML;
-
-      // Clean up common artifacts while preserving structure
-      html = html
-        // Remove empty spans (often from formatting)
-        .replace(/<span[^>]*>\s*<\/span>/gi, '')
-        // Remove empty divs
-        .replace(/<div[^>]*>\s*<\/div>/gi, '')
-        // Remove empty paragraphs
-        .replace(/<p[^>]*>\s*<\/p>/gi, '')
-        // Remove empty line breaks
-        .replace(/<br\s*\/?>\s*<br\s*\/?>/gi, '<br>')
-        // Clean legacy font tags
-        .replace(/<font[^>]*>/gi, '')
-        .replace(/<\/font>/gi, '')
-        // Clean style tags in content
-        .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
-        // Clean script tags (shouldn't be in selection but just in case)
-        .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
-        // Remove comments
-        .replace(/<!--[\s\S]*?-->/g, '')
-        // Preserve inter-element and preformatted whitespace; renderer normalization
-        // must not change the user's selected text semantics.
-        .trim();
-
-      return html;
-    }
-
-    return '';
+  // Takes over the current page selection. Returns false when nothing is marked.
+  readSelection() {
+    const captured = FlashDocSelection.captureFromWindow(window);
+    if (!captured.text.trim()) return false;
+    this.selectedText = captured.text;
+    this.selectedHtml = captured.html;
+    this.selectedUrl = captured.sourceUrl;
+    return true;
   }
 
   onSelectionCleared() {
@@ -549,12 +477,12 @@ class FlashDocContent {
   }
 
   // Contextual Save Button
-  showContextualButton(x, y, text) {
+  // asked: the user clicked the corner ball, so the hidden floating button does not matter.
+  showContextualButton(x, y, text, { asked = false } = {}) {
     this.hideContextualButton();
 
-    // Check if floating button is disabled
-    if (!this.settings.showFloatingButton) return;
-    if (!this.settings.enableContextMenu) return;
+    if (!asked && !this.settings.showFloatingButton) return;
+    if (!asked && !this.settings.enableContextMenu) return;
 
     const detectedType = this.detectContentType(text);
     this.currentDetectedType = detectedType; // Store for override
@@ -565,18 +493,20 @@ class FlashDocContent {
 
     const button = document.createElement('div');
     button.className = 'flashdoc-contextual';
+    button.setAttribute('role', 'group');
+    button.setAttribute('aria-label', 'FlashDoc');
     button.innerHTML = `
       <div class="flashdoc-ctx-main">
-        <span class="flashdoc-ctx-icon">⚡</span>
-        <span class="flashdoc-ctx-text">Save</span>
+        <span class="flashdoc-ctx-icon" aria-hidden="true">⚡</span>
+        <span class="flashdoc-ctx-text" role="button" tabindex="0">${this.escapeHtml(this.text.save)}</span>
         <div class="flashdoc-ctx-type-selector">
-          <span class="flashdoc-ctx-type" data-detected="${detectedType}">${detectedType.toUpperCase()}</span>
-          <span class="flashdoc-ctx-dropdown">▼</span>
+          <span class="flashdoc-ctx-type" role="button" tabindex="0" aria-expanded="false" data-detected="${detectedType}">${detectedType.toUpperCase()}</span>
+          <span class="flashdoc-ctx-dropdown" aria-hidden="true">▼</span>
           <div class="flashdoc-ctx-type-menu">
             ${quickFormats.map(f => `
-              <button class="flashdoc-type-option ${f === detectedType ? 'detected' : ''}" data-override="${f}">
+              <button type="button" class="flashdoc-type-option ${f === detectedType ? 'detected' : ''}" data-override="${f}" aria-pressed="${f === detectedType}">
                 <span class="type-label">${f.toUpperCase()}</span>
-                ${f === detectedType ? '<span class="type-badge">AUTO</span>' : ''}
+                ${f === detectedType ? `<span class="type-badge">${this.escapeHtml(this.text.auto.toUpperCase())}</span>` : ''}
               </button>
             `).join('')}
           </div>
@@ -585,13 +515,14 @@ class FlashDocContent {
       <div class="flashdoc-ctx-options">
         ${this.renderSlotButtons()}
       </div>
+      ${this.renderCopyRow()}
     `;
 
     // Smart positioning: ~1.5cm (57px) from cursor, always in viewport
     const viewportWidth = window.innerWidth;
     const viewportHeight = window.innerHeight;
-    const buttonWidth = 180; // Approximate width including slots
-    const buttonHeight = 80; // Approximate height with options row
+    document.body.appendChild(button);
+    const { offsetWidth: buttonWidth, offsetHeight: buttonHeight } = button;
     const cursorOffset = 57; // ~1.5cm at 96dpi
     const padding = 12; // Minimum distance from viewport edges
 
@@ -654,6 +585,35 @@ class FlashDocContent {
     const typeSelector = button.querySelector('.flashdoc-ctx-type-selector');
     const typeMenu = button.querySelector('.flashdoc-ctx-type-menu');
     const typeDisplay = button.querySelector('.flashdoc-ctx-type');
+    const saveText = button.querySelector('.flashdoc-ctx-text');
+    const showType = (type) => {
+      typeDisplay.textContent = type.toUpperCase();
+      typeDisplay.setAttribute('aria-label', this.fill(this.text.chooseFormat, type.toUpperCase()));
+      saveText.setAttribute('aria-label', this.fill(this.text.saveAsFormat, type.toUpperCase()));
+    };
+    const toggleTypeMenu = (open) => {
+      // A closed menu cannot hold the focus.
+      if (!open && typeMenu.contains(document.activeElement)) typeDisplay.focus({ preventScroll: true });
+      typeMenu.classList.toggle('show', open);
+      typeDisplay.setAttribute('aria-expanded', String(open));
+    };
+    showType(detectedType);
+    this.setupAccess(button);
+
+    button.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      if (typeMenu.classList.contains('show')) toggleTypeMenu(false);
+      else this.hideContextualButton();
+    });
+
+    // Stay open while the keyboard focus is inside.
+    button.addEventListener('focusin', () => clearTimeout(this.contextualTimeout));
+    button.addEventListener('focusout', (e) => {
+      if (!button.isConnected || button.contains(e.relatedTarget)) return;
+      clearTimeout(this.contextualTimeout);
+      this.contextualTimeout = setTimeout(() => this.hideContextualButton(), 5000);
+    });
 
     // Click on main button (not type selector) → save with current type
     mainBtn.addEventListener('click', (e) => {
@@ -667,7 +627,7 @@ class FlashDocContent {
     // Toggle type dropdown on type selector click
     typeSelector.addEventListener('click', (e) => {
       e.stopPropagation();
-      typeMenu.classList.toggle('show');
+      toggleTypeMenu(!typeMenu.classList.contains('show'));
     });
 
     // Handle type override selection
@@ -678,31 +638,35 @@ class FlashDocContent {
         this.currentOverrideType = newType;
 
         // Update display
-        typeDisplay.textContent = newType.toUpperCase();
+        showType(newType);
         typeDisplay.classList.add('overridden');
 
         // Update selection state
-        button.querySelectorAll('.flashdoc-type-option').forEach(o => o.classList.remove('selected'));
-        opt.classList.add('selected');
+        button.querySelectorAll('.flashdoc-type-option').forEach(o => {
+          o.classList.toggle('selected', o === opt);
+          o.setAttribute('aria-pressed', String(o === opt));
+        });
 
         // Hide menu
-        typeMenu.classList.remove('show');
+        toggleTypeMenu(false);
       });
     });
 
     // v3.2: Handle slot button clicks (format or shortcut)
-    button.querySelectorAll('.flashdoc-ctx-options button').forEach(btn => {
+    button.querySelectorAll('.flashdoc-ctx-options button, .flashdoc-ctx-copy button').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (btn.disabled) return;
 
         // Check if it's a shortcut slot
         if (btn.dataset.shortcut) {
-          const shortcutName = btn.dataset.shortcutName;
-          const shortcutFormat = btn.dataset.shortcutFormat;
-          this.saveWithShortcut(shortcutName, shortcutFormat);
+          this.saveWithShortcut(btn.dataset);
         } else if (btn.dataset.format) {
           this.saveWithFormat(btn.dataset.format);
+        } else if (btn.dataset.act === 'expand') {
+          this.safeSendMessage({ action: 'expandSelection' })
+            .then((answer) => { if (!answer?.success && !answer?.reported) this.showToast(answer?.error || this.feedback.errorUnknown, 'warning'); })
+            .catch(() => this.showToast(this.feedback.errorUnavailable, 'warning'));
         }
         this.hideContextualButton();
       });
@@ -711,16 +675,15 @@ class FlashDocContent {
     // Close dropdown when clicking outside
     document.addEventListener('click', this._closeTypeMenuHandler = (e) => {
       if (!e.target.closest('.flashdoc-ctx-type-selector')) {
-        typeMenu.classList.remove('show');
+        toggleTypeMenu(false);
       }
     }, { once: true });
 
-    document.body.appendChild(button);
-    
     // Auto-hide after 5 seconds
     this.contextualTimeout = setTimeout(() => {
       this.hideContextualButton();
     }, 5000);
+    return button;
   }
 
   hideContextualButton() {
@@ -732,29 +695,48 @@ class FlashDocContent {
   }
 
   // v3.2: Render dynamic slot buttons for contextual chip
+  // The copy actions that are ticked for the menu. Without a stored list the
+  // user has not changed anything, so all are there.
+  renderCopyRow() {
+    const shown = this.settings.contextMenuFormats;
+    const buttons = [['copy-md', 'Markdown'], ['copy-txt', this.text.copyTxtShort], ['copy-code', this.text.copyCodeShort], ['copy-source', this.text.copySourceShort], ['copy-ai', this.text.copyAiShort]]
+      .filter(([type]) => (!Array.isArray(shown) || shown.includes(type)) && (type !== 'copy-source' || !['never', undefined].includes(this.settings.sourcePolicy)))
+      .map(([type, short]) => `<button type="button" data-format="${type}" title="${this.escapeHtml(this.FORMAT_LABELS[type])}" aria-label="${this.escapeHtml(this.FORMAT_LABELS[type])}">${this.escapeHtml(short)}</button>`);
+    const expand = !Array.isArray(shown) || shown.includes('expand')
+      ? `<button type="button" data-act="expand" title="${this.escapeHtml(this.text.expand)}" aria-label="${this.escapeHtml(this.text.expand)}">⤢</button>` : '';
+    const copies = buttons.length ? `<span role="group" aria-label="${this.escapeHtml(this.text.copyRow)}"><span aria-hidden="true">📋</span>${buttons.join('')}</span>` : '';
+    return copies || expand ? `<div class="flashdoc-ctx-copy">${copies}${expand}</div>` : '';
+  }
+
   renderSlotButtons() {
     const slots = this.settings.floatingButtonSlots || [];
     const shortcuts = this.settings.categoryShortcuts || [];
+
+    const empty = this.escapeHtml(this.text.slotEmpty);
 
     return slots.map((slot, index) => {
       if (slot.type === 'format') {
         const icon = this.FORMAT_ICONS[slot.format] || '📄';
         const label = this.FORMAT_LABELS[slot.format] || slot.format.toUpperCase();
-        return `<button data-format="${slot.format}" data-slot-index="${index}" title="${label}">${icon}</button>`;
+        const name = /^(saveas|copy-)/.test(slot.format) ? label : this.fill(this.text.saveAsFormat, label);
+        return `<button type="button" data-format="${this.escapeHtml(slot.format)}" data-slot-index="${index}" title="${this.escapeHtml(label)}" aria-label="${this.escapeHtml(name)}">${icon}</button>`;
       }
 
       if (slot.type === 'shortcut') {
         const shortcut = shortcuts.find(s => s.id === slot.shortcutId);
         if (shortcut) {
           const icon = this.FORMAT_ICONS[shortcut.format] || '📄';
-          return `<button data-shortcut="${shortcut.id}" data-shortcut-name="${shortcut.name}" data-shortcut-format="${shortcut.format}" data-slot-index="${index}" title="${shortcut.name}">${icon}</button>`;
+          const name = this.escapeHtml(shortcut.name);
+          const format = this.escapeHtml(shortcut.format);
+          const label = this.escapeHtml(this.fill(this.text.saveAsFormat, `${shortcut.name}_save.${shortcut.format.replace('-document', '')}`));
+          return `<button type="button" data-shortcut="${this.escapeHtml(shortcut.id)}" data-shortcut-name="${name}" data-shortcut-format="${format}" data-shortcut-source="${shortcut.source === true}" data-slot-index="${index}" title="${name}" aria-label="${label}">${icon}</button>`;
         }
         // Shortcut deleted - show disabled
-        return `<button disabled data-slot-index="${index}" title="Not configured" class="slot-disabled">⬜</button>`;
+        return `<button type="button" disabled data-slot-index="${index}" title="${empty}" aria-label="${empty}" class="slot-disabled">⬜</button>`;
       }
 
       // Disabled slot
-      return `<button disabled data-slot-index="${index}" title="Not configured" class="slot-disabled">⬜</button>`;
+      return `<button type="button" disabled data-slot-index="${index}" title="${empty}" aria-label="${empty}" class="slot-disabled">⬜</button>`;
     }).join('');
   }
 
@@ -764,19 +746,20 @@ class FlashDocContent {
     if (shortcuts.length === 0) return '';
 
     const formatEmojis = {
-      txt: '📄', md: '📝', docx: '📜', pdf: '📕', json: '🧩',
-      js: '🟡', ts: '🔵', py: '🐍', html: '🌐', css: '🎨',
+      txt: '📄', md: '📝', docx: '📜', pdf: '📕', json: '🧩', 'json-document': '🧩',
+      js: '🟡', ts: '🔵', py: '🐍', html: '🌐', 'html-document': '🌐', css: '🎨',
       yaml: '🧾', sql: '📑', sh: '⚙️'
     };
 
     return shortcuts.map(s => {
       const emoji = formatEmojis[s.format] || '📄';
-      const label = `${s.name}_save.${s.format}`;
+      const label = this.escapeHtml(`${s.name}_save.${s.format.replace('-document', '')}`);
+      const name = this.escapeHtml(s.name);
       return `
-        <button data-shortcut="${s.id}" data-shortcut-name="${s.name}" data-shortcut-format="${s.format}"
+        <button type="button" data-shortcut="${this.escapeHtml(s.id)}" data-shortcut-name="${name}" data-shortcut-format="${this.escapeHtml(s.format)}" data-shortcut-source="${s.source === true}"
                 class="flashdoc-fab-option flashdoc-shortcut" title="${label}">
-          <span>${emoji}</span>
-          <label>${s.name}</label>
+          <span aria-hidden="true">${emoji}</span>
+          <label>${name}</label>
         </button>
       `;
     }).join('');
@@ -797,44 +780,34 @@ class FlashDocContent {
     // Only show divider if there are shortcuts
     const dividerHtml = shortcutsHtml ? '<div class="flashdoc-fab-divider"></div>' : '';
 
+    const option = (format, icon, title, label) => `
+          <button type="button" data-format="${format}" class="flashdoc-fab-option" title="${this.escapeHtml(title)}">
+            <span aria-hidden="true">${icon}</span>
+            <label>${this.escapeHtml(label)}</label>
+          </button>`;
+
     const button = document.createElement('div');
     button.className = 'flashdoc-floating';
+    button.setAttribute('role', 'group');
+    button.setAttribute('aria-label', 'FlashDoc');
     button.innerHTML = `
       <div class="flashdoc-fab">
-        <div class="flashdoc-fab-icon">
-          <span class="flashdoc-fab-bolt">⚡</span>
-          <span class="flashdoc-fab-save" style="display:none">💾</span>
+        <div class="flashdoc-fab-icon" role="button" tabindex="0">
+          <span class="flashdoc-fab-bolt" aria-hidden="true">⚡</span>
+          <span class="flashdoc-fab-save" aria-hidden="true" style="display:none">💾</span>
         </div>
         <div class="flashdoc-fab-menu">
           ${shortcutsHtml}
           ${dividerHtml}
-          <button data-format="smart" class="flashdoc-fab-option" title="Smart Save">
-            <span>🎯</span>
-            <label>Auto</label>
-          </button>
-          <button data-format="txt" class="flashdoc-fab-option" title="Text">
-            <span>📄</span>
-            <label>TXT</label>
-          </button>
-          <button data-format="md" class="flashdoc-fab-option" title="Markdown">
-            <span>📝</span>
-            <label>MD</label>
-          </button>
-          <button data-format="docx" class="flashdoc-fab-option" title="Word Document">
-            <span>📜</span>
-            <label>DOCX</label>
-          </button>
-          <button data-format="pdf" class="flashdoc-fab-option" title="PDF">
-            <span>📕</span>
-            <label>PDF</label>
-          </button>
-          <button data-format="saveas" class="flashdoc-fab-option" title="Save As">
-            <span>📁</span>
-            <label>Save As</label>
-          </button>
+          ${option('smart', '🎯', this.text.smart, this.text.auto)}
+          ${option('txt', '📄', this.text.txt, 'TXT')}
+          ${option('md', '📝', 'Markdown', 'MD')}
+          ${option('docx', '📜', this.text.word, 'DOCX')}
+          ${option('pdf', '📕', 'PDF', 'PDF')}
+          ${option('saveas', '📁', this.text.saveas, this.text.saveas)}
         </div>
       </div>
-      <div class="flashdoc-fab-counter" title="Total files saved">0</div>
+      <div class="flashdoc-fab-counter" role="img">0</div>
     `;
     
     // Position based on settings
@@ -847,18 +820,36 @@ class FlashDocContent {
     
     const pos = positions[this.settings.buttonPosition] || positions['bottom-right'];
     Object.assign(button.style, pos);
+    // The menu opens towards the middle of the window.
+    button.classList.toggle('flashdoc-at-top', 'top' in pos);
+    button.classList.toggle('flashdoc-at-left', 'left' in pos);
     
     // Setup interactions
     const fabIcon = button.querySelector('.flashdoc-fab-icon');
     const fabMenu = button.querySelector('.flashdoc-fab-menu');
-    
+    const toggleFabMenu = (open) => {
+      // A closed menu cannot hold the focus.
+      if (!open && fabMenu.contains(document.activeElement)) fabIcon.focus({ preventScroll: true });
+      fabMenu.classList.toggle('show', open);
+      fabMenu.inert = !open; // closed means transparent only, so take it out of the tab order
+      if (fabIcon.hasAttribute('aria-expanded')) fabIcon.setAttribute('aria-expanded', String(open));
+    };
+    toggleFabMenu(false);
+    this.setupAccess(button);
+
+    button.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !fabMenu.classList.contains('show')) return;
+      e.stopPropagation();
+      toggleFabMenu(false);
+    });
+
     fabIcon.addEventListener('click', () => {
       if (this.selectedText) {
         // Direct save if text is selected
         this.quickSave();
       } else {
         // Show menu if no selection
-        fabMenu.classList.toggle('show');
+        toggleFabMenu(!fabMenu.classList.contains('show'));
       }
     });
     
@@ -866,29 +857,31 @@ class FlashDocContent {
     fabMenu.addEventListener('click', (e) => {
       const option = e.target.closest('.flashdoc-fab-option');
       if (option) {
+        // A click here leaves the page selection as it is, so it may outlive the last save.
+        if (!this.selectedText) this.readSelection();
         // Check if it's a shortcut
         if (option.dataset.shortcut) {
-          const shortcutName = option.dataset.shortcutName;
-          const shortcutFormat = option.dataset.shortcutFormat;
-          this.saveWithShortcut(shortcutName, shortcutFormat);
+          this.saveWithShortcut(option.dataset);
         } else {
           const format = option.dataset.format;
           this.saveWithFormat(format);
         }
-        fabMenu.classList.remove('show');
+        toggleFabMenu(false);
       }
     });
     
     // Close menu on outside click
     document.addEventListener('click', (e) => {
       if (!e.target.closest('.flashdoc-floating')) {
-        fabMenu.classList.remove('show');
+        toggleFabMenu(false);
       }
-    });
+    }, { signal: this.listeners.signal });
     
     document.body.appendChild(button);
     this.floatingButton = button;
-    
+    this.updateFloatingButton(false);
+    this.showFileCount(0);
+
     // Load stats
     this.updateButtonStats();
   }
@@ -904,13 +897,24 @@ class FlashDocContent {
       boltIcon.style.display = 'none';
       saveIcon.style.display = 'block';
       fabIcon.classList.add('active');
-      fabIcon.title = `Save ${text.length} characters`;
+      fabIcon.title = this.fill(this.text.saveCharacters, text.length);
+      fabIcon.removeAttribute('aria-expanded'); // a click saves now
     } else {
       boltIcon.style.display = 'block';
       saveIcon.style.display = 'none';
       fabIcon.classList.remove('active');
-      fabIcon.title = 'FlashDoc - Click for options';
+      fabIcon.title = this.text.openMenu;
+      fabIcon.setAttribute('aria-expanded', String(this.floatingButton.querySelector('.flashdoc-fab-menu').classList.contains('show')));
     }
+    fabIcon.setAttribute('aria-label', fabIcon.title);
+  }
+
+  showFileCount(count) {
+    const counter = this.floatingButton?.querySelector('.flashdoc-fab-counter');
+    if (!counter) return;
+    counter.textContent = count;
+    counter.title = this.fill(this.text.filesSaved, count);
+    counter.setAttribute('aria-label', counter.title);
   }
 
   // Rebuild floating button when settings change (e.g., shortcuts updated)
@@ -929,16 +933,12 @@ class FlashDocContent {
   async updateButtonStats() {
     if (!this.floatingButton || !this.isRuntimeAvailable()) return;
 
-    const counter = this.floatingButton.querySelector('.flashdoc-fab-counter');
-    if (!counter) return;
-
     try {
       const response = await this.safeSendMessage({ action: 'getStats' }, { retries: 1, delay: 150 });
 
       if (response && response.stats) {
         const count = response.stats.totalFiles || 0;
-        counter.textContent = count;
-        counter.title = `${count} files saved${response.stats.lastFile ? '\nLast: ' + response.stats.lastFile : ''}`;
+        this.showFileCount(count);
         this.stats.totalSaves = count;
       }
     } catch (error) {
@@ -973,7 +973,10 @@ class FlashDocContent {
 
         const retryOrReject = (rawError) => {
           const message = rawError && rawError.message ? rawError.message : String(rawError || 'Unknown error');
-          if (remaining > 0 && this.isTransientRuntimeErrorMessage(message)) {
+          // A closed port means the worker HAD the message. Repeating a save
+          // then could create a second file for one click.
+          const maybeDelivered = payload.action === 'saveContent' && this.isUnansweredMessage(message);
+          if (remaining > 0 && !maybeDelivered && this.isTransientRuntimeErrorMessage(message)) {
             setTimeout(() => {
               attemptSend(remaining - 1).then(resolve).catch(reject);
             }, delay);
@@ -1005,6 +1008,11 @@ class FlashDocContent {
     const message = error.message || String(error);
     return this.isTransientRuntimeErrorMessage(message) ||
       message.includes('Extension runtime unavailable');
+  }
+
+  // Chrome's words for a worker that had the message and stopped before it answered.
+  isUnansweredMessage(message) {
+    return /message (?:port|channel) closed/.test(message);
   }
 
   isTransientRuntimeErrorMessage(message) {
@@ -1039,164 +1047,60 @@ class FlashDocContent {
     return FlashDocSelection.createSelectionPayload({
       text: text || '',
       html: html || '',
-      sourceUrl: window.location.href,
+      sourceUrl: this.selectedUrl || FlashDocSelection.pageAddress(window),
       frameId: null
     });
   }
 
-  async quickSave() {
+  // Text kept from before the page changed its address, no longer marked.
+  forgetOldPage() {
+    if (!this.selectedText || this.selectedUrl === FlashDocSelection.pageAddress(window)) return;
+    if (!window.getSelection().toString().trim()) this.onSelectionCleared();
+  }
+
+  async save(type, { prefix = null, source = false, keepSelection = false } = {}) {
+    this.forgetOldPage();
     if (!this.selectedText) {
-      this.showToast('⚠️ No text selected', 'warning');
+      this.showToast(this.feedback.errorNoSelection, 'warning');
+      return;
+    }
+    if (type === 'saveas') this.showToast(this.feedback.chooseFolder, 'info');
+
+    let response;
+    try {
+      response = await this.safeSendMessage({ action: 'saveContent', selection: this.createSelectionPayload(), type, prefix, source });
+    } catch (error) {
+      // Either nothing was sent, or FlashDoc stopped before it could answer.
+      const unanswered = this.isUnansweredMessage(String(error?.message));
+      this.showToast(unanswered ? this.feedback.errorUnknown : this.feedback.errorUnavailable, 'warning');
       return;
     }
 
-    try {
-      const response = await this.safeSendMessage({
-        action: 'saveContent',
-        selection: this.createSelectionPayload(),
-        type: 'auto'
-      });
-
-      if (response && response.success) {
-        this.showToast(`✅ Saved: ${this.selectedText.substring(0, 30)}...`, 'success');
-        this.updateButtonStats();
-        this.addSaveAnimation();
-        this.selectedText = '';
-        this.updateFloatingButton(false);
-      } else {
-        this.showToast('❌ Save failed', 'error');
-      }
-    } catch (error) {
-      console.error('Save error:', error);
-      const ignorable = this.isIgnorableRuntimeError(error);
-      const message = ignorable ? '⚠️ Extension unavailable' : '❌ Save failed';
-      this.showToast(message, ignorable ? 'warning' : 'error');
+    if (!response?.success) {
+      // A reported failure is already on screen, with retry and copy.
+      if (!response?.reported) this.showToast(response?.error || this.feedback.errorUnknown, response?.state === 'cancelled' ? 'info' : 'error');
+      return;
+    }
+    this.showToast(response.message, 'success');
+    if (type.startsWith('copy-')) return;
+    this.updateButtonStats();
+    this.addSaveAnimation();
+    if (!keepSelection) {
+      this.selectedText = '';
+      this.updateFloatingButton(false);
     }
   }
+
+  quickSave() { return this.save('auto'); }
 
   // Save with specific type (for type override feature)
-  async quickSaveWithType(type) {
-    if (!this.selectedText) {
-      this.showToast('⚠️ No text selected', 'warning');
-      return;
-    }
+  quickSaveWithType(type) { return this.save(type || 'auto'); }
 
-    try {
-      const response = await this.safeSendMessage({
-        action: 'saveContent',
-        selection: this.createSelectionPayload(),
-        type: type || 'auto'
-      });
+  saveWithFormat(format) { return this.save(format === 'smart' ? 'auto' : format, { keepSelection: true }); }
 
-      if (response && response.success) {
-        this.showToast(`✅ Saved: ${this.selectedText.substring(0, 30)}...`, 'success');
-        this.updateButtonStats();
-        this.addSaveAnimation();
-        this.selectedText = '';
-        this.updateFloatingButton(false);
-      } else {
-        this.showToast('❌ Save failed', 'error');
-      }
-    } catch (error) {
-      console.error('Save error:', error);
-      const ignorable = this.isIgnorableRuntimeError(error);
-      const message = ignorable ? '⚠️ Extension unavailable' : '❌ Save failed';
-      this.showToast(message, ignorable ? 'warning' : 'error');
-    }
-  }
-
-  async saveWithFormat(format) {
-    const requiresSelection = format !== 'smart' && format !== 'saveas';
-    if (!this.selectedText && requiresSelection) {
-      this.showToast('⚠️ No text selected', 'warning');
-      return;
-    }
-
-    const content = this.selectedText || document.title + '\n' + window.location.href;
-    const html = this.selectedHtml || '';
-
-    try {
-      const response = await this.safeSendMessage({
-        action: 'saveContent',
-        selection: this.createSelectionPayload(content, html),
-        type: format === 'smart' ? 'auto' : format
-      });
-
-      if (response && response.success) {
-        const formatLabel = format === 'smart'
-          ? 'Auto'
-          : format === 'saveas'
-            ? 'Save As'
-            : format.toUpperCase();
-        const toastMessage = format === 'saveas'
-          ? '📁 Choose where to save your file'
-          : `✅ Saved as ${formatLabel}`;
-        this.showToast(toastMessage, 'success');
-        this.updateButtonStats();
-        this.addSaveAnimation();
-      }
-    } catch (error) {
-      console.error('Save error:', error);
-      const ignorable = this.isIgnorableRuntimeError(error);
-      const message = ignorable ? '⚠️ Extension unavailable' : '❌ Save failed';
-      this.showToast(message, ignorable ? 'warning' : 'error');
-    }
-  }
-
-  // Save with category shortcut (prefix + format)
-  async saveWithShortcut(categoryName, format) {
-    if (!this.selectedText) {
-      this.showToast('⚠️ No text selected', 'warning');
-      return;
-    }
-
-    try {
-      const response = await this.safeSendMessage({
-        action: 'saveContent',
-        selection: this.createSelectionPayload(),
-        type: format,
-        prefix: categoryName // Pass the category name as prefix
-      });
-
-      if (response && response.success) {
-        this.showToast(`✅ Saved as ${categoryName}_save.${format}`, 'success');
-        this.updateButtonStats();
-        this.addSaveAnimation();
-        this.selectedText = '';
-        this.updateFloatingButton(false);
-      }
-    } catch (error) {
-      console.error('Save error:', error);
-      const ignorable = this.isIgnorableRuntimeError(error);
-      const message = ignorable ? '⚠️ Extension unavailable' : '❌ Save failed';
-      this.showToast(message, ignorable ? 'warning' : 'error');
-    }
-  }
-
-  async savePageSource() {
-    const pageInfo = {
-      title: document.title,
-      url: window.location.href,
-      html: document.documentElement.outerHTML
-    };
-    
-    try {
-      const response = await this.safeSendMessage({
-        action: 'saveContent',
-        content: pageInfo.html,
-        type: 'html'
-      });
-      
-      if (response && response.success) {
-        this.showToast('✅ Page source saved', 'success');
-        this.updateButtonStats();
-      }
-    } catch (error) {
-      console.error('Save error:', error);
-      const ignorable = this.isIgnorableRuntimeError(error);
-      const message = ignorable ? '⚠️ Extension unavailable' : '❌ Failed to save page';
-      this.showToast(message, ignorable ? 'warning' : 'error');
-    }
+  // Save with category shortcut (prefix + format, with source if chosen so)
+  saveWithShortcut({ shortcutName, shortcutFormat, shortcutSource }) {
+    return this.save(shortcutFormat, { prefix: shortcutName, source: shortcutSource === 'true' });
   }
 
   // Visual Feedback
@@ -1206,18 +1110,21 @@ class FlashDocContent {
     
     const toast = document.createElement('div');
     toast.className = `flashdoc-toast flashdoc-toast-${type}`;
-    toast.textContent = message;
+    toast.setAttribute('role', type === 'error' || type === 'warning' ? 'alert' : 'status');
     
     document.body.appendChild(toast);
     
-    // Animate in
-    setTimeout(() => toast.classList.add('show'), 10);
+    // Animate in. Screen readers announce text that arrives in an existing region.
+    setTimeout(() => {
+      toast.textContent = message;
+      toast.classList.add('show');
+    }, 10);
     
     // Auto-hide
     setTimeout(() => {
       toast.classList.remove('show');
       setTimeout(() => toast.remove(), 300);
-    }, 3000);
+    }, type === 'error' || type === 'warning' ? 8000 : 3000);
   }
 
   addSaveAnimation() {
@@ -1240,10 +1147,10 @@ class FlashDocContent {
         if (this.selectedText) {
           this.quickSave();
         } else {
-          this.showToast('⚠️ Select text first', 'warning');
+          this.showToast('⚠️ ' + this.feedback.errorNoSelection, 'warning');
         }
       }
-    });
+    }, { signal: this.listeners.signal });
   }
 
   // Message Handler
@@ -1265,22 +1172,13 @@ class FlashDocContent {
           // Re-check privacy mode — the mode or patterns might have changed
           const privacyCheck = await this.checkPrivacyMode();
           if (privacyCheck.blocked && !this.privacyActivated) {
-            // Became blocked: tear down UI
-            if (this.floatingButton) {
-              this.floatingButton.remove();
-              this.floatingButton = null;
-            }
-            if (this.cornerBall) {
-              this.cornerBall.remove();
-              this.cornerBall = null;
-            }
-            this.privacyBlocked = true;
+            if (!this.privacyBlocked) this.stopOnPage();
             return;
           }
-
-          if (!privacyCheck.blocked && this.privacyBlocked && !this.privacyActivated) {
-            // Was blocked, now unblocked: activate
-            this.activateOnPage();
+          // An activation by the user counts until the page is allowed anyway.
+          if (!privacyCheck.blocked) this.privacyActivated = false;
+          if (this.privacyBlocked) {
+            this.startOnPage(privacyCheck.mode);
             return;
           }
 
@@ -1314,7 +1212,7 @@ class FlashDocContent {
                   e.stopPropagation();
                   if (btn.disabled) return;
                   if (btn.dataset.shortcut) {
-                    this.saveWithShortcut(btn.dataset.shortcutName, btn.dataset.shortcutFormat);
+                    this.saveWithShortcut(btn.dataset);
                   } else if (btn.dataset.format) {
                     this.saveWithFormat(btn.dataset.format);
                   }
@@ -1376,6 +1274,9 @@ class FlashDocContent {
         animation: flashdoc-pulse 2s ease-in-out infinite;
       }
       
+      /* "Select all" must not take our own texts along. */
+      [class^="flashdoc-"] { user-select: none; }
+
       /* Contextual Button */
       .flashdoc-contextual {
         position: fixed;
@@ -1544,6 +1445,44 @@ class FlashDocContent {
         box-shadow: 0 4px 10px rgba(0,0,0,0.2);
       }
 
+      .flashdoc-ctx-copy, .flashdoc-ctx-copy [role="group"] {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .flashdoc-ctx-copy [role="group"] {
+        display: contents;
+      }
+
+      .flashdoc-ctx-copy {
+        margin-top: 4px;
+        padding: 2px 4px 2px 8px;
+        width: max-content;
+        max-width: calc(100vw - 24px);
+        box-sizing: border-box;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        font-size: 13px;
+      }
+
+      .flashdoc-ctx-copy button {
+        min-height: 28px;
+        padding: 2px 8px;
+        border: none;
+        border-radius: 14px;
+        background: #e8f3ef;
+        color: #1E5C4A;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .flashdoc-ctx-copy button:hover {
+        background: #cfe6dc;
+      }
+
       .flashdoc-ctx-options button.slot-disabled {
         opacity: 0.4;
         cursor: not-allowed;
@@ -1602,8 +1541,27 @@ class FlashDocContent {
         pointer-events: none;
         transform: scale(0.8) translateY(10px);
         transition: all 0.3s;
+        max-height: calc(100vh - 110px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 4px;
+        scrollbar-width: thin;
       }
-      
+
+      .flashdoc-at-top .flashdoc-fab-menu {
+        top: 70px;
+        bottom: auto;
+      }
+
+      .flashdoc-at-left .flashdoc-fab-menu {
+        left: 0;
+        right: auto;
+      }
+
+      .flashdoc-fab-option {
+        flex-shrink: 0;
+      }
+
       .flashdoc-fab-menu.show {
         opacity: 1;
         pointer-events: auto;
@@ -1764,7 +1722,8 @@ class FlashDocContent {
         transition: all 0.2s;
       }
 
-      .flashdoc-corner-ball:hover .flashdoc-ball-pin {
+      .flashdoc-corner-ball:hover .flashdoc-ball-pin,
+      .flashdoc-ball-pin:focus-visible {
         opacity: 1;
         transform: scale(1);
       }
@@ -1779,11 +1738,19 @@ class FlashDocContent {
         box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.4), 0 4px 12px rgba(30, 92, 74, 0.4);
       }
 
-      /* Accessibility: Reduced Motion */
+      /* Accessibility: visible keyboard focus on light and dark pages */
+      .flashdoc-floating :focus-visible,
+      .flashdoc-contextual :focus-visible,
+      .flashdoc-corner-ball :focus-visible {
+        outline: 3px solid #FFD700 !important;
+        outline-offset: 1px !important;
+        box-shadow: 0 0 0 6px #0A1612 !important;
+      }
+
+      /* Accessibility: Reduced Motion (our elements only, not the page) */
       @media (prefers-reduced-motion: reduce) {
-        *,
-        *::before,
-        *::after {
+        [class*="flashdoc-"],
+        .flashdoc-ctx-options button {
           animation-duration: 0.01ms !important;
           animation-iteration-count: 1 !important;
           transition-duration: 0.01ms !important;
@@ -1809,6 +1776,12 @@ if (typeof globalThis !== 'undefined') {
 // Initialize FlashDoc when DOM APIs are available
 if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
   const flashDocContent = new FlashDocContent();
+  // Called by expand-selection.js after the user has accepted a larger selection.
+  FlashDocContent.onExpanded = (x, y) => {
+    if (!flashDocContent.listeners || flashDocContent.listeners.signal.aborted) return;
+    flashDocContent.readSelection();
+    flashDocContent.showContextualButton(x, y, flashDocContent.selectedText);
+  };
 
   // Page visibility listener for stats refresh
   document.addEventListener('visibilitychange', () => {

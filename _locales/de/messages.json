@@ -4,16 +4,127 @@
     "description": "Extension name (DE: FlashDoc - Sofort-Dokument-Ersteller)"
   },
   "extensionDescription": {
-    "message": "⚡ Select → Save → Done. Instant file creation from any text. PDF, Markdown, Code, YAML - all formats, zero friction.",
+    "message": "Markierten Text sofort als Datei speichern: Text, Markdown, Word, PDF, HTML, JSON und Code. Formaterkennung und alles lokal.",
     "description": "Extension description (DE)"
+  },
+  "exportContinued": {
+    "message": "(Fortsetzung)",
+    "description": "Marks a table cell in a PDF that began on the page before"
+  },
+  "exportMissingGlyphs": {
+    "message": "Zeichen ohne Schriftbild in diesem PDF: $1. Sie stehen als Unicode-Nummer im Text, zum Beispiel $2. Als Markdown gespeichert bleiben sie unverändert.",
+    "description": "Notice at the top of a PDF; $1 is a number, $2 an example such as [U+0928]"
+  },
+  "exportMergedCells": {
+    "message": "Verbundene Zellen (Zeilen × Spalten)",
+    "description": "Note below an exported table whose merged cells the format cannot show"
+  },
+  "feedback_saved": {
+    "message": "$1 gespeichert.",
+    "description": "Save feedback: saved"
+  },
+  "feedback_savedAs": {
+    "message": "Als $1 gespeichert.",
+    "description": "Save feedback: savedAs"
+  },
+  "feedback_accepted": {
+    "message": "Download gestartet. Chrome hat die fertige Datei noch nicht bestätigt.",
+    "description": "Save feedback: accepted"
+  },
+  "feedback_cancelled": {
+    "message": "Speichern abgebrochen. Es wurde keine Datei angelegt.",
+    "description": "Save feedback: cancelled"
+  },
+  "feedback_errorRender": {
+    "message": "Aus dieser Auswahl konnte keine Datei erstellt werden.",
+    "description": "Save feedback: errorRender"
+  },
+  "feedback_errorRejected": {
+    "message": "Chrome hat den Download nicht angenommen. Prüfe den Ordner in den FlashDoc-Einstellungen.",
+    "description": "Save feedback: errorRejected"
+  },
+  "feedback_errorInterrupted": {
+    "message": "Der Download wurde unterbrochen. Es wurde keine vollständige Datei gespeichert.",
+    "description": "Save feedback: errorInterrupted"
+  },
+  "feedback_errorFolder": {
+    "message": "Chrome konnte die Datei nicht schreiben. Prüfe, ob der Downloadordner vorhanden und beschreibbar ist.",
+    "description": "Save feedback: errorFolder"
+  },
+  "feedback_errorNoSpace": {
+    "message": "Für die Datei ist nicht genug Speicherplatz frei.",
+    "description": "Save feedback: errorNoSpace"
+  },
+  "feedback_errorBlocked": {
+    "message": "Chrome oder ein Schutzprogramm hat die Datei blockiert.",
+    "description": "Save feedback: errorBlocked"
+  },
+  "feedback_errorRestricted": {
+    "message": "FlashDoc konnte diese Seite nicht lesen. Chrome sperrt Erweiterungen auf manchen Seiten.",
+    "description": "Save feedback: errorRestricted"
+  },
+  "feedback_errorNoSelection": {
+    "message": "Markiere zuerst Text.",
+    "description": "Save feedback: errorNoSelection"
+  },
+  "feedback_errorNoTab": {
+    "message": "Kein aktiver Tab.",
+    "description": "Save feedback: errorNoTab"
+  },
+  "feedback_errorUnavailable": {
+    "message": "FlashDoc wurde aktualisiert oder ausgeschaltet. Lade diese Seite neu und versuche es noch einmal.",
+    "description": "Save feedback: errorUnavailable"
+  },
+  "feedback_errorUnknown": {
+    "message": "FlashDoc wurde beendet, bevor die Datei bestätigt war. Prüfe deine Downloads, bevor du es noch einmal versuchst.",
+    "description": "Save feedback: errorUnknown"
+  },
+  "feedback_chooseFolder": {
+    "message": "Wähle, wo die Datei gespeichert werden soll.",
+    "description": "Save feedback: chooseFolder"
+  },
+  "feedback_plainText": {
+    "message": "Die Formatierung war auf dieser Seite nicht lesbar, deshalb wurde nur der Text gespeichert.",
+    "description": "Save feedback: plainText"
+  },
+  "feedback_missingGlyphs": {
+    "message": "Nicht darstellbare Zeichen: $1. Siehe Hinweis im PDF.",
+    "description": "Save feedback: missingGlyphs"
+  },
+  "feedback_keep": {
+    "message": "Deine Auswahl bleibt hier verfügbar, bis du diese Meldung schließt oder den Tab verlässt.",
+    "description": "Save feedback: keep"
+  },
+  "feedback_retry": {
+    "message": "Erneut versuchen",
+    "description": "Save feedback: retry"
+  },
+  "feedback_copy": {
+    "message": "Als Text kopieren",
+    "description": "Save feedback: copy"
+  },
+  "feedback_close": {
+    "message": "Schließen",
+    "description": "Save feedback: close"
+  },
+  "feedback_copied": {
+    "message": "Als Text kopiert.",
+    "description": "Save feedback: copied"
+  },
+  "feedback_copyFailed": {
+    "message": "Das Kopieren wurde blockiert. Deine Auswahl ist hier weiter verfügbar.",
+    "description": "Save feedback: copyFailed"
+  },
+  "feedback_busy": {
+    "message": "Wird gespeichert …",
+    "description": "Save feedback: busy"
   },
   "popup_title": {
     "message": "FlashDoc",
     "description": "Popup title (DE)"
   },
   "popup_tagline": {
-    "message": "Select → Save → Done",
-    "description": "Tagline (DE)"
+    "message": "Markieren → Speichern → Fertig"
   },
   "popup_statusReady": {
     "message": "Bereit",
@@ -24,8 +135,7 @@
     "description": "Privacy banner title (DE)"
   },
   "popup_privacyBannerSubtitle": {
-    "message": "Klicken Sie hier, um FlashDoc auf dieser Seite zu aktivieren",
-    "description": "Privacy banner subtitle (DE)"
+    "message": "Klicke, um FlashDoc auf dieser Seite zu aktivieren"
   },
   "popup_activateBtn": {
     "message": "Aktivieren",
@@ -103,13 +213,51 @@
     "message": "Gerade eben",
     "description": "Just now (DE)"
   },
+  "popup_timeMinuteAgo": {
+    "message": "vor 1 Minute"
+  },
+  "popup_timeMinutesAgo": {
+    "message": "vor $MINUTES$ Minuten",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "popup_timeHourAgo": {
+    "message": "vor 1 Stunde"
+  },
+  "popup_timeHoursAgo": {
+    "message": "vor $HOURS$ Stunden",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "popup_timeDayAgo": {
+    "message": "vor 1 Tag"
+  },
+  "popup_timeDaysAgo": {
+    "message": "vor $DAYS$ Tagen",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
   "options_pageTitle": {
     "message": "FlashDoc Einstellungen",
     "description": "Options page title (DE)"
   },
   "options_subtitle": {
-    "message": "Passen Sie an, wie FlashDoc überall speichert.",
-    "description": "Options subtitle (DE)"
+    "message": "Lege fest, wie FlashDoc überall speichert."
+  },
+  "options_versionLabel": {
+    "message": "Version"
   },
   "options_storageSection": {
     "message": "Speicher",
@@ -124,8 +272,7 @@
     "description": "Folder path placeholder (DE)"
   },
   "options_folderPathHelp": {
-    "message": "Relativ zu Ihrem Download-Verzeichnis.",
-    "description": "Folder path help (DE)"
+    "message": "Relativ zu deinem Download-Verzeichnis."
   },
   "options_namingPatternLabel": {
     "message": "Namensmuster",
@@ -148,16 +295,17 @@
     "description": "Custom pattern (DE)"
   },
   "options_customPatternPlaceholder": {
-    "message": "datei_{datum}_{typ}",
-    "description": "Custom pattern placeholder (DE)"
+    "message": "datei_{date}_{type}"
+  },
+  "options_tokensHelp": {
+    "message": "Verfügbare Platzhalter: {date}, {time}, {type}, {title}, {localdate}, {localtime}. {date} und {time} sind UTC."
   },
   "options_livePreviewLabel": {
     "message": "Vorschau",
     "description": "Live preview (DE)"
   },
   "options_previewHelp": {
-    "message": "So wird Ihre nächste Datei benannt.",
-    "description": "Preview help (DE)"
+    "message": "So heißt deine nächste Datei (das Format hängt vom Inhalt ab)."
   },
   "options_organizeByTypeLabel": {
     "message": "Nach Format organisieren",
@@ -259,6 +407,12 @@
     "message": "Standardmodus",
     "description": "Privacy standard (DE)"
   },
+  "options_privacyNoteActive": {
+    "message": "FlashDoc startet auf keiner Seite von selbst. Aktiviere es über das Popup oder ein Tastenkürzel auf der Seite, die du brauchst."
+  },
+  "options_privacyNoteStandard": {
+    "message": "FlashDoc ist auf allen Seiten aktiv."
+  },
   "options_interfaceSection": {
     "message": "Oberfläche",
     "description": "Interface section (DE)"
@@ -300,12 +454,14 @@
     "description": "Context menu formats (DE)"
   },
   "options_contextMenuHelp": {
-    "message": "Wählen Sie, welche Formate im Kontextmenü erscheinen.",
-    "description": "Context menu help (DE)"
+    "message": "Wähle, welche Formate beim Rechtsklick auf markierten Text erscheinen."
   },
   "options_cornerBallSection": {
     "message": "Eckball",
     "description": "Corner ball (DE)"
+  },
+  "options_cornerBallHelp": {
+    "message": "Der FlashDoc-Ball erscheint in der Ecke und lässt sich zur Seite ziehen."
   },
   "options_cornerBallLabel": {
     "message": "Eckball anzeigen",
@@ -327,12 +483,15 @@
     "message": "Verfolgung & Empfehlungen",
     "description": "Tracking section (DE)"
   },
+  "options_trackingHelp": {
+    "message": "Zählt deine Speichervorgänge und schlägt dir passende Formate vor."
+  },
   "options_trackFormatUsageLabel": {
     "message": "Formatnutzung verfolgen",
     "description": "Track format (DE)"
   },
   "options_trackAccuracyLabel": {
-    "message": "Erkennungsgenauigkeit verfolgen",
+    "message": "Automatisch gewählte Formate zählen",
     "description": "Track accuracy (DE)"
   },
   "options_recommendationsLabel": {
@@ -366,6 +525,150 @@
   "options_loadError": {
     "message": "Einstellungen konnten nicht geladen werden.",
     "description": "Load error (DE)"
+  },
+  "contextMenu_autoLabel": {
+    "message": "Smart Auto-Erkennung",
+    "description": "Auto detect context menu (DE)"
+  },
+  "contextMenu_autoDesc": {
+    "message": "FlashDoc wählt das Format nach dem Inhalt",
+    "description": "Auto detect description (DE)"
+  },
+  "contextMenu_txtLabel": {
+    "message": "Klartext (.txt)",
+    "description": "TXT label (DE)"
+  },
+  "contextMenu_txtDesc": {
+    "message": "Einfache Notizen und Prosa",
+    "description": "TXT description (DE)"
+  },
+  "contextMenu_mdLabel": {
+    "message": "Markdown (.md)",
+    "description": "MD label (DE)"
+  },
+  "contextMenu_mdDesc": {
+    "message": "Leicht formatierte Dokumente",
+    "description": "MD description (DE)"
+  },
+  "contextMenu_docxLabel": {
+    "message": "Word (.docx)",
+    "description": "DOCX label (DE)"
+  },
+  "contextMenu_docxDesc": {
+    "message": "Microsoft Word-Dokumente",
+    "description": "DOCX description (DE)"
+  },
+  "contextMenu_jsonLabel": {
+    "message": "JSON-Daten (.json)",
+    "description": "JSON label (DE)"
+  },
+  "contextMenu_jsonDesc": {
+    "message": "Prüft und formatiert gültiges JSON",
+    "description": "JSON description (DE)"
+  },
+  "contextMenu_jsLabel": {
+    "message": "JavaScript (.js)",
+    "description": "JS label (DE)"
+  },
+  "contextMenu_jsDesc": {
+    "message": "Browser- und Node-Snippets",
+    "description": "JS description (DE)"
+  },
+  "contextMenu_tsLabel": {
+    "message": "TypeScript (.ts)",
+    "description": "TS label (DE)"
+  },
+  "contextMenu_tsDesc": {
+    "message": "Typisierte Code-Blöcke",
+    "description": "TS description (DE)"
+  },
+  "contextMenu_pyLabel": {
+    "message": "Python (.py)",
+    "description": "PY label (DE)"
+  },
+  "contextMenu_pyDesc": {
+    "message": "Skripte & Notebooks",
+    "description": "PY description (DE)"
+  },
+  "contextMenu_htmlLabel": {
+    "message": "HTML-Quelltext (.html)",
+    "description": "HTML label (DE)"
+  },
+  "contextMenu_htmlDesc": {
+    "message": "Speichert markierten Quelltext unverändert",
+    "description": "HTML description (DE)"
+  },
+  "contextMenu_cssLabel": {
+    "message": "CSS (.css)",
+    "description": "CSS label (DE)"
+  },
+  "contextMenu_cssDesc": {
+    "message": "Stylesheets",
+    "description": "CSS description (DE)"
+  },
+  "contextMenu_xmlLabel": {
+    "message": "XML (.xml)",
+    "description": "XML label (DE)"
+  },
+  "contextMenu_xmlDesc": {
+    "message": "Konfigurationen und Feeds",
+    "description": "XML description (DE)"
+  },
+  "contextMenu_sqlLabel": {
+    "message": "SQL (.sql)",
+    "description": "SQL label (DE)"
+  },
+  "contextMenu_sqlDesc": {
+    "message": "Datenbankabfragen",
+    "description": "SQL description (DE)"
+  },
+  "contextMenu_shLabel": {
+    "message": "Shell (.sh)",
+    "description": "SH label (DE)"
+  },
+  "contextMenu_shDesc": {
+    "message": "Bash- & Shell-Skripte",
+    "description": "SH description (DE)"
+  },
+  "contextMenu_yamlLabel": {
+    "message": "YAML (.yaml)",
+    "description": "YAML label (DE)"
+  },
+  "contextMenu_yamlDesc": {
+    "message": "Konfigurationen & Workflows",
+    "description": "YAML description (DE)"
+  },
+  "contextMenu_csvLabel": {
+    "message": "CSV (.csv)",
+    "description": "CSV label (DE)"
+  },
+  "contextMenu_csvDesc": {
+    "message": "Tabellen und Daten",
+    "description": "CSV description (DE)"
+  },
+  "contextMenu_pdfLabel": {
+    "message": "PDF (.pdf)",
+    "description": "PDF label (DE)"
+  },
+  "contextMenu_pdfDesc": {
+    "message": "Portierbare Dokumente",
+    "description": "PDF description (DE)"
+  },
+  "contextMenu_labelLabel": {
+    "message": "Etikett (89×28mm PDF)",
+    "description": "Label format (DE)"
+  },
+  "contextMenu_labelDesc": {
+    "message": "Druckfertige Etiketten",
+    "description": "Label description (DE)"
+  },
+  "contextMenu_saveasLabel": {
+    "message": "Speichern unter…",
+    "description": "Save as option (DE)"
+  },
+  "contextMenu_saveasDesc": {
+    "message": "Ordner & Dateiname jedes Mal auswählen",
+    "description": "Save as description (DE)"
   },
   "commands_smartDesc": {
     "message": "Intelligentes Speichern (automatische Formaterkennung)",
@@ -512,16 +815,14 @@
     "description": "Slots (DE)"
   },
   "slots_help": {
-    "message": "Konfigurieren Sie die 5 Aktions-Buttons, die bei Textauswahl erscheinen.",
-    "description": "Slots help (DE)"
+    "message": "Lege die 5 Buttons fest, die beim Markieren von Text erscheinen."
   },
   "slots_presetSection": {
     "message": "Slot-Presets",
     "description": "Presets (DE)"
   },
   "slots_presetHelp": {
-    "message": "Speichern Sie Slot-Konfigurationen als Presets.",
-    "description": "Presets help (DE)"
+    "message": "Speichere Slot-Belegungen als Presets und wechsle schnell zwischen ihnen."
   },
   "slots_activeIndicator": {
     "message": "Aktiv:",
@@ -608,8 +909,7 @@
     "description": "Shortcuts (DE)"
   },
   "shortcuts_help": {
-    "message": "Erstellen Sie Schnellspeicher-Kombinationen.",
-    "description": "Shortcuts help (DE)"
+    "message": "Erstelle Kombinationen zum schnellen Speichern. Beispiel: 'Design' + '.md' = speichert als 'Design_save.md'"
   },
   "shortcuts_namePlaceholder": {
     "message": "Prefix eingeben (z.B. Design)",
@@ -685,18 +985,20 @@
       }
     }
   },
+  "recommendations_mostUsedCount": {
+    "message": "Du hast $count$ Dateien in diesem Format gespeichert ($percentage$% von allen)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "percentage": {
+        "content": "$2"
+      }
+    }
+  },
   "recommendations_smartDetectionEnabled": {
     "message": "Intelligente Auto-Erkennung aktiviert",
     "description": "Smart detection (DE)"
-  },
-  "recommendations_detectionAccuracy": {
-    "message": "Erkennungsgenauigkeit: $percentage$%",
-    "description": "Accuracy (DE)",
-    "placeholders": {
-      "percentage": {
-        "content": "$1"
-      }
-    }
   },
   "recommendations_newFeatures": {
     "message": "Neue Formaterkennungs-Features",
@@ -709,6 +1011,14 @@
   "recommendations_tryNewFormats": {
     "message": "Neue Formate ausprobieren",
     "description": "Try new (DE)"
+  },
+  "recommendations_exploreFormats": {
+    "message": "Probiere diese neuen Formate aus: $formats$",
+    "placeholders": {
+      "formats": {
+        "content": "$1"
+      }
+    }
   },
   "recommendations_filesSaved": {
     "message": "$count$ Dateien gespeichert",
@@ -727,148 +1037,832 @@
     "message": "RTL-Support: Hebräisch und Arabisch werden unterstützt.",
     "description": "RTL notice (DE)"
   },
-  "contextMenu_autoLabel": {
-    "message": "Smart Auto-Erkennung",
-    "description": "Auto detect context menu (DE)"
+  "contextMenu_html_documentLabel": {
+    "message": "HTML-Dokument (.html)",
+    "description": "Format name: HTML reading document"
   },
-  "contextMenu_autoDesc": {
-    "message": "FlashDoc wählt das beste Format",
-    "description": "Auto detect description (DE)"
+  "contextMenu_html_documentDesc": {
+    "message": "Leseseite für den Browser",
+    "description": "Short explanation of that format"
   },
-  "contextMenu_txtLabel": {
-    "message": "Klartext (.txt)",
-    "description": "TXT label (DE)"
+  "exportContents": {
+    "message": "Inhalt",
+    "description": "HTML document: name of the contents list"
   },
-  "contextMenu_txtDesc": {
-    "message": "Einfache Notizen und Prosa",
-    "description": "TXT description (DE)"
+  "exportTable": {
+    "message": "Tabelle",
+    "description": "HTML document: spoken name of a table that can be scrolled"
   },
-  "contextMenu_mdLabel": {
-    "message": "Markdown (.md)",
-    "description": "MD label (DE)"
+  "exportDone": {
+    "message": "Erledigt",
+    "description": "HTML document: spoken state of a ticked task"
   },
-  "contextMenu_mdDesc": {
-    "message": "Leicht formatierte Dokumente",
-    "description": "MD description (DE)"
+  "exportOpen": {
+    "message": "Offen",
+    "description": "HTML document: spoken state of an open task"
   },
-  "contextMenu_docxLabel": {
-    "message": "Word (.docx)",
-    "description": "DOCX label (DE)"
+  "contextMenu_json_documentLabel": {
+    "message": "JSON-Dokument (.json)",
+    "description": "Format name: document as JSON"
   },
-  "contextMenu_docxDesc": {
-    "message": "Microsoft Word-Dokumente",
-    "description": "DOCX description (DE)"
+  "contextMenu_json_documentDesc": {
+    "message": "Markierter Inhalt als geordnete Bausteine",
+    "description": "Short explanation of that format"
   },
-  "contextMenu_jsonLabel": {
-    "message": "JSON (.json)",
-    "description": "JSON label (DE)"
+  "feedback_errorJson": {
+    "message": "Das ist kein gültiges JSON. Fehler in Zeile $LINE$, Spalte $COLUMN$ der Auswahl. Korrigiere die Stelle und markiere neu.",
+    "description": "Marked text is not valid JSON; the choices follow as buttons",
+    "placeholders": {
+      "line": {
+        "content": "$1",
+        "example": "3"
+      },
+      "column": {
+        "content": "$2",
+        "example": "14"
+      }
+    }
   },
-  "contextMenu_jsonDesc": {
-    "message": "APIs und strukturierte Daten",
-    "description": "JSON description (DE)"
+  "feedback_text": {
+    "message": "Als Text speichern",
+    "description": "Button: save the marked characters as a text file"
   },
-  "contextMenu_jsLabel": {
-    "message": "JavaScript (.js)",
-    "description": "JS label (DE)"
+  "feedback_document": {
+    "message": "Als JSON-Dokument speichern",
+    "description": "Button: save the selection as structured JSON document"
   },
-  "contextMenu_jsDesc": {
-    "message": "Browser- und Node-Snippets",
-    "description": "JS description (DE)"
+  "content_auto": {
+    "message": "Auto"
   },
-  "contextMenu_tsLabel": {
-    "message": "TypeScript (.ts)",
-    "description": "TS label (DE)"
+  "content_chooseFormat": {
+    "message": "Format ändern, jetzt $FORMAT$",
+    "placeholders": {
+      "format": {
+        "content": "$1",
+        "example": "MD"
+      }
+    }
   },
-  "contextMenu_tsDesc": {
-    "message": "Typisierte Code-Blöcke",
-    "description": "TS description (DE)"
+  "content_filesSaved": {
+    "message": "Gespeicherte Dateien: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
   },
-  "contextMenu_pyLabel": {
-    "message": "Python (.py)",
-    "description": "PY label (DE)"
+  "content_openMenu": {
+    "message": "FlashDoc-Menü öffnen"
   },
-  "contextMenu_pyDesc": {
-    "message": "Skripte & Notebooks",
-    "description": "PY description (DE)"
+  "content_pinPosition": {
+    "message": "Position fixieren"
   },
-  "contextMenu_htmlLabel": {
-    "message": "HTML (.html)",
-    "description": "HTML label (DE)"
+  "content_saveAsFormat": {
+    "message": "Als $FORMAT$ speichern",
+    "placeholders": {
+      "format": {
+        "content": "$1",
+        "example": "Markdown"
+      }
+    }
   },
-  "contextMenu_htmlDesc": {
-    "message": "Vorlagen und Snippets",
-    "description": "HTML description (DE)"
+  "content_saveCharacters": {
+    "message": "$COUNT$ Zeichen speichern",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "120"
+      }
+    }
   },
-  "contextMenu_cssLabel": {
-    "message": "CSS (.css)",
-    "description": "CSS label (DE)"
+  "content_slotEmpty": {
+    "message": "Nicht belegt"
   },
-  "contextMenu_cssDesc": {
-    "message": "Stylesheets",
-    "description": "CSS description (DE)"
+  "popup_activationFailed": {
+    "message": "Aktivieren fehlgeschlagen"
   },
-  "contextMenu_xmlLabel": {
-    "message": "XML (.xml)",
-    "description": "XML label (DE)"
+  "popup_privacyAlwaysOn": {
+    "message": "Immer an: FlashDoc ist auf allen Seiten pausiert"
   },
-  "contextMenu_xmlDesc": {
-    "message": "Konfigurationen und Feeds",
-    "description": "XML description (DE)"
+  "popup_privacySmartMatch": {
+    "message": "Passende Regel: $PATTERN$",
+    "placeholders": {
+      "pattern": {
+        "content": "$1",
+        "example": "*bank*"
+      }
+    }
   },
-  "contextMenu_sqlLabel": {
-    "message": "SQL (.sql)",
-    "description": "SQL label (DE)"
+  "popup_repeatingFormat": {
+    "message": "$FORMAT$ wird wiederholt …",
+    "placeholders": {
+      "format": {
+        "content": "$1",
+        "example": "PDF"
+      }
+    }
   },
-  "contextMenu_sqlDesc": {
-    "message": "Datenbankabfragen",
-    "description": "SQL description (DE)"
+  "popup_savedTime": {
+    "message": "Gespeichert: $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "5 minutes ago"
+      }
+    }
   },
-  "contextMenu_shLabel": {
-    "message": "Shell (.sh)",
-    "description": "SH label (DE)"
+  "options_resetDone": {
+    "message": "Alle Einstellungen zurückgesetzt."
   },
-  "contextMenu_shDesc": {
-    "message": "Bash- & Shell-Skripte",
-    "description": "SH description (DE)"
+  "options_privacyIntro": {
+    "message": "Lege fest, wann FlashDoc auf Webseiten läuft. Symbol und Popup der Erweiterung bleiben immer verfügbar."
   },
-  "contextMenu_yamlLabel": {
-    "message": "YAML (.yaml)",
-    "description": "YAML label (DE)"
+  "options_privacyModeName": {
+    "message": "Datenschutzmodus"
   },
-  "contextMenu_yamlDesc": {
-    "message": "Konfigurationen & Workflows",
-    "description": "YAML description (DE)"
+  "options_privacyOptionOff": {
+    "message": "Immer aus — FlashDoc läuft auf allen Seiten"
   },
-  "contextMenu_csvLabel": {
-    "message": "CSV (.csv)",
-    "description": "CSV label (DE)"
+  "options_privacyOptionOn": {
+    "message": "Immer an — FlashDoc läuft nur, wenn du es aktivierst"
   },
-  "contextMenu_csvDesc": {
-    "message": "Tabellen und Daten",
-    "description": "CSV description (DE)"
+  "options_privacyOptionSmart": {
+    "message": "Smart — nach URL-Mustern"
   },
-  "contextMenu_pdfLabel": {
-    "message": "PDF (.pdf)",
-    "description": "PDF label (DE)"
+  "options_privacyStatusOff": {
+    "message": "Datenschutzmodus: aus"
   },
-  "contextMenu_pdfDesc": {
-    "message": "Portierbare Dokumente",
-    "description": "PDF description (DE)"
+  "options_privacyStatusOn": {
+    "message": "Datenschutzmodus: immer an"
   },
-  "contextMenu_labelLabel": {
-    "message": "Etikett (89×28mm PDF)",
-    "description": "Label format (DE)"
+  "options_privacyStatusSmart": {
+    "message": "Datenschutzmodus: smart"
   },
-  "contextMenu_labelDesc": {
-    "message": "Druckfertige Etiketten",
-    "description": "Label description (DE)"
+  "options_privacyNoteSmart": {
+    "message": "Auf Seiten, die zu deinen URL-Mustern unten passen, startet FlashDoc nicht. Auf allen anderen Seiten arbeitet es wie gewohnt."
   },
-  "contextMenu_saveasLabel": {
-    "message": "Speichern unter…",
-    "description": "Save as option (DE)"
+  "options_patternsTitle": {
+    "message": "URL-Muster"
   },
-  "contextMenu_saveasDesc": {
-    "message": "Ordner & Dateiname jedes Mal auswählen",
-    "description": "Save as description (DE)"
+  "options_patternsHelp": {
+    "message": "Auf Seiten, die zu diesen Mustern passen, startet FlashDoc nicht von selbst. Nutze * als Platzhalter. Popup und Tastenkürzel funktionieren dort weiter."
+  },
+  "options_patternInputLabel": {
+    "message": "Neues URL-Muster"
+  },
+  "options_patternPlaceholder": {
+    "message": "z. B. *://banking.example.com/* oder *://*.internal.corp/*"
+  },
+  "options_patternQuickAdd": {
+    "message": "Schnell hinzufügen:"
+  },
+  "options_patternPresetBanking": {
+    "message": "Banking"
+  },
+  "options_patternsEmpty": {
+    "message": "Noch keine URL-Muster. Füge oben eines hinzu."
+  },
+  "options_patternCount": {
+    "message": "$USED$/$MAX$ Muster",
+    "placeholders": {
+      "used": {
+        "content": "$1",
+        "example": "3"
+      },
+      "max": {
+        "content": "$2",
+        "example": "20"
+      }
+    }
+  },
+  "options_patternDeleteLabel": {
+    "message": "Muster $PATTERN$ entfernen",
+    "placeholders": {
+      "pattern": {
+        "content": "$1",
+        "example": "*://mail.google.com/*"
+      }
+    }
+  },
+  "options_patternErrorEmpty": {
+    "message": "Gib ein URL-Muster ein."
+  },
+  "options_patternErrorTooLong": {
+    "message": "Das Muster ist zu lang. Maximal $MAX$ Zeichen.",
+    "placeholders": {
+      "max": {
+        "content": "$1",
+        "example": "200"
+      }
+    }
+  },
+  "options_patternErrorProtocol": {
+    "message": "Das Muster muss mit *://, https:// oder http:// beginnen."
+  },
+  "options_patternErrorHost": {
+    "message": "Das Muster braucht einen Hostnamen, zum Beispiel *://*.example.com/*."
+  },
+  "options_patternErrorTooBroad": {
+    "message": "Dieses Muster passt auf jede Seite. Grenze es weiter ein."
+  },
+  "options_patternMaxReached": {
+    "message": "Maximal $MAX$ Muster erlaubt.",
+    "placeholders": {
+      "max": {
+        "content": "$1",
+        "example": "20"
+      }
+    }
+  },
+  "options_patternDuplicate": {
+    "message": "Dieses Muster gibt es schon."
+  },
+  "options_patternAdded": {
+    "message": "Muster hinzugefügt: $PATTERN$",
+    "placeholders": {
+      "pattern": {
+        "content": "$1",
+        "example": "*://mail.google.com/*"
+      }
+    }
+  },
+  "options_patternRemoved": {
+    "message": "Muster entfernt: $PATTERN$",
+    "placeholders": {
+      "pattern": {
+        "content": "$1",
+        "example": "*://mail.google.com/*"
+      }
+    }
+  },
+  "options_patternTestTitle": {
+    "message": "URL prüfen"
+  },
+  "options_patternTestHelp": {
+    "message": "Prüfe, ob deine Muster eine URL blockieren."
+  },
+  "options_patternTestPlaceholder": {
+    "message": "z. B. https://banking.example.com/dashboard"
+  },
+  "options_patternTestBtn": {
+    "message": "Prüfen"
+  },
+  "options_patternResultBlocked": {
+    "message": "Blockiert"
+  },
+  "options_patternResultBlockedBy": {
+    "message": "passt zum Muster"
+  },
+  "options_patternResultAllowed": {
+    "message": "Erlaubt"
+  },
+  "options_patternResultNoMatch": {
+    "message": "kein Muster passt zu dieser URL."
+  },
+  "options_shortcutNameLabel": {
+    "message": "Prefix"
+  },
+  "options_shortcutFormatLabel": {
+    "message": "Format"
+  },
+  "options_shortcutDeleteLabel": {
+    "message": "Shortcut $NAME$ löschen",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Design_save.md"
+      }
+    }
+  },
+  "options_slotLabel": {
+    "message": "Slot $NUMBER$",
+    "placeholders": {
+      "number": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_slotEmpty": {
+    "message": "Leer"
+  },
+  "options_slotWarningShortcut": {
+    "message": "Dieser Slot ist leer, weil sein Shortcut gelöscht wurde."
+  },
+  "options_slotWarningFormat": {
+    "message": "Dieser Slot ist leer, weil sein Format nicht unterstützt wird."
+  },
+  "options_slotWarningInvalid": {
+    "message": "Dieser Slot ist leer, weil seine Einstellung nicht lesbar war."
+  },
+  "options_slotsSaved": {
+    "message": "Slots gespeichert."
+  },
+  "options_presetChooseFirst": {
+    "message": "Wähle zuerst ein Preset."
+  },
+  "options_presetActivated": {
+    "message": "Preset \"$NAME$\" aktiviert.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetDeactivated": {
+    "message": "Preset deaktiviert."
+  },
+  "options_presetNotFound": {
+    "message": "Preset nicht gefunden. Lade diese Seite neu."
+  },
+  "options_presetApplyError": {
+    "message": "Das Preset konnte nicht angewendet werden."
+  },
+  "options_presetSaveChoose": {
+    "message": "Wähle ein Preset zum Überschreiben oder erstelle ein neues."
+  },
+  "options_presetSaveConfirm": {
+    "message": "Aktuelle Slots in \"$NAME$\" speichern?",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetSaved": {
+    "message": "Preset \"$NAME$\" gespeichert.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetSaveError": {
+    "message": "Das Preset konnte nicht gespeichert werden."
+  },
+  "options_presetDeleteChoose": {
+    "message": "Wähle ein Preset zum Löschen."
+  },
+  "options_presetDeleteConfirm": {
+    "message": "Preset \"$NAME$\" löschen?",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetDeleted": {
+    "message": "Preset \"$NAME$\" gelöscht.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetDeleteError": {
+    "message": "Das Preset konnte nicht gelöscht werden."
+  },
+  "options_presetMaxReached": {
+    "message": "Maximal $MAX$ Presets erlaubt.",
+    "placeholders": {
+      "max": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "options_presetNamePrompt": {
+    "message": "Name des Presets:"
+  },
+  "options_presetDefaultName": {
+    "message": "Preset $NUMBER$",
+    "placeholders": {
+      "number": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_presetCreated": {
+    "message": "Preset \"$NAME$\" erstellt und aktiviert.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetCreateError": {
+    "message": "Das Preset konnte nicht erstellt werden."
+  },
+  "options_syncDone": {
+    "message": "Synchronisierung abgeschlossen."
+  },
+  "options_syncFailed": {
+    "message": "Synchronisierung fehlgeschlagen: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "options_exportDone": {
+    "message": "Einstellungen exportiert."
+  },
+  "options_exportFailed": {
+    "message": "Export fehlgeschlagen: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Storage unavailable"
+      }
+    }
+  },
+  "options_importDone": {
+    "message": "Importierte Einstellungen: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_importFailed": {
+    "message": "Import fehlgeschlagen: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "options_importInvalid": {
+    "message": "Import fehlgeschlagen: Das ist keine FlashDoc-Einstellungsdatei."
+  },
+  "options_settingActivePreset": {
+    "message": "Aktives Preset"
+  },
+  "options_settingStats": {
+    "message": "Statistik zu gespeicherten Dateien"
+  },
+  "options_settingFormatUsage": {
+    "message": "Formatnutzung"
+  },
+  "options_settingDetectionAccuracy": {
+    "message": "Anzahl automatisch gewählter Formate"
+  },
+  "options_settingLastSync": {
+    "message": "Zeitpunkt der letzten Synchronisierung"
+  },
+  "options_settingConflictLog": {
+    "message": "Protokoll der Sync-Konflikte"
+  },
+  "locale_code": {
+    "message": "de",
+    "description": "Language of this file, as HTML lang value"
+  },
+  "exportSource": {
+    "message": "Quelle",
+    "description": "Label in front of the source of an exported selection"
+  },
+  "menu_saveAs": {
+    "message": "Speichern als $FORMAT$",
+    "description": "Right-click menu entry; $FORMAT$ is a format such as Markdown (.md)",
+    "placeholders": {
+      "FORMAT": {
+        "content": "$1"
+      }
+    }
+  },
+  "feedback_sourceSkipped": {
+    "message": "Dieses Format hat keinen Platz für die Quelle. Sie fehlt deshalb in der Datei.",
+    "description": "Added to a success message when the format cannot hold the source"
+  },
+  "options_patternTitle": {
+    "message": "Datum, Uhrzeit und Titel",
+    "description": "File name pattern: local time and title"
+  },
+  "options_previewTitle": {
+    "message": "Beispieltitel",
+    "description": "Example title in the file name preview"
+  },
+  "options_sourceSection": {
+    "message": "Quelle",
+    "description": "Section heading: source of a selection"
+  },
+  "options_sourceIntro": {
+    "message": "FlashDoc kann festhalten, woher eine Auswahl stammt: Seitentitel, Adresse, Website und Zeitpunkt. Zugangsdaten, Parameter und Sprungmarken werden vorher aus der Adresse entfernt.",
+    "description": "What the source holds"
+  },
+  "options_sourcePolicyLabel": {
+    "message": "Quelle mitspeichern",
+    "description": "Label of the source setting"
+  },
+  "options_sourceNever": {
+    "message": "Nie",
+    "description": "Source setting: never"
+  },
+  "options_sourceExplicit": {
+    "message": "Nur wenn ich es auswähle",
+    "description": "Source setting: only for actions that ask for it"
+  },
+  "options_sourceAlways": {
+    "message": "Immer",
+    "description": "Source setting: always"
+  },
+  "options_sourceInCodeLabel": {
+    "message": "Quelle in Code-Dateien als Kommentar schreiben",
+    "description": "Setting: write the source into code files as a comment"
+  },
+  "options_sourceFormatsHelp": {
+    "message": "Dokumente und Textdateien erhalten einen eigenen Quellenblock. JSON-Daten, CSV und HTML-Quelltext werden ohne Quelle gespeichert.",
+    "description": "Which formats hold the source"
+  },
+  "options_shortcutSourceLabel": {
+    "message": "Mit Quelle",
+    "description": "Checkbox: this shortcut adds the source"
+  },
+  "options_presetCopied": {
+    "message": "Preset in die Zwischenablage kopiert.",
+    "description": "Status after copying a preset"
+  },
+  "options_presetCopyError": {
+    "message": "Kopieren fehlgeschlagen. Markiere den Text und kopiere ihn selbst.",
+    "description": "Status when copying failed"
+  },
+  "options_presetImportInvalid": {
+    "message": "Das ist kein FlashDoc-Preset.",
+    "description": "Status when the pasted preset cannot be read"
+  },
+  "options_presetImported": {
+    "message": "Preset \"$NAME$\" importiert.",
+    "description": "Status after importing a preset",
+    "placeholders": {
+      "NAME": {
+        "content": "$1"
+      }
+    }
+  },
+  "feedback_sourceOff": {
+    "message": "Die Quelle fehlt, weil sie in den Einstellungen ausgeschaltet ist.",
+    "description": "Added to a success message when the shortcut asks for the source but the setting is off"
+  },
+  "options_formatNeeded": {
+    "message": "Bitte mindestens ein Format auswählen. Es wurde nichts geändert.",
+    "description": "Error when no context menu format is ticked"
+  },
+  "options_presetSlotEmpty": {
+    "message": "Preset „$NAME$“ importiert. Button $NUMBER$ ist leer, weil es sein Kürzel hier nicht gibt.",
+    "description": "After importing a preset. $1 is the name, $2 the number of the slot",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "number": {
+        "content": "$2"
+      }
+    }
+  },
+  "shortcuts_sourceOff": {
+    "message": "Die Quelle bleibt aus, bis du sie in den Einstellungen erlaubst.",
+    "description": "Added after a shortcut with source was created while the source setting is off"
+  },
+  "menu_moreFormats": {
+    "message": "Weitere Formate"
+  },
+  "contextMenu_copy_mdLabel": {
+    "message": "Als Markdown kopieren"
+  },
+  "contextMenu_copy_mdDesc": {
+    "message": "In die Zwischenablage, ohne Datei. Gleicher Inhalt wie die Markdown-Datei."
+  },
+  "contextMenu_copy_txtLabel": {
+    "message": "Als reinen Text kopieren"
+  },
+  "contextMenu_copy_txtDesc": {
+    "message": "Ohne Formatzeichen. Absätze und Listennummern bleiben, Tabellenzellen sind durch Tabulatoren getrennt."
+  },
+  "contextMenu_copy_codeLabel": {
+    "message": "Als Codeblock kopieren"
+  },
+  "contextMenu_copy_codeDesc": {
+    "message": "Der markierte Text unverändert in einem Markdown-Codeblock, mit Einzügen und Leerzeilen."
+  },
+  "contextMenu_copy_sourceLabel": {
+    "message": "Als Markdown mit Quelle kopieren"
+  },
+  "contextMenu_copy_sourceDesc": {
+    "message": "Ergänzt Titel, Adresse und Zeitpunkt. Erscheint nur, wenn die Quelle unter „Quelle“ erlaubt ist."
+  },
+  "content_copy": {
+    "message": "Kopieren"
+  },
+  "content_copyText": {
+    "message": "Text"
+  },
+  "content_copyCode": {
+    "message": "Code"
+  },
+  "content_copySource": {
+    "message": "Mit Quelle"
+  },
+  "feedback_copiedToClipboard": {
+    "message": "In die Zwischenablage kopiert."
+  },
+  "feedback_sourceNotCopied": {
+    "message": "Ein Codeblock hat keinen Platz für die Quelle. Sie fehlt deshalb."
+  },
+  "feedback_errorCopy": {
+    "message": "Der Browser hat das Kopieren blockiert. Es wurde keine Datei gespeichert."
+  },
+  "feedback_copyNow": {
+    "message": "Jetzt kopieren"
+  },
+  "options_favoriteLabel": {
+    "message": "Favorit: erster Eintrag im Rechtsklick-Menü"
+  },
+  "options_favoriteHelp": {
+    "message": "Darunter stehen Markdown, Als Markdown kopieren und PDF, alles andere unter „Weitere Formate“. Die Reihenfolge ändert sich nie von selbst."
+  },
+  "contextMenu_expandLabel": {
+    "message": "Auswahl erweitern …"
+  },
+  "contextMenu_expandDesc": {
+    "message": "Zeile, Tabelle, Liste, Code oder Abschnitt, mit Vorschau. Es wird noch nichts gespeichert."
+  },
+  "expand_title": {
+    "message": "Auswahl erweitern"
+  },
+  "expand_selection": {
+    "message": "Markierter Text"
+  },
+  "expand_paragraph": {
+    "message": "Absatz"
+  },
+  "expand_item": {
+    "message": "Listenpunkt"
+  },
+  "expand_list": {
+    "message": "Ganze Liste"
+  },
+  "expand_row": {
+    "message": "Tabellenzeile"
+  },
+  "expand_table": {
+    "message": "Ganze Tabelle"
+  },
+  "expand_code": {
+    "message": "Codeblock"
+  },
+  "expand_quote": {
+    "message": "Zitat"
+  },
+  "expand_section": {
+    "message": "Abschnitt"
+  },
+  "expand_wider": {
+    "message": "Eine Ebene größer"
+  },
+  "expand_narrower": {
+    "message": "Eine Ebene kleiner"
+  },
+  "expand_accept": {
+    "message": "Auswahl übernehmen"
+  },
+  "expand_cancel": {
+    "message": "Abbrechen"
+  },
+  "expand_close": {
+    "message": "Schließen"
+  },
+  "expand_nothing": {
+    "message": "Um den markierten Text herum gibt es nichts, worauf sich die Auswahl erweitern lässt. Markiere zuerst Text auf der Seite."
+  },
+  "expand_changed": {
+    "message": "Die Seite hat sich geändert. Prüfe die neue Vorschau:"
+  },
+  "expand_gone": {
+    "message": "Die Seite hat sich geändert, der markierte Text ist nicht mehr da. Markiere ihn neu."
+  },
+  "expand_sectionNamed": {
+    "message": "Abschnitt „$TITLE$“",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "expand_size": {
+    "message": "$NAME$, $COUNT$ Zeichen",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "expand_tooLarge": {
+    "message": "$NAME$ ist mit $COUNT$ Zeichen zu groß. Möglich sind höchstens $LIMIT$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "limit": {
+        "content": "$3"
+      }
+    }
+  },
+  "contextMenu_copy_aiLabel": {
+    "message": "Für KI kopieren"
+  },
+  "contextMenu_copy_aiDesc": {
+    "message": "Der markierte Text, als Material zitiert, für ChatGPT, Claude und andere. Es wird nichts gesendet."
+  },
+  "contextMenu_ai_contextLabel": {
+    "message": "KI-Kontext mit Notiz …"
+  },
+  "contextMenu_ai_contextDesc": {
+    "message": "Notiz und Umgebung ergänzen, dann kopieren oder speichern. Es wird nichts gesendet."
+  },
+  "content_copyAi": {
+    "message": "KI"
+  },
+  "ai_title": {
+    "message": "Kontext für KI-Werkzeuge"
+  },
+  "ai_note": {
+    "message": "Deine Notiz (optional)"
+  },
+  "ai_around": {
+    "message": "Umgebung mit aufnehmen:"
+  },
+  "ai_none": {
+    "message": "Nur markierter Text"
+  },
+  "ai_source": {
+    "message": "Titel, Adresse und Zeitpunkt aufnehmen"
+  },
+  "ai_copy": {
+    "message": "Kopieren"
+  },
+  "ai_download": {
+    "message": "Als Datei speichern"
+  },
+  "ai_cancel": {
+    "message": "Abbrechen"
+  },
+  "ai_busy": {
+    "message": "Einen Moment …"
+  },
+  "ai_failed": {
+    "message": "Das hat nicht geklappt. Lade die Seite neu und versuche es noch einmal."
+  },
+  "ai_size": {
+    "message": "$COUNT$ Zeichen, etwa $TOKENS$ Token (Schätzung)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "tokens": {
+        "content": "$2"
+      }
+    }
+  },
+  "ai_tooLarge": {
+    "message": "$NAME$ ist mit $COUNT$ Zeichen zu groß. Höchstens $LIMIT$ lassen sich aufnehmen.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "limit": {
+        "content": "$3"
+      }
+    }
+  },
+  "recommendations_autoChosenDesc": {
+    "message": "Gezählt, sobald die Datei fertig war. Ob das Format das richtige war, wird nicht gemessen."
+  },
+  "recommendations_autoChosen": {
+    "message": "Format automatisch gewählt: $TOTAL$",
+    "placeholders": {
+      "total": {
+        "content": "$1"
+      }
+    }
   }
 }

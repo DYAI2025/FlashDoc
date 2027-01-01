@@ -7,6 +7,118 @@
     "message": "⚡ 选择 → 保存 → 完成。从任意文本即时创建文件。",
     "description": "Extension description (ZH)"
   },
+  "exportContinued": {
+    "message": "（续）",
+    "description": "Marks a table cell in a PDF that began on the page before"
+  },
+  "exportMissingGlyphs": {
+    "message": "此 PDF 中无法显示的字符：$1。它们以 Unicode 编号显示，例如 $2。如需原样保留，请将所选内容保存为 Markdown。",
+    "description": "Notice at the top of a PDF; $1 is a number, $2 an example such as [U+0928]"
+  },
+  "exportMergedCells": {
+    "message": "合并单元格（行 × 列）",
+    "description": "Note below an exported table whose merged cells the format cannot show"
+  },
+  "feedback_saved": {
+    "message": "已保存 $1。",
+    "description": "Save feedback: saved"
+  },
+  "feedback_savedAs": {
+    "message": "已保存为 $1。",
+    "description": "Save feedback: savedAs"
+  },
+  "feedback_accepted": {
+    "message": "下载已开始。Chrome 尚未确认文件已完成。",
+    "description": "Save feedback: accepted"
+  },
+  "feedback_cancelled": {
+    "message": "已取消保存，未创建文件。",
+    "description": "Save feedback: cancelled"
+  },
+  "feedback_errorRender": {
+    "message": "无法根据所选内容创建文件。",
+    "description": "Save feedback: errorRender"
+  },
+  "feedback_errorRejected": {
+    "message": "Chrome 未接受下载。请检查 FlashDoc 设置中的文件夹。",
+    "description": "Save feedback: errorRejected"
+  },
+  "feedback_errorInterrupted": {
+    "message": "下载已中断，未保存完整文件。",
+    "description": "Save feedback: errorInterrupted"
+  },
+  "feedback_errorFolder": {
+    "message": "Chrome 无法写入文件。请检查下载文件夹是否存在且可写。",
+    "description": "Save feedback: errorFolder"
+  },
+  "feedback_errorNoSpace": {
+    "message": "磁盘空间不足，无法保存文件。",
+    "description": "Save feedback: errorNoSpace"
+  },
+  "feedback_errorBlocked": {
+    "message": "Chrome 或安全软件阻止了该文件。",
+    "description": "Save feedback: errorBlocked"
+  },
+  "feedback_errorRestricted": {
+    "message": "FlashDoc 无法读取此页面。Chrome 在某些页面上禁用扩展程序。",
+    "description": "Save feedback: errorRestricted"
+  },
+  "feedback_errorNoSelection": {
+    "message": "请先选择文本。",
+    "description": "Save feedback: errorNoSelection"
+  },
+  "feedback_errorNoTab": {
+    "message": "没有活动标签页。",
+    "description": "Save feedback: errorNoTab"
+  },
+  "feedback_errorUnavailable": {
+    "message": "FlashDoc 已更新或被停用。请重新加载此页面后再试。",
+    "description": "Save feedback: errorUnavailable"
+  },
+  "feedback_errorUnknown": {
+    "message": "FlashDoc 在确认文件之前已停止。重试前请先检查下载内容。",
+    "description": "Save feedback: errorUnknown"
+  },
+  "feedback_chooseFolder": {
+    "message": "请选择文件的保存位置。",
+    "description": "Save feedback: chooseFolder"
+  },
+  "feedback_plainText": {
+    "message": "无法读取此页面的格式，因此仅保存了文本。",
+    "description": "Save feedback: plainText"
+  },
+  "feedback_missingGlyphs": {
+    "message": "无法显示的字符：$1。请查看 PDF 中的说明。",
+    "description": "Save feedback: missingGlyphs"
+  },
+  "feedback_keep": {
+    "message": "在您关闭此消息或离开该标签页之前，所选内容会保留在此处。",
+    "description": "Save feedback: keep"
+  },
+  "feedback_retry": {
+    "message": "重试",
+    "description": "Save feedback: retry"
+  },
+  "feedback_copy": {
+    "message": "复制为文本",
+    "description": "Save feedback: copy"
+  },
+  "feedback_close": {
+    "message": "关闭",
+    "description": "Save feedback: close"
+  },
+  "feedback_copied": {
+    "message": "已复制为文本。",
+    "description": "Save feedback: copied"
+  },
+  "feedback_copyFailed": {
+    "message": "复制被阻止。所选内容仍可在此处使用。",
+    "description": "Save feedback: copyFailed"
+  },
+  "feedback_busy": {
+    "message": "正在保存…",
+    "description": "Save feedback: busy"
+  },
   "popup_title": {
     "message": "FlashDoc",
     "description": "Popup title (ZH)"
@@ -22,6 +134,9 @@
   "popup_privacyBannerTitle": {
     "message": "隐私模式已启用",
     "description": "Privacy (ZH)"
+  },
+  "popup_privacyBannerSubtitle": {
+    "message": "点击即可在此页面上启用 FlashDoc"
   },
   "popup_activateBtn": {
     "message": "启用",
@@ -39,9 +154,33 @@
     "message": "上次保存",
     "description": "Last save (ZH)"
   },
+  "popup_syncTooltip": {
+    "message": "同步状态：设置会在各设备间同步"
+  },
+  "popup_syncSynced": {
+    "message": "已同步"
+  },
+  "popup_syncSyncing": {
+    "message": "正在同步..."
+  },
+  "popup_syncOffline": {
+    "message": "离线"
+  },
+  "popup_syncError": {
+    "message": "同步出错"
+  },
   "popup_quickSaveTitle": {
     "message": "快速保存",
     "description": "Quick save (ZH)"
+  },
+  "popup_lastActionTitle": {
+    "message": "上次操作"
+  },
+  "popup_noRecentFiles": {
+    "message": "暂无最近文件"
+  },
+  "popup_repeatAction": {
+    "message": "重复"
   },
   "popup_shortcutsTitle": {
     "message": "快捷键",
@@ -60,8 +199,47 @@
     "description": "Help (ZH)"
   },
   "popup_timeNever": {
-    "message": "从不",
+    "message": "从未",
     "description": "Never (ZH)"
+  },
+  "popup_timeJustNow": {
+    "message": "刚刚"
+  },
+  "popup_timeMinuteAgo": {
+    "message": "1 分钟前"
+  },
+  "popup_timeMinutesAgo": {
+    "message": "$MINUTES$ 分钟前",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "popup_timeHourAgo": {
+    "message": "1 小时前"
+  },
+  "popup_timeHoursAgo": {
+    "message": "$HOURS$ 小时前",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "popup_timeDayAgo": {
+    "message": "1 天前"
+  },
+  "popup_timeDaysAgo": {
+    "message": "$DAYS$ 天前",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
   },
   "options_pageTitle": {
     "message": "FlashDoc 设置",
@@ -70,6 +248,9 @@
   "options_subtitle": {
     "message": "自定义FlashDoc的保存行为。",
     "description": "Subtitle (ZH)"
+  },
+  "options_versionLabel": {
+    "message": "版本"
   },
   "options_storageSection": {
     "message": "存储",
@@ -82,6 +263,9 @@
   "options_folderPathPlaceholder": {
     "message": "FlashDocs/",
     "description": "Folder path (ZH)"
+  },
+  "options_folderPathHelp": {
+    "message": "相对于默认下载文件夹的路径。"
   },
   "options_namingPatternLabel": {
     "message": "命名模式",
@@ -99,9 +283,21 @@
     "message": "自定义",
     "description": "Custom (ZH)"
   },
+  "options_customPatternLabel": {
+    "message": "自定义文件名模板"
+  },
+  "options_customPatternPlaceholder": {
+    "message": "文件_{date}_{type}"
+  },
+  "options_tokensHelp": {
+    "message": "可用占位符：{date}、{time}、{type}、{title}、{localdate}、{localtime}。{date} 和 {time} 为 UTC 时间。"
+  },
   "options_livePreviewLabel": {
     "message": "实时预览",
     "description": "Preview (ZH)"
+  },
+  "options_previewHelp": {
+    "message": "下一个文件将这样命名（格式取决于内容类型）"
   },
   "options_organizeByTypeLabel": {
     "message": "按格式整理",
@@ -111,6 +307,45 @@
     "message": "应用",
     "description": "Apply (ZH)"
   },
+  "options_syncSection": {
+    "message": "同步与设备共享"
+  },
+  "options_syncSynced": {
+    "message": "已同步"
+  },
+  "options_syncSyncing": {
+    "message": "正在同步..."
+  },
+  "options_syncOffline": {
+    "message": "离线"
+  },
+  "options_syncNever": {
+    "message": "从未同步"
+  },
+  "options_syncNowBtn": {
+    "message": "立即同步"
+  },
+  "options_exportSyncBtn": {
+    "message": "导出"
+  },
+  "options_importSyncBtn": {
+    "message": "导入"
+  },
+  "options_privacyInfoTitle": {
+    "message": "哪些内容会同步？"
+  },
+  "options_privacySyncedTitle": {
+    "message": "在各设备间同步"
+  },
+  "options_privacySyncedDesc": {
+    "message": "以下设置会与您的其他设备同步："
+  },
+  "options_privacyLocalTitle": {
+    "message": "仅存储在本地"
+  },
+  "options_privacyLocalDesc": {
+    "message": "以下数据只保留在此设备上："
+  },
   "options_captureSection": {
     "message": "捕获",
     "description": "Capture (ZH)"
@@ -118,6 +353,15 @@
   "options_autoDetectLabel": {
     "message": "智能检测",
     "description": "Auto detect (ZH)"
+  },
+  "options_highlightLabel": {
+    "message": "在页面中突出显示检测到的类型"
+  },
+  "options_selectionThresholdLabel": {
+    "message": "最小选择长度"
+  },
+  "options_charactersLabel": {
+    "message": "个字符"
   },
   "options_privacySection": {
     "message": "隐私",
@@ -127,6 +371,21 @@
     "message": "隐私模式",
     "description": "Privacy mode (ZH)"
   },
+  "options_privacyHelp": {
+    "message": "启用后，只有在您点击扩展程序图标或使用键盘快捷键时，FlashDoc 才会启用。在您主动启用之前，不会在页面上运行任何脚本。"
+  },
+  "options_privacyActive": {
+    "message": "隐私模式已启用"
+  },
+  "options_privacyStandard": {
+    "message": "标准模式"
+  },
+  "options_privacyNoteActive": {
+    "message": "内容脚本不会自动运行。如需在某个页面上启用 FlashDoc，请使用扩展程序弹出窗口或键盘快捷键。"
+  },
+  "options_privacyNoteStandard": {
+    "message": "FlashDoc 已在所有页面上启用，选中文本即可使用。"
+  },
   "options_interfaceSection": {
     "message": "界面",
     "description": "Interface (ZH)"
@@ -135,9 +394,42 @@
     "message": "浮动按钮",
     "description": "Floating button (ZH)"
   },
+  "options_buttonPositionLabel": {
+    "message": "按钮位置"
+  },
+  "options_positionBottomRight": {
+    "message": "右下角"
+  },
+  "options_positionBottomLeft": {
+    "message": "左下角"
+  },
+  "options_positionTopRight": {
+    "message": "右上角"
+  },
+  "options_positionTopLeft": {
+    "message": "左上角"
+  },
+  "options_autoHideLabel": {
+    "message": "闲置时自动隐藏"
+  },
+  "options_contextMenuLabel": {
+    "message": "上下文菜单集成"
+  },
   "options_contextMenuSection": {
     "message": "上下文菜单格式",
     "description": "Context menu (ZH)"
+  },
+  "options_contextMenuHelp": {
+    "message": "选择右键点击所选文本时显示哪些格式。"
+  },
+  "options_cornerBallSection": {
+    "message": "角落悬浮球"
+  },
+  "options_cornerBallHelp": {
+    "message": "FlashDoc 悬浮球显示在页面角落，可以拖到一旁。"
+  },
+  "options_cornerBallLabel": {
+    "message": "显示角落悬浮球"
   },
   "options_feedbackSection": {
     "message": "反馈",
@@ -147,13 +439,37 @@
     "message": "显示通知",
     "description": "Notifications (ZH)"
   },
+  "options_soundLabel": {
+    "message": "播放确认提示音"
+  },
   "options_trackingSection": {
     "message": "追踪与推荐",
     "description": "Tracking (ZH)"
   },
+  "options_trackingHelp": {
+    "message": "统计您的保存操作，并根据使用习惯推荐格式"
+  },
+  "options_trackFormatUsageLabel": {
+    "message": "统计格式使用情况"
+  },
+  "options_trackAccuracyLabel": {
+    "message": "统计自动选择的格式"
+  },
+  "options_recommendationsLabel": {
+    "message": "显示格式推荐"
+  },
+  "options_recommendationsTitle": {
+    "message": "可用推荐"
+  },
+  "options_loadingRecommendations": {
+    "message": "正在加载推荐..."
+  },
   "options_resetDefaults": {
     "message": "全部重置",
     "description": "Reset (ZH)"
+  },
+  "options_resetConfirm": {
+    "message": "要将所有设置恢复为默认值吗？"
   },
   "options_savedSuccess": {
     "message": "已保存",
@@ -163,174 +479,15 @@
     "message": "保存失败",
     "description": "Save error (ZH)"
   },
-  "commands_smartDesc": {
-    "message": "智能保存",
-    "description": "Smart save (ZH)"
-  },
-  "commands_txtDesc": {
-    "message": "保存为 .txt",
-    "description": "Save as TXT (ZH)"
-  },
-  "commands_mdDesc": {
-    "message": "保存为 .md",
-    "description": "Save as MD (ZH)"
-  },
-  "commands_pdfDesc": {
-    "message": "保存为 PDF",
-    "description": "Save as PDF (ZH)"
-  },
-  "actions_smart": {
-    "message": "智能",
-    "description": "Smart (ZH)"
-  },
-  "actions_text": {
-    "message": "文本",
-    "description": "Text (ZH)"
-  },
-  "actions_markdown": {
-    "message": "Markdown",
-    "description": "Markdown (ZH)"
-  },
-  "actions_word": {
-    "message": "Word",
-    "description": "Word (ZH)"
-  },
-  "actions_pdfAction": {
-    "message": "PDF",
-    "description": "PDF (ZH)"
-  },
-  "actions_labelAction": {
-    "message": "标签",
-    "description": "Label (ZH)"
-  },
-  "actions_code": {
-    "message": "代码",
-    "description": "Code (ZH)"
-  },
-  "actions_data": {
-    "message": "数据",
-    "description": "Data (ZH)"
-  },
-  "status_preparing": {
-    "message": "准备保存...",
-    "description": "Preparing (ZH)"
-  },
-  "status_noActiveTab": {
-    "message": "没有活动标签页",
-    "description": "No tab (ZH)"
-  },
-  "status_selectText": {
-    "message": "请先选择文本",
-    "description": "Select text (ZH)"
-  },
-  "status_savedAs": {
-    "message": "已保存为",
-    "description": "Saved as (ZH)"
-  },
-  "status_activating": {
-    "message": "正在启用...",
-    "description": "Activating (ZH)"
-  },
-  "status_flashdocActivated": {
-    "message": "FlashDoc已启用！",
-    "description": "Activated (ZH)"
-  },
-  "slots_sectionTitle": {
-    "message": "按钮插槽",
-    "description": "Slots (ZH)"
-  },
-  "slots_presetSection": {
-    "message": "预设",
-    "description": "Presets (ZH)"
-  },
-  "slots_selectPreset": {
-    "message": "— 选择预设 —",
-    "description": "Select preset (ZH)"
-  },
-  "slots_applyPreset": {
-    "message": "应用",
-    "description": "Apply (ZH)"
-  },
-  "slots_newPreset": {
-    "message": "+ 新建",
-    "description": "New (ZH)"
-  },
-  "slots_savePreset": {
-    "message": "保存",
-    "description": "Save (ZH)"
-  },
-  "slots_deletePreset": {
-    "message": "删除",
-    "description": "Delete (ZH)"
-  },
-  "slots_exportPreset": {
-    "message": "导出",
-    "description": "Export (ZH)"
-  },
-  "slots_importPreset": {
-    "message": "导入",
-    "description": "Import (ZH)"
-  },
-  "slots_sharePreset": {
-    "message": "分享",
-    "description": "Share (ZH)"
-  },
-  "slots_cancelBtn": {
-    "message": "取消",
-    "description": "Cancel (ZH)"
-  },
-  "slots_confirmImport": {
-    "message": "导入",
-    "description": "Import (ZH)"
-  },
-  "slots_closeBtn": {
-    "message": "关闭",
-    "description": "Close (ZH)"
-  },
-  "slots_copyBtn": {
-    "message": "复制",
-    "description": "Copy (ZH)"
-  },
-  "shortcuts_sectionTitle": {
-    "message": "前缀快捷方式",
-    "description": "Shortcuts (ZH)"
-  },
-  "shortcuts_addBtn": {
-    "message": "添加",
-    "description": "Add (ZH)"
-  },
-  "shortcuts_deleteBtn": {
-    "message": "删除",
-    "description": "Delete (ZH)"
-  },
-  "recommendations_mostUsedFormat": {
-    "message": "最常用格式: $format$",
-    "description": "Most used (ZH)",
-    "placeholders": {
-      "format": {
-        "content": "$1"
-      }
-    }
-  },
-  "recommendations_detectionAccuracy": {
-    "message": "检测准确率: $percentage$%",
-    "description": "Accuracy (ZH)",
-    "placeholders": {
-      "percentage": {
-        "content": "$1"
-      }
-    }
-  },
-  "rtl_warning": {
-    "message": "RTL支持: 支持希伯来语和阿拉伯语。",
-    "description": "RTL notice (ZH)"
+  "options_loadError": {
+    "message": "无法加载已保存的设置。"
   },
   "contextMenu_autoLabel": {
     "message": "智能自动检测",
     "description": "Auto detect context menu (ZH)"
   },
   "contextMenu_autoDesc": {
-    "message": "让FlashDoc选择最佳格式",
+    "message": "FlashDoc 根据内容选择格式",
     "description": "Auto detect description (ZH)"
   },
   "contextMenu_txtLabel": {
@@ -358,11 +515,11 @@
     "description": "DOCX description (ZH)"
   },
   "contextMenu_jsonLabel": {
-    "message": "JSON (.json)",
+    "message": "JSON数据 (.json)",
     "description": "JSON label (ZH)"
   },
   "contextMenu_jsonDesc": {
-    "message": "API和结构化数据",
+    "message": "检查并格式化有效的JSON",
     "description": "JSON description (ZH)"
   },
   "contextMenu_jsLabel": {
@@ -390,11 +547,11 @@
     "description": "PY description (ZH)"
   },
   "contextMenu_htmlLabel": {
-    "message": "HTML (.html)",
+    "message": "HTML源代码 (.html)",
     "description": "HTML label (ZH)"
   },
   "contextMenu_htmlDesc": {
-    "message": "模板和代码片段",
+    "message": "原样保存所选源代码",
     "description": "HTML description (ZH)"
   },
   "contextMenu_cssLabel": {
@@ -468,5 +625,1144 @@
   "contextMenu_saveasDesc": {
     "message": "每次选择文件夹和文件名",
     "description": "Save as description (ZH)"
+  },
+  "commands_smartDesc": {
+    "message": "智能保存",
+    "description": "Smart save (ZH)"
+  },
+  "commands_txtDesc": {
+    "message": "保存为 .txt",
+    "description": "Save as TXT (ZH)"
+  },
+  "commands_mdDesc": {
+    "message": "保存为 .md",
+    "description": "Save as MD (ZH)"
+  },
+  "commands_pdfDesc": {
+    "message": "保存为 PDF",
+    "description": "Save as PDF (ZH)"
+  },
+  "actions_smart": {
+    "message": "智能",
+    "description": "Smart (ZH)"
+  },
+  "actions_smartDesc": {
+    "message": "自动检测"
+  },
+  "actions_text": {
+    "message": "文本",
+    "description": "Text (ZH)"
+  },
+  "actions_textDesc": {
+    "message": ".txt 文件"
+  },
+  "actions_markdown": {
+    "message": "Markdown",
+    "description": "Markdown (ZH)"
+  },
+  "actions_markdownDesc": {
+    "message": ".md 文件"
+  },
+  "actions_word": {
+    "message": "Word",
+    "description": "Word (ZH)"
+  },
+  "actions_wordDesc": {
+    "message": ".docx 文件"
+  },
+  "actions_pdfAction": {
+    "message": "PDF",
+    "description": "PDF (ZH)"
+  },
+  "actions_pdfActionDesc": {
+    "message": "文档"
+  },
+  "actions_labelAction": {
+    "message": "标签",
+    "description": "Label (ZH)"
+  },
+  "actions_labelDesc": {
+    "message": "89×28 mm"
+  },
+  "actions_code": {
+    "message": "代码",
+    "description": "Code (ZH)"
+  },
+  "actions_codeDesc": {
+    "message": "自动检测"
+  },
+  "actions_data": {
+    "message": "数据",
+    "description": "Data (ZH)"
+  },
+  "actions_dataDesc": {
+    "message": "CSV/JSON"
+  },
+  "status_preparing": {
+    "message": "准备保存...",
+    "description": "Preparing (ZH)"
+  },
+  "status_noActiveTab": {
+    "message": "没有活动标签页",
+    "description": "No tab (ZH)"
+  },
+  "status_cannotAccess": {
+    "message": "无法访问此页面。请换一个标签页再试。"
+  },
+  "status_selectText": {
+    "message": "请先选择文本",
+    "description": "Select text (ZH)"
+  },
+  "status_savingPageSource": {
+    "message": "正在保存网页源代码..."
+  },
+  "status_pageSourceSaved": {
+    "message": "网页源代码已保存"
+  },
+  "status_savedAs": {
+    "message": "已保存为",
+    "description": "Saved as (ZH)"
+  },
+  "status_activating": {
+    "message": "正在启用...",
+    "description": "Activating (ZH)"
+  },
+  "status_flashdocActivated": {
+    "message": "FlashDoc已启用！",
+    "description": "Activated (ZH)"
+  },
+  "status_activeStatus": {
+    "message": "已启用"
+  },
+  "status_retryStatus": {
+    "message": "重试"
+  },
+  "status_noActionToRepeat": {
+    "message": "没有可重复的操作"
+  },
+  "status_repeating": {
+    "message": "正在重复"
+  },
+  "status_repeatFailed": {
+    "message": "重复操作失败"
+  },
+  "status_serviceWorkerUnavailable": {
+    "message": "Service Worker 不可用。请重试。"
+  },
+  "slots_sectionTitle": {
+    "message": "按钮插槽",
+    "description": "Slots (ZH)"
+  },
+  "slots_help": {
+    "message": "设置选中文本时显示的 5 个操作按钮。"
+  },
+  "slots_presetSection": {
+    "message": "预设",
+    "description": "Presets (ZH)"
+  },
+  "slots_presetHelp": {
+    "message": "将插槽配置保存为预设，以便快速切换。"
+  },
+  "slots_activeIndicator": {
+    "message": "当前："
+  },
+  "slots_noneActive": {
+    "message": "无"
+  },
+  "slots_selectPreset": {
+    "message": "— 选择预设 —",
+    "description": "Select preset (ZH)"
+  },
+  "slots_applyPreset": {
+    "message": "应用",
+    "description": "Apply (ZH)"
+  },
+  "slots_newPreset": {
+    "message": "+ 新建",
+    "description": "New (ZH)"
+  },
+  "slots_savePreset": {
+    "message": "保存",
+    "description": "Save (ZH)"
+  },
+  "slots_deletePreset": {
+    "message": "删除",
+    "description": "Delete (ZH)"
+  },
+  "slots_exportPreset": {
+    "message": "导出",
+    "description": "Export (ZH)"
+  },
+  "slots_importPreset": {
+    "message": "导入",
+    "description": "Import (ZH)"
+  },
+  "slots_sharePreset": {
+    "message": "分享",
+    "description": "Share (ZH)"
+  },
+  "slots_presetCount": {
+    "message": "$used$/$max$ 个预设",
+    "placeholders": {
+      "used": {
+        "content": "$1"
+      },
+      "max": {
+        "content": "$2"
+      }
+    }
+  },
+  "slots_importTitle": {
+    "message": "导入预设"
+  },
+  "slots_importPlaceholder": {
+    "message": "在此处粘贴 FlashDoc 预设 JSON..."
+  },
+  "slots_cancelBtn": {
+    "message": "取消",
+    "description": "Cancel (ZH)"
+  },
+  "slots_confirmImport": {
+    "message": "导入",
+    "description": "Import (ZH)"
+  },
+  "slots_exportTitle": {
+    "message": "导出预设"
+  },
+  "slots_closeBtn": {
+    "message": "关闭",
+    "description": "Close (ZH)"
+  },
+  "slots_copyBtn": {
+    "message": "复制",
+    "description": "Copy (ZH)"
+  },
+  "shortcuts_sectionTitle": {
+    "message": "前缀快捷方式",
+    "description": "Shortcuts (ZH)"
+  },
+  "shortcuts_help": {
+    "message": "创建快速保存组合。例如：“Design”+“.md”= 保存为“Design_save.md”"
+  },
+  "shortcuts_namePlaceholder": {
+    "message": "输入前缀（例如 Design）"
+  },
+  "shortcuts_addBtn": {
+    "message": "添加",
+    "description": "Add (ZH)"
+  },
+  "shortcuts_emptyState": {
+    "message": "尚未创建快捷方式"
+  },
+  "shortcuts_shortcutCount": {
+    "message": "$used$/$max$ 个快捷方式",
+    "placeholders": {
+      "used": {
+        "content": "$1"
+      },
+      "max": {
+        "content": "$2"
+      }
+    }
+  },
+  "shortcuts_deleteBtn": {
+    "message": "删除",
+    "description": "Delete (ZH)"
+  },
+  "shortcuts_errorNoName": {
+    "message": "请输入前缀名称。"
+  },
+  "shortcuts_errorMaxReached": {
+    "message": "最多允许 $max$ 个快捷方式。",
+    "placeholders": {
+      "max": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcuts_errorDuplicate": {
+    "message": "此快捷方式已存在。"
+  },
+  "shortcuts_addedSuccess": {
+    "message": "已添加“$name$_save.$format$”",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "format": {
+        "content": "$2"
+      }
+    }
+  },
+  "shortcuts_deletedSuccess": {
+    "message": "快捷方式已删除。"
+  },
+  "recommendations_loading": {
+    "message": "正在加载推荐..."
+  },
+  "recommendations_mostUsedFormat": {
+    "message": "最常用格式: $format$",
+    "description": "Most used (ZH)",
+    "placeholders": {
+      "format": {
+        "content": "$1"
+      }
+    }
+  },
+  "recommendations_mostUsedCount": {
+    "message": "您已用此格式保存 $count$ 个文件（占总数的 $percentage$%）",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "percentage": {
+        "content": "$2"
+      }
+    }
+  },
+  "recommendations_smartDetectionEnabled": {
+    "message": "智能自动检测已启用"
+  },
+  "recommendations_newFeatures": {
+    "message": "新的格式检测功能"
+  },
+  "recommendations_newFeaturesDesc": {
+    "message": "现已支持 TypeScript、XML、SQL、Shell 脚本等格式！"
+  },
+  "recommendations_tryNewFormats": {
+    "message": "试试新格式"
+  },
+  "recommendations_exploreFormats": {
+    "message": "试试这些新增格式：$formats$",
+    "placeholders": {
+      "formats": {
+        "content": "$1"
+      }
+    }
+  },
+  "recommendations_filesSaved": {
+    "message": "已保存 $count$ 个文件",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "recommendations_keepSaving": {
+    "message": "继续使用 FlashDoc 保存文件，以获得更准确的推荐！"
+  },
+  "rtl_warning": {
+    "message": "RTL支持: 支持希伯来语和阿拉伯语。",
+    "description": "RTL notice (ZH)"
+  },
+  "contextMenu_html_documentLabel": {
+    "message": "HTML文档 (.html)",
+    "description": "Format name: HTML reading document"
+  },
+  "contextMenu_html_documentDesc": {
+    "message": "供浏览器阅读的页面",
+    "description": "Short explanation of that format"
+  },
+  "exportContents": {
+    "message": "目录",
+    "description": "HTML document: name of the contents list"
+  },
+  "exportTable": {
+    "message": "表格",
+    "description": "HTML document: spoken name of a table that can be scrolled"
+  },
+  "exportDone": {
+    "message": "已完成",
+    "description": "HTML document: spoken state of a ticked task"
+  },
+  "exportOpen": {
+    "message": "未完成",
+    "description": "HTML document: spoken state of an open task"
+  },
+  "contextMenu_json_documentLabel": {
+    "message": "JSON文档 (.json)",
+    "description": "Format name: document as JSON"
+  },
+  "contextMenu_json_documentDesc": {
+    "message": "将所选内容保存为结构化块",
+    "description": "Short explanation of that format"
+  },
+  "feedback_errorJson": {
+    "message": "这不是有效的JSON。问题位于所选内容的第$LINE$行第$COLUMN$列。请更正后重新选择。",
+    "description": "Marked text is not valid JSON; the choices follow as buttons",
+    "placeholders": {
+      "line": {
+        "content": "$1",
+        "example": "3"
+      },
+      "column": {
+        "content": "$2",
+        "example": "14"
+      }
+    }
+  },
+  "feedback_text": {
+    "message": "保存为文本",
+    "description": "Button: save the marked characters as a text file"
+  },
+  "feedback_document": {
+    "message": "保存为JSON文档",
+    "description": "Button: save the selection as structured JSON document"
+  },
+  "content_auto": {
+    "message": "自动"
+  },
+  "content_chooseFormat": {
+    "message": "更改格式，当前为 $FORMAT$",
+    "placeholders": {
+      "format": {
+        "content": "$1",
+        "example": "MD"
+      }
+    }
+  },
+  "content_filesSaved": {
+    "message": "已保存文件数：$COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "content_openMenu": {
+    "message": "打开 FlashDoc 菜单"
+  },
+  "content_pinPosition": {
+    "message": "固定位置"
+  },
+  "content_saveAsFormat": {
+    "message": "保存为 $FORMAT$",
+    "placeholders": {
+      "format": {
+        "content": "$1",
+        "example": "Markdown"
+      }
+    }
+  },
+  "content_saveCharacters": {
+    "message": "保存 $COUNT$ 个字符",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "120"
+      }
+    }
+  },
+  "content_slotEmpty": {
+    "message": "未设置"
+  },
+  "popup_activationFailed": {
+    "message": "启用失败"
+  },
+  "popup_privacyAlwaysOn": {
+    "message": "始终开启：FlashDoc 已在所有页面上暂停"
+  },
+  "popup_privacySmartMatch": {
+    "message": "匹配的模式：$PATTERN$",
+    "placeholders": {
+      "pattern": {
+        "content": "$1",
+        "example": "*bank*"
+      }
+    }
+  },
+  "popup_repeatingFormat": {
+    "message": "正在重复 $FORMAT$…",
+    "placeholders": {
+      "format": {
+        "content": "$1",
+        "example": "PDF"
+      }
+    }
+  },
+  "popup_savedTime": {
+    "message": "保存时间：$TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "5 minutes ago"
+      }
+    }
+  },
+  "options_resetDone": {
+    "message": "所有设置已重置。"
+  },
+  "options_privacyIntro": {
+    "message": "选择 FlashDoc 何时在网页上运行。扩展程序图标和弹出窗口始终可用。"
+  },
+  "options_privacyModeName": {
+    "message": "隐私模式"
+  },
+  "options_privacyOptionOff": {
+    "message": "始终关闭 — FlashDoc 在所有页面上运行"
+  },
+  "options_privacyOptionOn": {
+    "message": "始终开启 — 仅在您启用时才运行 FlashDoc"
+  },
+  "options_privacyOptionSmart": {
+    "message": "智能 — 根据 URL 模式决定"
+  },
+  "options_privacyStatusOff": {
+    "message": "隐私模式：关闭"
+  },
+  "options_privacyStatusOn": {
+    "message": "隐私模式：始终开启"
+  },
+  "options_privacyStatusSmart": {
+    "message": "隐私模式：智能"
+  },
+  "options_privacyNoteSmart": {
+    "message": "在与下方 URL 模式匹配的页面上，FlashDoc 不会启动。在其他所有页面上，它照常运行。"
+  },
+  "options_patternsTitle": {
+    "message": "URL 模式"
+  },
+  "options_patternsHelp": {
+    "message": "在与这些模式匹配的页面上，FlashDoc 不会自动启动。可使用 * 作为通配符。弹出窗口和键盘快捷键在这些页面上仍然可用。"
+  },
+  "options_patternInputLabel": {
+    "message": "新 URL 模式"
+  },
+  "options_patternPlaceholder": {
+    "message": "例如 *://banking.example.com/* 或 *://*.internal.corp/*"
+  },
+  "options_patternQuickAdd": {
+    "message": "快速添加："
+  },
+  "options_patternPresetBanking": {
+    "message": "网上银行"
+  },
+  "options_patternsEmpty": {
+    "message": "还没有 URL 模式。请在上方添加。"
+  },
+  "options_patternCount": {
+    "message": "$USED$/$MAX$ 个模式",
+    "placeholders": {
+      "used": {
+        "content": "$1",
+        "example": "3"
+      },
+      "max": {
+        "content": "$2",
+        "example": "20"
+      }
+    }
+  },
+  "options_patternDeleteLabel": {
+    "message": "移除模式 $PATTERN$",
+    "placeholders": {
+      "pattern": {
+        "content": "$1",
+        "example": "*://mail.google.com/*"
+      }
+    }
+  },
+  "options_patternErrorEmpty": {
+    "message": "请输入 URL 模式。"
+  },
+  "options_patternErrorTooLong": {
+    "message": "模式过长。最多 $MAX$ 个字符。",
+    "placeholders": {
+      "max": {
+        "content": "$1",
+        "example": "200"
+      }
+    }
+  },
+  "options_patternErrorProtocol": {
+    "message": "模式必须以 *://、https:// 或 http:// 开头。"
+  },
+  "options_patternErrorHost": {
+    "message": "模式需要包含主机名，例如 *://*.example.com/*。"
+  },
+  "options_patternErrorTooBroad": {
+    "message": "此模式会匹配所有页面。请缩小范围。"
+  },
+  "options_patternMaxReached": {
+    "message": "最多允许 $MAX$ 个模式。",
+    "placeholders": {
+      "max": {
+        "content": "$1",
+        "example": "20"
+      }
+    }
+  },
+  "options_patternDuplicate": {
+    "message": "此模式已存在。"
+  },
+  "options_patternAdded": {
+    "message": "已添加模式：$PATTERN$",
+    "placeholders": {
+      "pattern": {
+        "content": "$1",
+        "example": "*://mail.google.com/*"
+      }
+    }
+  },
+  "options_patternRemoved": {
+    "message": "已移除模式：$PATTERN$",
+    "placeholders": {
+      "pattern": {
+        "content": "$1",
+        "example": "*://mail.google.com/*"
+      }
+    }
+  },
+  "options_patternTestTitle": {
+    "message": "测试 URL"
+  },
+  "options_patternTestHelp": {
+    "message": "检查您的模式是否会阻止某个 URL。"
+  },
+  "options_patternTestPlaceholder": {
+    "message": "例如 https://banking.example.com/dashboard"
+  },
+  "options_patternTestBtn": {
+    "message": "测试"
+  },
+  "options_patternResultBlocked": {
+    "message": "已阻止"
+  },
+  "options_patternResultBlockedBy": {
+    "message": "匹配模式"
+  },
+  "options_patternResultAllowed": {
+    "message": "允许"
+  },
+  "options_patternResultNoMatch": {
+    "message": "没有模式与此 URL 匹配。"
+  },
+  "options_shortcutNameLabel": {
+    "message": "前缀"
+  },
+  "options_shortcutFormatLabel": {
+    "message": "格式"
+  },
+  "options_shortcutDeleteLabel": {
+    "message": "删除快捷方式 $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Design_save.md"
+      }
+    }
+  },
+  "options_slotLabel": {
+    "message": "插槽 $NUMBER$",
+    "placeholders": {
+      "number": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_slotEmpty": {
+    "message": "空"
+  },
+  "options_slotWarningShortcut": {
+    "message": "此插槽为空，因为对应的快捷方式已删除。"
+  },
+  "options_slotWarningFormat": {
+    "message": "此插槽为空，因为不支持其格式。"
+  },
+  "options_slotWarningInvalid": {
+    "message": "此插槽为空，因为无法读取其设置。"
+  },
+  "options_slotsSaved": {
+    "message": "插槽已保存。"
+  },
+  "options_presetChooseFirst": {
+    "message": "请先选择预设。"
+  },
+  "options_presetActivated": {
+    "message": "已启用预设“$NAME$”。",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetDeactivated": {
+    "message": "预设已停用。"
+  },
+  "options_presetNotFound": {
+    "message": "找不到预设。请重新加载此页面。"
+  },
+  "options_presetApplyError": {
+    "message": "无法应用预设。"
+  },
+  "options_presetSaveChoose": {
+    "message": "请选择要覆盖的预设，或新建一个预设。"
+  },
+  "options_presetSaveConfirm": {
+    "message": "要将当前插槽保存到“$NAME$”吗？",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetSaved": {
+    "message": "已保存预设“$NAME$”。",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetSaveError": {
+    "message": "无法保存预设。"
+  },
+  "options_presetDeleteChoose": {
+    "message": "请选择要删除的预设。"
+  },
+  "options_presetDeleteConfirm": {
+    "message": "要删除预设“$NAME$”吗？",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetDeleted": {
+    "message": "已删除预设“$NAME$”。",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetDeleteError": {
+    "message": "无法删除预设。"
+  },
+  "options_presetMaxReached": {
+    "message": "最多允许 $MAX$ 个预设。",
+    "placeholders": {
+      "max": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "options_presetNamePrompt": {
+    "message": "预设名称："
+  },
+  "options_presetDefaultName": {
+    "message": "预设 $NUMBER$",
+    "placeholders": {
+      "number": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_presetCreated": {
+    "message": "已创建并启用预设“$NAME$”。",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetCreateError": {
+    "message": "无法创建预设。"
+  },
+  "options_syncDone": {
+    "message": "同步完成。"
+  },
+  "options_syncFailed": {
+    "message": "同步失败：$ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "options_exportDone": {
+    "message": "设置已导出。"
+  },
+  "options_exportFailed": {
+    "message": "导出失败：$ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Storage unavailable"
+      }
+    }
+  },
+  "options_importDone": {
+    "message": "已导入设置：$COUNT$ 项",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_importFailed": {
+    "message": "导入失败：$ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "options_importInvalid": {
+    "message": "导入失败：这不是 FlashDoc 设置文件。"
+  },
+  "options_settingActivePreset": {
+    "message": "当前预设"
+  },
+  "options_settingStats": {
+    "message": "已保存文件的统计信息"
+  },
+  "options_settingFormatUsage": {
+    "message": "格式使用情况"
+  },
+  "options_settingDetectionAccuracy": {
+    "message": "自动选择格式的次数"
+  },
+  "options_settingLastSync": {
+    "message": "上次同步时间"
+  },
+  "options_settingConflictLog": {
+    "message": "同步冲突日志"
+  },
+  "locale_code": {
+    "message": "zh-CN",
+    "description": "Language of this file, as HTML lang value"
+  },
+  "exportSource": {
+    "message": "来源"
+  },
+  "menu_saveAs": {
+    "message": "保存为 $FORMAT$",
+    "placeholders": {
+      "FORMAT": {
+        "content": "$1"
+      }
+    }
+  },
+  "feedback_sourceSkipped": {
+    "message": "此格式无法存放来源信息，因此未包含来源。"
+  },
+  "options_patternTitle": {
+    "message": "日期、时间和标题"
+  },
+  "options_previewTitle": {
+    "message": "示例标题"
+  },
+  "options_sourceSection": {
+    "message": "来源"
+  },
+  "options_sourceIntro": {
+    "message": "FlashDoc 可以记录所选内容的来源：页面标题、地址、网站和时间。登录信息、参数和页内锚点会先从地址中移除。"
+  },
+  "options_sourcePolicyLabel": {
+    "message": "添加来源"
+  },
+  "options_sourceNever": {
+    "message": "从不"
+  },
+  "options_sourceExplicit": {
+    "message": "仅在我选择时"
+  },
+  "options_sourceAlways": {
+    "message": "始终"
+  },
+  "options_sourceInCodeLabel": {
+    "message": "将来源以注释形式写入代码文件"
+  },
+  "options_sourceFormatsHelp": {
+    "message": "文档和文本文件会包含单独的来源信息块。JSON 数据、CSV 和 HTML 源代码保存时不带来源。"
+  },
+  "options_shortcutSourceLabel": {
+    "message": "带来源"
+  },
+  "options_presetCopied": {
+    "message": "预设已复制到剪贴板。"
+  },
+  "options_presetCopyError": {
+    "message": "复制失败。请选中文本并手动复制。"
+  },
+  "options_presetImportInvalid": {
+    "message": "这不是 FlashDoc 预设。"
+  },
+  "options_presetImported": {
+    "message": "已导入预设“$NAME$”。",
+    "placeholders": {
+      "NAME": {
+        "content": "$1"
+      }
+    }
+  },
+  "feedback_sourceOff": {
+    "message": "由于设置中已关闭来源，因此未包含来源。",
+    "description": "Added to a success message when the shortcut asks for the source but the setting is off"
+  },
+  "options_formatNeeded": {
+    "message": "请至少选择一种格式。未做任何更改。",
+    "description": "Error when no context menu format is ticked"
+  },
+  "options_presetSlotEmpty": {
+    "message": "已导入预设“$NAME$”。按钮 $NUMBER$ 为空，因为此处不存在对应的快捷方式。",
+    "description": "After importing a preset. $1 is the name, $2 the number of the slot",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "number": {
+        "content": "$2"
+      }
+    }
+  },
+  "shortcuts_sourceOff": {
+    "message": "在设置中允许之前，不会添加来源。",
+    "description": "Added after a shortcut with source was created while the source setting is off"
+  },
+  "menu_moreFormats": {
+    "message": "更多格式"
+  },
+  "contextMenu_copy_mdLabel": {
+    "message": "复制为 Markdown"
+  },
+  "contextMenu_copy_mdDesc": {
+    "message": "复制到剪贴板，不生成文件。内容与 Markdown 文件相同。"
+  },
+  "contextMenu_copy_txtLabel": {
+    "message": "复制为纯文本"
+  },
+  "contextMenu_copy_txtDesc": {
+    "message": "不含格式标记。保留段落和列表编号，表格单元格以制表符分隔。"
+  },
+  "contextMenu_copy_codeLabel": {
+    "message": "复制为代码块"
+  },
+  "contextMenu_copy_codeDesc": {
+    "message": "将所选文本原样放入 Markdown 代码块，保留缩进和空行。"
+  },
+  "contextMenu_copy_sourceLabel": {
+    "message": "复制为带来源的 Markdown"
+  },
+  "contextMenu_copy_sourceDesc": {
+    "message": "添加标题、地址和时间。仅当在“来源”中允许时才显示。"
+  },
+  "content_copy": {
+    "message": "复制"
+  },
+  "content_copyText": {
+    "message": "文本"
+  },
+  "content_copyCode": {
+    "message": "代码"
+  },
+  "content_copySource": {
+    "message": "带来源"
+  },
+  "feedback_copiedToClipboard": {
+    "message": "已复制到剪贴板。"
+  },
+  "feedback_sourceNotCopied": {
+    "message": "代码块无法存放来源信息，因此未包含来源。"
+  },
+  "feedback_errorCopy": {
+    "message": "浏览器阻止了复制。未保存任何文件。"
+  },
+  "feedback_copyNow": {
+    "message": "立即复制"
+  },
+  "options_favoriteLabel": {
+    "message": "收藏：右键菜单的第一项"
+  },
+  "options_favoriteHelp": {
+    "message": "其下依次为 Markdown、复制为 Markdown 和 PDF，其余在“更多格式”中。顺序不会自行改变。"
+  },
+  "contextMenu_expandLabel": {
+    "message": "扩大选区…"
+  },
+  "contextMenu_expandDesc": {
+    "message": "行、表格、列表、代码或章节，带预览。此时不会保存。"
+  },
+  "expand_title": {
+    "message": "扩大选区"
+  },
+  "expand_selection": {
+    "message": "所选文本"
+  },
+  "expand_paragraph": {
+    "message": "段落"
+  },
+  "expand_item": {
+    "message": "列表项"
+  },
+  "expand_list": {
+    "message": "整个列表"
+  },
+  "expand_row": {
+    "message": "表格行"
+  },
+  "expand_table": {
+    "message": "整个表格"
+  },
+  "expand_code": {
+    "message": "代码块"
+  },
+  "expand_quote": {
+    "message": "引用"
+  },
+  "expand_section": {
+    "message": "章节"
+  },
+  "expand_wider": {
+    "message": "扩大一级"
+  },
+  "expand_narrower": {
+    "message": "缩小一级"
+  },
+  "expand_accept": {
+    "message": "使用此选区"
+  },
+  "expand_cancel": {
+    "message": "取消"
+  },
+  "expand_close": {
+    "message": "关闭"
+  },
+  "expand_nothing": {
+    "message": "所选文本周围没有可扩大的范围。请先在页面上选择文本。"
+  },
+  "expand_changed": {
+    "message": "页面已更改。请查看新的预览："
+  },
+  "expand_gone": {
+    "message": "页面已更改，所选文本已不存在。请重新选择。"
+  },
+  "expand_sectionNamed": {
+    "message": "章节“$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "expand_size": {
+    "message": "$NAME$，$COUNT$ 个字符",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "expand_tooLarge": {
+    "message": "$NAME$ 过大，共 $COUNT$ 个字符，最多 $LIMIT$ 个。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "limit": {
+        "content": "$3"
+      }
+    }
+  },
+  "contextMenu_copy_aiLabel": {
+    "message": "复制给 AI"
+  },
+  "contextMenu_copy_aiDesc": {
+    "message": "将所选文本作为资料引用，供 ChatGPT、Claude 等使用。不会发送任何内容。"
+  },
+  "contextMenu_ai_contextLabel": {
+    "message": "带备注的 AI 上下文…"
+  },
+  "contextMenu_ai_contextDesc": {
+    "message": "添加备注和周围文本，然后复制或保存。不会发送任何内容。"
+  },
+  "content_copyAi": {
+    "message": "AI"
+  },
+  "ai_title": {
+    "message": "用于 AI 工具的上下文"
+  },
+  "ai_note": {
+    "message": "你的备注（可选）"
+  },
+  "ai_around": {
+    "message": "同时包含周围文本："
+  },
+  "ai_none": {
+    "message": "仅所选文本"
+  },
+  "ai_source": {
+    "message": "包含标题、网址和时间"
+  },
+  "ai_copy": {
+    "message": "复制"
+  },
+  "ai_download": {
+    "message": "保存为文件"
+  },
+  "ai_cancel": {
+    "message": "取消"
+  },
+  "ai_busy": {
+    "message": "请稍候…"
+  },
+  "ai_failed": {
+    "message": "操作未成功。请重新加载页面后重试。"
+  },
+  "ai_size": {
+    "message": "$COUNT$ 个字符，约 $TOKENS$ 个 token（估算）",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "tokens": {
+        "content": "$2"
+      }
+    }
+  },
+  "ai_tooLarge": {
+    "message": "$NAME$ 过大，共 $COUNT$ 个字符，最多可添加 $LIMIT$ 个。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "limit": {
+        "content": "$3"
+      }
+    }
+  },
+  "recommendations_autoChosenDesc": {
+    "message": "文件完成时计数。不衡量所选格式是否合适。"
+  },
+  "recommendations_autoChosen": {
+    "message": "自动选择格式：$TOTAL$",
+    "placeholders": {
+      "total": {
+        "content": "$1"
+      }
+    }
   }
 }

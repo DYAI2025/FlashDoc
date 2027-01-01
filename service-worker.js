@@ -5,6 +5,15 @@
 importScripts('./lib/jspdf.umd.min.js');
 importScripts('./lib/docx.umd.min.js');
 importScripts('./selection-payload.js');
+importScripts('./export/document-model.js');
+importScripts('./export/render-markdown.js');
+importScripts('./export/render-text.js');
+importScripts('./export/render-ai-context.js');
+importScripts('./export/render-pdf.js');
+importScripts('./export/render-html.js');
+importScripts('./export/json.js');
+importScripts('./export/source.js');
+importScripts('./file-name.js');
 
 // Shared detection helpers (also used in content script and tests)
 try {
@@ -575,328 +584,8 @@ const DocxRenderer = (function() {
 })();
 
 // ============================================================================
-// BATCH 3: PDF Renderer Layer
-// FIX for Bug #4: Korrekte Ordered-List Nummerierung
-// FIX for Bug #7: Context-basierte Counter (separate per list)
-// ============================================================================
-
-/**
- * PdfListContext - Manages list counters for PDF rendering
- * FIX for Bug #4: PDF zeigt "1. 2. 3." statt "•."
- * FIX for Bug #7: Zweite <ol> startet bei 1 (nicht fortlaufend)
- */
-const PdfListContext = (function() {
-  let counters = {};      // Counter per level: {'ordered-0': 1, 'ordered-1': 1, ...}
-  let lastListType = null;
-  let lastListLevel = -1;
-  let inListContext = false;
-
-  /**
-   * Reset all counters (call at start of new document)
-   */
-  function reset() {
-    counters = {};
-    lastListType = null;
-    lastListLevel = -1;
-    inListContext = false;
-  }
-
-  /**
-   * Get prefix for a block (bullet or number)
-   * @param {Object} block - Block with type, listType, listLevel, listIndex
-   * @returns {string|null} - Prefix like "• " or "1. " or null for non-list
-   */
-  function getPrefix(block) {
-    // Non-list block exits list context
-    if (block.type !== 'list-item') {
-      if (inListContext) {
-        reset();
-      }
-      return null;
-    }
-
-    inListContext = true;
-    const level = block.listLevel || 0;
-    const type = block.listType || 'bullet';
-    const key = `${type}-${level}`;
-
-    // Detect NEW list (different type at same level, or first item at level 0)
-    const isNewList = 
-      (block.listIndex === 0 && level === 0) ||
-      (type !== lastListType && level === 0);
-
-    if (isNewList) {
-      // Reset counters for new list
-      counters = {};
-    }
-
-    // Ordered list: increment and return number
-    if (type === 'ordered') {
-      counters[key] = (counters[key] || 0) + 1;
-      lastListType = type;
-      lastListLevel = level;
-      return `${counters[key]}. `;
-    }
-
-    // Bullet list: return appropriate bullet for level
-    // Use WinAnsiEncoding-safe characters for PDF compatibility
-    const bullets = ['\u2022', '-', '*'];  // • (WinAnsi), -, *
-    const bulletIndex = Math.min(level, bullets.length - 1);
-    lastListType = type;
-    lastListLevel = level;
-    return `${bullets[bulletIndex]} `;
-  }
-
-  return { getPrefix, reset };
-})();
-
-/**
- * PdfRenderer - Renders formatted runs to jsPDF
- * FIX for Bug #1: Bold/Italic korrekt in PDF
- */
-const PdfRenderer = (function() {
-  /**
-   * Render a single text run with formatting
-   * @param {Object} doc - jsPDF instance
-   * @param {Object} run - {text, bold, italic, underline, code}
-   * @param {number} x - X position in mm
-   * @param {number} y - Y position in mm
-   * @param {number} fontSize - Font size in pt
-   * @returns {number} - New X position after text
-   */
-  function renderRun(doc, run, x, y, fontSize) {
-    if (!run.text) return x;
-
-    // Determine font style based on formatting
-    let fontStyle = 'normal';
-    if (run.bold && run.italic) {
-      fontStyle = 'bolditalic';
-    } else if (run.bold) {
-      fontStyle = 'bold';
-    } else if (run.italic) {
-      fontStyle = 'italic';
-    }
-
-    // Set font (use monospace for code)
-    const fontFamily = run.code ? 'courier' : 'helvetica';
-    doc.setFont(fontFamily, fontStyle);
-    doc.setFontSize(fontSize);
-    
-    // Render text
-    doc.text(run.text, x, y);
-    
-    // Return new X position
-    const textWidth = doc.getTextWidth(run.text);
-    return x + textWidth;
-  }
-
-  /**
-   * Render all runs in a block, handling word wrap
-   * @param {Object} doc - jsPDF instance
-   * @param {Array} runs - Array of run objects
-   * @param {number} startX - Starting X position
-   * @param {number} y - Y position
-   * @param {number} fontSize - Font size
-   * @param {number} maxWidth - Maximum width for wrapping
-   * @returns {number} - Final X position
-   */
-  function renderRuns(doc, runs, startX, y, fontSize, maxWidth) {
-    let x = startX;
-    
-    for (const run of runs) {
-      x = renderRun(doc, run, x, y, fontSize);
-    }
-    
-    return x;
-  }
-
-  return { renderRun, renderRuns };
-})();
-
-/**
- * sanitizeTextForPdf - Replaces Unicode characters unsupported by jsPDF's
- * built-in fonts (WinAnsiEncoding) with ASCII/Latin-1 fallbacks.
- * Prevents blank glyphs in Acrobat Reader and other PDF viewers.
- * @param {string} text - Input text potentially containing unsupported chars
- * @returns {string} - Text with unsupported chars replaced by safe alternatives
- */
-function sanitizeTextForPdf(text) {
-  if (!text) return text;
-
-  // Map of unsupported Unicode → safe ASCII/Latin-1 replacements
-  const replacements = {
-    // Box-drawing characters → ASCII alternatives
-    '\u2500': '-',  // ─ horizontal line
-    '\u2501': '=',  // ━ heavy horizontal
-    '\u2502': '|',  // │ vertical line
-    '\u2503': '|',  // ┃ heavy vertical
-    '\u250C': '+',  // ┌ top-left corner
-    '\u250D': '+',  // ┍
-    '\u250E': '+',  // ┎
-    '\u250F': '+',  // ┏
-    '\u2510': '+',  // ┐ top-right corner
-    '\u2514': '+',  // └ bottom-left corner
-    '\u2518': '+',  // ┘ bottom-right corner
-    '\u251C': '+',  // ├ left tee
-    '\u2524': '+',  // ┤ right tee
-    '\u252C': '+',  // ┬ top tee
-    '\u2534': '+',  // ┴ bottom tee
-    '\u253C': '+',  // ┼ cross
-    '\u2550': '=',  // ═ double horizontal
-    '\u2551': '|',  // ║ double vertical
-    '\u2552': '+',  // ╒
-    '\u2553': '+',  // ╓
-    '\u2554': '+',  // ╔
-    '\u2555': '+',  // ╕
-    '\u2556': '+',  // ╖
-    '\u2557': '+',  // ╗
-    '\u2558': '+',  // ╘
-    '\u2559': '+',  // ╙
-    '\u255A': '+',  // ╚
-    '\u255B': '+',  // ╛
-    '\u255C': '+',  // ╜
-    '\u255D': '+',  // ╝
-    '\u255E': '+',  // ╞
-    '\u255F': '+',  // ╟
-    '\u2560': '+',  // ╠
-    '\u2561': '+',  // ╡
-    '\u2562': '+',  // ╢
-    '\u2563': '+',  // ╣
-    '\u2564': '+',  // ╤
-    '\u2565': '+',  // ╥
-    '\u2566': '+',  // ╦
-    '\u2567': '+',  // ╧
-    '\u2568': '+',  // ╨
-    '\u2569': '+',  // ╩
-    '\u256A': '+',  // ╪
-    '\u256B': '+',  // ╫
-    '\u256C': '+',  // ╬
-
-    // Arrows → ASCII alternatives
-    '\u2190': '<-',  // ← leftwards arrow
-    '\u2191': '^',   // ↑ upwards arrow
-    '\u2192': '->',  // → rightwards arrow
-    '\u2193': 'v',   // ↓ downwards arrow
-    '\u2194': '<->', // ↔ left right arrow
-    '\u21D0': '<=',  // ⇐ leftwards double arrow
-    '\u21D2': '=>',  // ⇒ rightwards double arrow
-    '\u21D4': '<=>', // ⇔ left right double arrow
-
-    // Mathematical operators not in WinAnsi
-    '\u2260': '!=',  // ≠ not equal to
-    '\u2264': '<=',  // ≤ less than or equal
-    '\u2265': '>=',  // ≥ greater than or equal
-    '\u2248': '~=',  // ≈ almost equal
-    '\u221E': 'inf', // ∞ infinity
-    '\u2211': 'Sum', // ∑ summation
-    '\u220F': 'Prod',// ∏ product
-    '\u221A': 'sqrt',// √ square root
-    '\u2202': 'd',   // ∂ partial differential
-    '\u222B': 'int', // ∫ integral
-    '\u2227': '^',   // ∧ logical and
-    '\u2228': 'v',   // ∨ logical or
-    '\u2229': 'n',   // ∩ intersection
-    '\u222A': 'u',   // ∪ union
-
-    // Greek letters (common, not in WinAnsi)
-    '\u0391': 'A',   // Α Alpha
-    '\u0392': 'B',   // Β Beta
-    '\u0393': 'G',   // Γ Gamma
-    '\u0394': 'D',   // Δ Delta
-    '\u0395': 'E',   // Ε Epsilon
-    '\u0396': 'Z',   // Ζ Zeta
-    '\u0397': 'H',   // Η Eta
-    '\u0398': 'Th',  // Θ Theta
-    '\u0399': 'I',   // Ι Iota
-    '\u039A': 'K',   // Κ Kappa
-    '\u039B': 'L',   // Λ Lambda
-    '\u039C': 'M',   // Μ Mu
-    '\u039D': 'N',   // Ν Nu
-    '\u039E': 'X',   // Ξ Xi
-    '\u039F': 'O',   // Ο Omicron
-    '\u03A0': 'P',   // Π Pi
-    '\u03A1': 'R',   // Ρ Rho
-    '\u03A3': 'S',   // Σ Sigma
-    '\u03A4': 'T',   // Τ Tau
-    '\u03A5': 'Y',   // Υ Upsilon
-    '\u03A6': 'Ph',  // Φ Phi
-    '\u03A7': 'X',   // Χ Chi
-    '\u03A8': 'Ps',  // Ψ Psi
-    '\u03A9': 'O',   // Ω Omega
-    '\u03B1': 'a',   // α alpha
-    '\u03B2': 'b',   // β beta
-    '\u03B3': 'g',   // γ gamma
-    '\u03B4': 'd',   // δ delta
-    '\u03B5': 'e',   // ε epsilon
-    '\u03B6': 'z',   // ζ zeta
-    '\u03B7': 'h',   // η eta
-    '\u03B8': 'th',  // θ theta
-    '\u03B9': 'i',   // ι iota
-    '\u03BA': 'k',   // κ kappa
-    '\u03BB': 'l',   // λ lambda
-    '\u03BC': 'u',   // μ mu
-    '\u03BD': 'v',   // ν nu
-    '\u03BE': 'x',   // ξ xi
-    '\u03BF': 'o',   // ο omicron
-    '\u03C0': 'pi',  // π pi
-    '\u03C1': 'r',   // ρ rho
-    '\u03C3': 's',   // σ sigma
-    '\u03C4': 't',   // τ tau
-    '\u03C5': 'y',   // υ upsilon
-    '\u03C6': 'ph',  // φ phi
-    '\u03C7': 'x',   // χ chi
-    '\u03C8': 'ps',  // ψ psi
-    '\u03C9': 'o',   // ω omega
-
-    // Miscellaneous symbols
-    '\u2713': 'v',   // ✓ check mark
-    '\u2714': 'v',   // ✔ heavy check mark
-    '\u2715': 'x',   // ✕ multiplication x
-    '\u2716': 'x',   // ✖ heavy multiplication x
-    '\u2717': 'x',   // ✗ ballot x
-    '\u2718': 'x',   // ✘ heavy ballot x
-    '\u25CF': '*',   // ● black circle
-    '\u25CB': 'o',   // ○ white circle
-    '\u25A0': '#',   // ■ black square
-    '\u25A1': '[]',  // □ white square
-    '\u25B2': '^',   // ▲ triangle up
-    '\u25BC': 'v',   // ▼ triangle down
-    '\u25C0': '<',   // ◀ triangle left
-    '\u25B6': '>',   // ▶ triangle right
-    '\u2605': '*',   // ★ black star
-    '\u2606': '*',   // ☆ white star
-
-    // Dingbats / emoticon placeholders
-    '\u2764': '<3',  // ❤ heavy heart
-    '\u2660': 'S',   // ♠ spade
-    '\u2663': 'C',   // ♣ club
-    '\u2665': 'H',   // ♥ heart
-    '\u2666': 'D',   // ♦ diamond
-  };
-
-  let result = text;
-
-  // Apply known replacements
-  for (const [char, replacement] of Object.entries(replacements)) {
-    if (result.includes(char)) {
-      result = result.split(char).join(replacement);
-    }
-  }
-
-  // Strip remaining characters outside WinAnsiEncoding range that would render as blanks.
-  // WinAnsi covers: U+0000-00FF (Latin-1) plus some extras at U+0152,0153,0160,0161,
-  // U+0178,017D,017E,0192,02C6,02DC, and U+2013-2022,2026,2030,2039,203A,20AC,2122.
-  // We keep those and replace anything else with '?'.
-  result = result.replace(/[^\x00-\xFF\u0152\u0153\u0160\u0161\u0178\u017D\u017E\u0192\u02C6\u02DC\u2013-\u2022\u2026\u2030\u2039\u203A\u20AC\u2122]/g, '?');
-
-  return result;
-}
-
-console.log('⚡ FlashDoc Renderer Layer loaded');
-
-// ============================================================================
 // PLAIN TEXT STRUCTURER - Intelligent structure detection for unformatted text
-// Ensures every export (PDF, DOCX, MD) gets proper headings, paragraphs, lists
+// Used by the DOCX export; PDF and Markdown read the document model
 // ============================================================================
 
 const PlainTextStructurer = (function() {
@@ -1052,203 +741,93 @@ const PlainTextStructurer = (function() {
 })();
 
 // ============================================================================
-// HTML TO MARKDOWN CONVERTER - Converts HTML token stream to Markdown text
-// ============================================================================
-
-const HtmlToMarkdown = (function() {
-  /**
-   * Convert HTML string to well-formatted Markdown
-   * @param {string} html - HTML content
-   * @param {string} plainText - Fallback plain text
-   * @returns {string} - Markdown formatted string
-   */
-  function convert(html, plainText) {
-    if (!html || !html.trim()) {
-      return convertPlainText(plainText);
-    }
-
-    const tokens = HtmlTokenizer.tokenize(html);
-    if (!tokens || tokens.length === 0) {
-      return convertPlainText(plainText);
-    }
-
-    const blocks = BlockBuilder.build(tokens);
-    if (!blocks || blocks.length === 0) {
-      return convertPlainText(plainText);
-    }
-
-    return blocksToMarkdown(blocks);
-  }
-
-  /**
-   * Convert structured blocks to Markdown text
-   */
-  function blocksToMarkdown(blocks) {
-    const lines = [];
-
-    for (const block of blocks) {
-      if (block.type === 'heading') {
-        const prefix = '#'.repeat(Math.min(block.level || 1, 6));
-        // For headings, strip bold since # already implies heading weight
-        const text = runsToMarkdownInline(block.runs, { stripBold: true });
-        lines.push('');
-        lines.push(`${prefix} ${text}`);
-        lines.push('');
-      } else if (block.type === 'list-item') {
-        const indent = '  '.repeat(block.listLevel || 0);
-        const text = runsToMarkdownInline(block.runs);
-        if (block.listType === 'ordered') {
-          const num = (block.listIndex || 0) + 1;
-          lines.push(`${indent}${num}. ${text}`);
-        } else {
-          lines.push(`${indent}- ${text}`);
-        }
-      } else {
-        // Paragraph
-        const text = runsToMarkdownInline(block.runs);
-        if (text.trim()) {
-          lines.push('');
-          lines.push(text);
-        }
-      }
-    }
-
-    // Clean up: remove leading empty lines, collapse multiple empty lines
-    let result = lines.join('\n');
-    result = result.replace(/^\n+/, '');
-    result = result.replace(/\n{3,}/g, '\n\n');
-    return result.trim() + '\n';
-  }
-
-  /**
-   * Convert runs to inline Markdown (bold, italic, code)
-   * @param {Array} runs - Array of run objects
-   * @param {Object} opts - Options: { stripBold: true } to skip bold (for headings)
-   */
-  function runsToMarkdownInline(runs, opts = {}) {
-    if (!runs || runs.length === 0) return '';
-
-    return runs.map(run => {
-      let text = run.text || '';
-      if (!text) return '';
-
-      const isBold = run.bold && !opts.stripBold;
-      const isItalic = run.italic;
-
-      // Code formatting (must be first - no nesting inside code)
-      if (run.code) {
-        return '`' + text + '`';
-      }
-
-      // Bold + Italic
-      if (isBold && isItalic) {
-        return '***' + text + '***';
-      }
-      if (isBold) {
-        return '**' + text + '**';
-      }
-      if (isItalic) {
-        return '*' + text + '*';
-      }
-      if (run.strikethrough) {
-        return '~~' + text + '~~';
-      }
-
-      return text;
-    }).join('');
-  }
-
-  /**
-   * Convert plain text to structured Markdown using PlainTextStructurer
-   */
-  function convertPlainText(text) {
-    if (!text || !text.trim()) return '';
-
-    const blocks = PlainTextStructurer.structure(text);
-    if (blocks.length === 0) {
-      // Absolute fallback: just return the text as-is
-      return text.trim() + '\n';
-    }
-
-    return blocksToMarkdown(blocks);
-  }
-
-  return { convert, blocksToMarkdown, runsToMarkdownInline, convertPlainText };
-})();
-
-console.log('⚡ FlashDoc PlainTextStructurer & HtmlToMarkdown loaded');
-
-// ============================================================================
 // END FORMATTING ENGINE v2
 // ============================================================================
 
+const translate = (key, args) => chrome.i18n?.getMessage(key, args) || key;
+
+// Chrome's reasons, reduced to what the user can act on.
+const INTERRUPT_CODES = {
+  USER_CANCELED: 'cancelled',
+  FILE_NO_SPACE: 'errorNoSpace',
+  FILE_FAILED: 'errorFolder', FILE_ACCESS_DENIED: 'errorFolder', FILE_NAME_TOO_LONG: 'errorFolder',
+  FILE_BLOCKED: 'errorBlocked', FILE_SECURITY_CHECK_FAILED: 'errorBlocked', FILE_VIRUS_INFECTED: 'errorBlocked'
+};
+
+class SaveFailure extends Error {
+  constructor(code, state = 'rejected', args) {
+    super(translate('feedback_' + code, args));
+    this.name = 'SaveFailure';
+    this.code = code;
+    this.state = code === 'cancelled' ? 'cancelled' : state;
+  }
+}
+
 const CONTEXT_MENU_ITEMS = [
-  { id: 'auto', title: '\u26A1 Auto-detect & Save' },
-  { id: 'txt', title: '\uD83D\uDCC4 Save as .txt' },
-  { id: 'md', title: '\uD83D\uDCDD Save as .md' },
-  { id: 'docx', title: '\uD83D\uDCDC Save as .docx' },
-  { id: 'json', title: '\uD83D\uDCCB Save as .json' },
-  { id: 'js', title: '\uD83D\uDFE8 Save as .js' },
-  { id: 'ts', title: '\uD83D\uDD35 Save as .ts' },
-  { id: 'py', title: '\uD83D\uDC0D Save as .py' },
-  { id: 'html', title: '\uD83C\uDF10 Save as .html' },
-  { id: 'css', title: '\uD83C\uDFA8 Save as .css' },
-  { id: 'xml', title: '\uD83D\uDCF0 Save as .xml' },
-  { id: 'sql', title: '\uD83D\uDDC4 Save as .sql' },
-  { id: 'sh', title: '\u2699\uFE0F Save as .sh' },
-  { id: 'yaml', title: '\uD83D\uDCE6 Save as .yaml' },
-  { id: 'csv', title: '\uD83D\uDCCA Save as .csv' },
-  { id: 'pdf', title: '\uD83D\uDCD5 Save as PDF' },
-  { id: 'label', title: '\uD83C\uDFF7\uFE0F Label 89\u00D728 mm (PDF)' },
-  { id: 'saveas', title: '\uD83D\uDCC1 Save As\u2026', saveAs: true }
+  { id: 'auto', icon: '\u26A1' },
+  { id: 'txt', icon: '\uD83D\uDCC4' },
+  { id: 'md', icon: '\uD83D\uDCDD' },
+  { id: 'docx', icon: '\uD83D\uDCDC' },
+  { id: 'html-document', icon: '\uD83C\uDF10' },
+  { id: 'json-document', icon: '\uD83D\uDCCB' },
+  { id: 'json', icon: '\uD83D\uDCCB' },
+  { id: 'js', icon: '\uD83D\uDFE8' },
+  { id: 'ts', icon: '\uD83D\uDD35' },
+  { id: 'py', icon: '\uD83D\uDC0D' },
+  { id: 'html', icon: '\uD83C\uDF10' },
+  { id: 'css', icon: '\uD83C\uDFA8' },
+  { id: 'xml', icon: '\uD83D\uDCF0' },
+  { id: 'sql', icon: '\uD83D\uDDC4' },
+  { id: 'sh', icon: '\u2699\uFE0F' },
+  { id: 'yaml', icon: '\uD83D\uDCE6' },
+  { id: 'csv', icon: '\uD83D\uDCCA' },
+  { id: 'pdf', icon: '\uD83D\uDCD5' },
+  { id: 'label', icon: '\uD83C\uDFF7\uFE0F' },
+  { id: 'saveas', icon: '\uD83D\uDCC1' },
+  { id: 'expand', icon: '\u2922' },
+  { id: 'copy-md', icon: '\uD83D\uDCCB' },
+  { id: 'copy-txt', icon: '\uD83D\uDCCB' },
+  { id: 'copy-code', icon: '\uD83D\uDCCB' },
+  { id: 'copy-source', icon: '\uD83D\uDCCB' },
+  { id: 'copy-ai', icon: '\uD83D\uDCCB' },
+  { id: 'ai-context', icon: '\u2728' }
 ];
+const COPY_ACTIONS = ['copy-md', 'copy-txt', 'copy-code', 'copy-source', 'copy-ai'];
+const MENU_GROUPS = [
+  ['auto', 'saveas', 'expand'],
+  ['md', 'pdf', 'docx', 'html-document', 'txt', 'json-document', 'label'],
+  [...COPY_ACTIONS, 'ai-context'],
+  ['json', 'csv', 'yaml', 'xml', 'html', 'css', 'js', 'ts', 'py', 'sql', 'sh']
+];
+const MENU_ICONS = Object.fromEntries(CONTEXT_MENU_ITEMS.map((item) => [item.id, item.icon]));
 
-// Standalone MarkdownRenderer at module level
-const MarkdownRenderer = (function() {
-  function formatRun(run) {
-    if (!run || !run.text) return '';
-    let text = run.text;
-    if (run.code) text = '`' + text + '`';
-    if (run.bold && run.italic) text = '***' + text + '***';
-    else if (run.bold) text = '**' + text + '**';
-    else if (run.italic) text = '*' + text + '*';
-    if (run.strikethrough) text = '~~' + text + '~~';
-    return text;
-  }
-
-  function renderToMarkdown(blocks) {
-    if (!blocks || blocks.length === 0) return '';
-    const lines = [];
-    for (const block of blocks) {
-      if (!block.runs || block.runs.length === 0) continue;
-      const blockText = block.runs.map(r => r.text).join('');
-      if (!blockText.trim()) continue;
-      const formattedRuns = block.runs.map(formatRun);
-      const formattedText = formattedRuns.join('');
-      switch (block.type) {
-        case 'heading':
-          const headingLevel = block.level || 1;
-          lines.push('#'.repeat(headingLevel) + ' ' + formattedText);
-          break;
-        case 'list-item':
-          const indent = '  '.repeat(Math.max(0, (block.listLevel || 0) - 1));
-          if (block.listType === 'ordered') lines.push(indent + (block.listIndex || 1) + '. ' + formattedText);
-          else lines.push(indent + '- ' + formattedText);
-          break;
-        case 'blockquote':
-          for (const q of formattedText.split('\n')) lines.push('> ' + q);
-          break;
-        default:
-          lines.push(formattedText);
-      }
-      lines.push('');
-    }
-    return lines.join('\n');
-  }
-  return { renderToMarkdown };
-})();
+// "Save as Markdown (.md)". The entries of the list are complete sentences already.
+function menuTitle(id) {
+  const label = translate(`contextMenu_${id.replace(/-/g, '_')}Label`);
+  return ['auto', 'saveas', 'expand', 'ai-context', ...COPY_ACTIONS].includes(id) ? label : translate('menu_saveAs', [label]);
+}
 
 const DEFAULT_CONTEXT_MENU_FORMATS = CONTEXT_MENU_ITEMS.map(item => item.id);
+
+// Formats that render the document model. "html" alone means source text and
+// "json" alone means data.
+const DOCUMENT_FORMATS = { 'html-document': 'html', 'json-document': 'json' };
+
+// The address as the page itself sees it: without login data and text marks.
+function pageUrl(url) {
+  try {
+    const address = new URL(url);
+    address.username = address.password = '';
+    return address.href.replace(/:~:.*$/, '').replace(/#$/, '');
+  } catch { return String(url || ''); }
+}
+
+// Runs the shared capture (selection-payload.js) in the given frames. The file
+// is injected first because privacy mode may have kept it off the page.
+async function captureSelectionInTab(target) {
+  await chrome.scripting.executeScript({ target, files: ['selection-payload.js'] });
+  return chrome.scripting.executeScript({ target, func: () => globalThis.FlashDocSelection.captureFromWindow() });
+}
 
 class FlashDoc {
   constructor() {
@@ -1256,25 +835,31 @@ class FlashDoc {
       totalFiles: 0,
       todayFiles: 0,
       todaysDate: '',
-      lastFile: '',
       lastTimestamp: null,
-      // Dev-Auftrag 4: Extended last action info
-      lastAction: null  // { type, contentPreview, prefix }
+      // Parameters for "Repeat". Never content, file name or URL (FLAS-10).
+      lastAction: null  // { type, prefix, source? }
     };
-    this.contextMenuListenerRegistered = false;
     this.onContextMenuClicked = this.onContextMenuClicked.bind(this);
+    // Chrome only delivers the event that woke the worker to listeners that
+    // are registered synchronously. Handlers wait for `ready` themselves.
+    chrome.contextMenus.onClicked.addListener(this.onContextMenuClicked);
+    this.openDownloads = new Map(); // id -> resolve
+    this.pendingUpdate = Promise.resolve();
+    this.heldFiles = 0;
+    this.hiddenPageWork = Promise.resolve();
+    chrome.downloads.onChanged.addListener((delta) => this.onDownloadChanged(delta));
+    this.setupCommandListeners();
+    this.setupMessageListeners();
+    this.setupSmartInjection();
     this.ready = this.init();
+    this.closeHiddenPage(); // left over if the last worker was stopped
   }
 
   async init() {
     // Load settings
     this.settings = await this.loadSettings();
     
-    // Setup listeners
     this.setupContextMenus();
-    this.setupCommandListeners();
-    this.setupMessageListeners();
-    this.setupSmartInjection();
 
     // FLAS-5: content scripts run ONLY via this registration (no static
     // manifest injection) — must be applied on every service worker start.
@@ -1291,6 +876,8 @@ class FlashDoc {
       folderPath: 'FlashDocs/',
       namingPattern: 'timestamp',
       customPattern: 'file_{date}',
+      sourcePolicy: 'never',
+      sourceInCode: false,
       organizeByType: true,
       showNotifications: true,
       playSound: false,
@@ -1306,6 +893,7 @@ class FlashDoc {
       trackDetectionAccuracy: true,
       showFormatRecommendations: true,
       contextMenuFormats: DEFAULT_CONTEXT_MENU_FORMATS,
+      favoriteAction: 'md',
       // Category Shortcuts: prefix + format combo
       categoryShortcuts: [], // Array of {id, name, format} objects, max 10
       // Privacy Mode: on-demand injection only
@@ -1330,9 +918,15 @@ class FlashDoc {
 
   async loadStats() {
     const stored = await chrome.storage.local.get(['stats']);
-    if (stored.stats) {
-      this.stats = { ...this.stats, ...stored.stats };
-    }
+    if (!stored.stats) return;
+    // Versions up to 3.2 stored a content preview and the last file name.
+    const { lastFile, lastAction, ...counters } = stored.stats;
+    const outdated = lastFile !== undefined || (lastAction && 'contentPreview' in lastAction);
+    this.stats = {
+      ...this.stats, ...counters,
+      lastAction: lastAction ? { type: lastAction.type, prefix: lastAction.prefix || null, ...(lastAction.source ? { source: true } : {}) } : null
+    };
+    if (outdated) await this.saveStats();
   }
 
   async saveStats() {
@@ -1340,78 +934,51 @@ class FlashDoc {
   }
 
   setupContextMenus() {
-    console.log('ðŸ”§ Setting up context menus...');
-    console.log('ðŸ“¦ Current settings.categoryShortcuts:', this.settings.categoryShortcuts);
-
-    // Remove existing menus
+    // Two changes in a row must not build the menu twice.
+    const build = this.menuBuild = {};
     chrome.contextMenus.removeAll(() => {
       if (chrome.runtime.lastError) {
         console.warn('Context menu cleanup warning:', chrome.runtime.lastError.message);
       }
+      if (build !== this.menuBuild || !this.settings.enableContextMenu) return;
 
-      if (!this.settings.enableContextMenu) {
-        console.log('â­ï¸ Context menu disabled in settings');
-        return;
+      const add = (id, title, parentId) => chrome.contextMenus.create({ id: `flashdoc-${id}`, ...(parentId && { parentId: `flashdoc-${parentId}` }), title, contexts: ['selection'] });
+      const separate = (id, parentId) => chrome.contextMenus.create({ id: `flashdoc-${id}`, parentId: `flashdoc-${parentId}`, type: 'separator', contexts: ['selection'] });
+
+      const { first, more } = this.menuLayout();
+      add('parent', '\u26A1 FlashDoc');
+      first.forEach((id) => add(id, `${id === this.settings.favoriteAction ? '\u2605' : MENU_ICONS[id]} ${menuTitle(id)}`, 'parent'));
+      if (more.length) {
+        add('more', translate('menu_moreFormats'), 'parent');
+        more.forEach((group, index) => {
+          if (index) separate(`more-${index}`, 'more');
+          group.forEach((id) => add(id, `${MENU_ICONS[id]} ${menuTitle(id)}`, 'more'));
+        });
       }
 
-      const selectedFormats = Array.isArray(this.settings.contextMenuFormats) && this.settings.contextMenuFormats.length
-        ? this.settings.contextMenuFormats
-        : DEFAULT_CONTEXT_MENU_FORMATS;
-      const itemsToRender = CONTEXT_MENU_ITEMS.filter(item => selectedFormats.includes(item.id));
-      const menuItems = itemsToRender.length ? itemsToRender : [CONTEXT_MENU_ITEMS[0]];
-
-      // Parent menu
-      chrome.contextMenus.create({
-        id: 'flashdoc-parent',
-        title: '\u26A1 FlashDoc',
-        contexts: ['selection']
-      });
-
-      // Child menus - Standard formats
-      menuItems.forEach(type => {
-        chrome.contextMenus.create({
-          id: `flashdoc-${type.id}`,
-          parentId: 'flashdoc-parent',
-          title: type.title,
-          contexts: ['selection']
-        });
-      });
-
-      // Add category shortcuts (prefix combos) if any exist
+      // Category shortcuts (prefix combos)
       const shortcuts = this.settings.categoryShortcuts || [];
-      console.log('ðŸ“‹ Category shortcuts:', shortcuts);
-      if (shortcuts.length > 0) {
-        // Add separator
-        chrome.contextMenus.create({
-          id: 'flashdoc-separator',
-          parentId: 'flashdoc-parent',
-          type: 'separator',
-          contexts: ['selection']
-        });
-
-        // Add each shortcut
-        const formatEmojis = {
-          txt: 'ðŸ“„', md: 'ðŸ“', docx: 'ðŸ“œ', pdf: 'ðŸ“•', json: 'ðŸ§©',
-          js: 'ðŸŸ¡', ts: 'ðŸ”µ', py: 'ðŸ', html: 'ðŸŒ', css: 'ðŸŽ¨',
-          yaml: 'ðŸ§¾', sql: 'ðŸ“‘', sh: 'âš™ï¸'
-        };
-
-        shortcuts.forEach(shortcut => {
-          const emoji = formatEmojis[shortcut.format] || 'ðŸ“„';
-          chrome.contextMenus.create({
-            id: `flashdoc-shortcut-${shortcut.id}`,
-            parentId: 'flashdoc-parent',
-            title: `${emoji} ${shortcut.name}_save.${shortcut.format}`,
-            contexts: ['selection']
-          });
-        });
-      }
+      if (shortcuts.length) separate('separator', 'parent');
+      shortcuts.forEach((shortcut) => {
+        const source = shortcut.source && this.settings.sourcePolicy !== 'never' ? ' + ' + translate('exportSource') : '';
+        add(`shortcut-${shortcut.id}`, `${MENU_ICONS[shortcut.format] || MENU_ICONS.txt} ${shortcut.name}_save.${DOCUMENT_FORMATS[shortcut.format] || shortcut.format}${source}`, 'parent');
+      });
     });
+  }
 
-    if (!this.contextMenuListenerRegistered) {
-      chrome.contextMenus.onClicked.addListener(this.onContextMenuClicked);
-      this.contextMenuListenerRegistered = true;
-    }
+  // The favourite comes first, then the three most common actions, then the
+  // rest in fixed groups. Only the settings decide, never the use so far.
+  menuLayout() {
+    const chosen = Array.isArray(this.settings.contextMenuFormats) && this.settings.contextMenuFormats.length
+      ? this.settings.contextMenuFormats : DEFAULT_CONTEXT_MENU_FORMATS;
+    let shown = DEFAULT_CONTEXT_MENU_FORMATS.filter((id) => chosen.includes(id) && (id !== 'copy-source' || this.settings.sourcePolicy !== 'never'));
+    if (!shown.length) shown = ['auto'];
+    const first = [...new Set([this.settings.favoriteAction, 'md', 'copy-md', 'pdf'])].filter((id) => shown.includes(id));
+    const rest = shown.filter((id) => !first.includes(id));
+    // A second level for one or two entries would only be in the way.
+    if (rest.length <= 2 || !first.length) return { first: [...first, ...rest], more: [] };
+    const more = MENU_GROUPS.map((group) => group.filter((id) => rest.includes(id))).filter((group) => group.length);
+    return { first, more };
   }
 
   setupCommandListeners() {
@@ -1425,8 +992,8 @@ class FlashDoc {
     chrome.commands.onCommand.addListener((command) => {
       const type = commandMap[command];
       if (!type) return;
-      this.getSelectionAndSave(type).catch((error) => {
-        console.error('Command save failed:', error);
+      this.ready.then(() => this.getSelectionAndSave(type)).catch((error) => {
+        console.error('Command save failed:', error?.name);
       });
     });
   }
@@ -1472,13 +1039,16 @@ class FlashDoc {
 
   // Smart mode: inject per navigation unless the URL is privacy-blocked.
   setupSmartInjection() {
-    chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+    chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
       if (changeInfo.status !== 'complete') return;
+      await this.ready;
       if (this.getPrivacyMode() !== 'smart') return;
       const url = tab && tab.url ? tab.url : '';
       if (!/^(https?|file):/.test(url)) return;
-      if (this.isUrlPrivacyBlocked(url)) return;
-      this.injectContentScript(tabId).catch(() => {});
+      if (!this.isUrlPrivacyBlocked(url)) await this.injectContentScript(tabId);
+      // The page may have changed its address without loading: a script that is
+      // there already checks the new one.
+      chrome.tabs.sendMessage(tabId, { action: 'updateSettings' }).catch(() => {});
     });
   }
 
@@ -1531,7 +1101,8 @@ class FlashDoc {
     // Escape regex special chars except *, then convert * to .*
     const escaped = pattern
       .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
-      .replace(/\*/g, '.*');
+      .replace(/\*/g, '.*')
+      .replace('://.*\\.', '://(?:.*\\.)?'); // "*.example.com" includes example.com
     try {
       const regex = new RegExp('^' + escaped + '$', 'i');
       return regex.test(url);
@@ -1550,219 +1121,211 @@ class FlashDoc {
       console.log(`✅ Content scripts injected into tab ${tabId}`);
       return { success: true };
     } catch (error) {
-      console.error(`❌ Injection failed for tab ${tabId}:`, error);
+      // Chrome's message contains the page URL.
+      console.warn('Content script injection was refused by this page');
       return { success: false, error: error.message };
     }
   }
 
   setupMessageListeners() {
     chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-      if (message.action === 'saveContent') {
-        const options = {
-          prefix: message.prefix || null,
-          saveAs: message.saveAs || false
-        };
-        const legacySelection = {
-          text: message.content,
-          html: message.html,
-          sourceUrl: sender.tab?.url || null,
-          frameId: Number.isInteger(sender.frameId) ? sender.frameId : null
-        };
-        const selection = FlashDocSelection.withRuntimeContext(
-          message.selection || legacySelection,
-          {
-            sourceUrl: sender.tab?.url || null,
-            frameId: Number.isInteger(sender.frameId) ? sender.frameId : null
-          }
-        );
-        this.saveSelection(selection, message.type, sender.tab, options)
-          .then((result) => sendResponse({ success: true, result }))
-          .catch((error) => {
-            const messageText = error instanceof Error ? error.message : String(error);
-            sendResponse({ success: false, error: messageText });
-          });
-        return true;
-      } else if (message.action === 'getStats') {
-        // Ensure stats are loaded from storage before responding
-        this.loadStats()
-          .then(() => {
-            sendResponse({ stats: this.stats });
-          })
-          .catch((error) => {
-            console.error('Stats load error:', error);
-            sendResponse({ stats: this.stats });
-          });
-        return true;
-      } else if (message.action === 'getSettings') {
-        sendResponse({ settings: this.settings });
-        return true;
-      } else if (message.action === 'refreshSettings') {
-        this.loadSettings()
-          .then(() => {
-            this.setupContextMenus();
-            this.updateContentScriptRegistration();
-            sendResponse({ success: true });
-          })
-          .catch((error) => {
-            console.error('Settings refresh failed:', error);
-            const messageText = error instanceof Error ? error.message : String(error);
-            sendResponse({ success: false, error: messageText });
-          });
-        return true;
-      } else if (message.action === 'activateTab') {
-        // Manual activation for privacy mode
-        const tabId = message.tabId;
-        if (!tabId) {
-          sendResponse({ success: false, error: 'No tab ID provided' });
-          return true;
-        }
-        this.injectContentScript(tabId)
-          .then((result) => sendResponse(result))
-          .catch((error) => {
-            const messageText = error instanceof Error ? error.message : String(error);
-            sendResponse({ success: false, error: messageText });
-          });
-        return true;
-      } else if (message.action === 'getPrivacyMode') {
-        sendResponse({
-          privacyMode: this.getPrivacyMode(),
-          privacyPatterns: this.settings.privacyPatterns || []
-        });
-        return true;
-      } else if (message.action === 'checkPrivacyForUrl') {
-        const url = message.url || '';
-        const mode = this.getPrivacyMode();
-        const blocked = this.isUrlPrivacyBlocked(url);
-        let matchedPattern = null;
-        if (mode === 'smart' && blocked) {
-          const patterns = this.settings.privacyPatterns || [];
-          matchedPattern = patterns.find(p => this.matchUrlPattern(p, url)) || null;
-        }
-        sendResponse({ blocked, mode, matchedPattern });
-        return true;
-      }
-      return true;
+      this.ready.then(() => this.handleMessage(message, sender, sendResponse));
+      return true; // answered asynchronously
     });
   }
 
-  onContextMenuClicked(info, tab) {
+  handleMessage(message, sender, sendResponse) {
+    if (message.action === 'saveContent') {
+      this.saveFromMessage(message, sender).then(sendResponse);
+      return true;
+    } else if (message.action === 'expandSelection') {
+      this.expandSelection(sender.tab, sender.frameId).then(sendResponse);
+      return true;
+    } else if (message.action === 'aiContext') {
+      this.runAiContext(message, sender).then(sendResponse, () => sendResponse(null));
+      return true;
+    } else if (message.action === 'getStats') {
+      // Loaded at the start and only changed here. Reading them again could
+      // bring back a number from before a save that is still being stored.
+      sendResponse({ stats: this.stats });
+      return true;
+    } else if (message.action === 'frameLoaded') {
+      if (this.getPrivacyMode() === 'smart' && sender.tab?.url && !this.isUrlPrivacyBlocked(sender.tab.url)) this.injectContentScript(sender.tab.id);
+      sendResponse({});
+      return true;
+    } else if (message.action === 'getSettings') {
+      sendResponse({ settings: this.settings });
+      return true;
+    } else if (message.action === 'refreshSettings') {
+      this.loadSettings()
+        .then(() => {
+          this.setupContextMenus();
+          this.updateContentScriptRegistration();
+          sendResponse({ success: true });
+        })
+        .catch((error) => {
+          console.error('Settings refresh failed:', error);
+          const messageText = error instanceof Error ? error.message : String(error);
+          sendResponse({ success: false, error: messageText });
+        });
+      return true;
+    } else if (message.action === 'activateTab') {
+      // Manual activation for privacy mode
+      const tabId = message.tabId;
+      if (!tabId) {
+        sendResponse({ success: false, error: 'No tab ID provided' });
+        return true;
+      }
+      this.injectContentScript(tabId)
+        .then((result) => sendResponse(result))
+        .catch((error) => {
+          const messageText = error instanceof Error ? error.message : String(error);
+          sendResponse({ success: false, error: messageText });
+        });
+      return true;
+    } else if (message.action === 'getPrivacyMode') {
+      sendResponse({
+        privacyMode: this.getPrivacyMode(),
+        privacyPatterns: this.settings.privacyPatterns || []
+      });
+      return true;
+    } else if (message.action === 'checkPrivacyForUrl') {
+      const url = message.url || '';
+      const mode = this.getPrivacyMode();
+      const blocked = this.isUrlPrivacyBlocked(url);
+      let matchedPattern = null;
+      if (mode === 'smart' && blocked) {
+        const patterns = this.settings.privacyPatterns || [];
+        matchedPattern = patterns.find(p => this.matchUrlPattern(p, url)) || null;
+      }
+      sendResponse({ blocked, mode, matchedPattern });
+      return true;
+    }
+  }
+
+  async saveFromMessage(message, sender) {
+    // The popup is not a tab; it names the tab whose selection it read.
+    const tab = sender.tab || (Number.isInteger(message.tabId) ? await chrome.tabs.get(message.tabId).catch(() => undefined) : undefined);
+    const context = {
+      sourceUrl: sender.tab?.url || null,
+      frameId: Number.isInteger(sender.frameId) ? sender.frameId : null
+    };
+    const selection = FlashDocSelection.withRuntimeContext(
+      message.selection || { text: message.content, html: message.html, ...context }, context);
+    return this.saveSelection(selection, message.type, tab, {
+      prefix: message.prefix || null,
+      source: message.source === true,
+      saveAs: message.saveAs || false,
+      fromPage: Boolean(sender.tab)
+    });
+  }
+
+  async onContextMenuClicked(info, tab) {
+    await this.ready;
     if (!info.menuItemId || !info.menuItemId.startsWith('flashdoc-')) return;
 
     const menuId = info.menuItemId.replace('flashdoc-', '');
 
+    if (menuId === 'expand') return this.expandSelection(tab, info.frameId);
+    if (menuId === 'ai-context') return this.openAiContext(tab, info);
+
     // Check if it's a shortcut (prefix combo)
+    let type = menuId;
+    let prefix = null;
+    let source = false;
     if (menuId.startsWith('shortcut-')) {
       const shortcutId = menuId.replace('shortcut-', '');
-      const shortcuts = this.settings.categoryShortcuts || [];
-      const shortcut = shortcuts.find(s => s.id === shortcutId);
-
-      if (shortcut) {
-        this.getSelectionPayloadFromTab(tab, info.frameId, info.selectionText)
-          .then((selection) => this.saveSelection(selection, shortcut.format, tab, { prefix: shortcut.name }))
-          .catch((error) => {
-            console.error('Shortcut save failed:', error);
-          });
-      }
-      return;
+      const shortcut = (this.settings.categoryShortcuts || []).find(s => s.id === shortcutId);
+      if (!shortcut) return;
+      type = shortcut.format;
+      prefix = shortcut.name;
+      source = shortcut.source === true;
     }
 
-    this.getSelectionPayloadFromTab(tab, info.frameId, info.selectionText)
-      .then((selection) => this.saveSelection(selection, menuId, tab))
-      .catch((error) => {
-        console.error('Context menu save failed:', error);
-      });
+    const { selection, plainTextOnly } = await this.captureFromTab(tab, info.frameId, info.selectionText);
+    await this.saveSelection(selection, type, tab, { prefix, source, plainTextOnly });
   }
 
-  async getSelectionPayloadFromTab(tab, frameId = null, fallbackText = '') {
-    const runtimeFrameId = Number.isInteger(frameId) && frameId >= 0 ? frameId : null;
-    if (!tab || !tab.id) {
-      return FlashDocSelection.createSelectionPayload({
-        text: fallbackText,
-        html: '',
-        sourceUrl: tab?.url || null,
-        frameId: runtimeFrameId
-      });
-    }
-
+  // `readable` is false when Chrome keeps extensions off the page.
+  // `plainTextOnly` marks a selection known only from the menu event.
+  // Shows the preview in the frame the user is working in (FLAS-22).
+  async expandSelection(tab, frameId) {
     try {
-      const target = runtimeFrameId !== null
-        ? { tabId: tab.id, frameIds: [runtimeFrameId] }
-        : { tabId: tab.id, allFrames: true };
-      const results = await chrome.scripting.executeScript({
-        target,
-        func: () => {
-          const sel = window.getSelection();
-          if (!sel || sel.rangeCount === 0) {
-            return { text: '', html: '', sourceUrl: window.location.href };
-          }
-          const text = sel.toString();
-          let html = '';
-          try {
-            const range = sel.getRangeAt(0);
-            const container = document.createElement('div');
-            container.appendChild(range.cloneContents());
-            html = container.innerHTML
-              .replace(/<span[^>]*>\s*<\/span>/gi, '')
-              .replace(/<font[^>]*>/gi, '')
-              .replace(/<\/font>/gi, '')
-              .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
-              .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
-              .replace(/<!--[\s\S]*?-->/g, '')
-              .replace(/\n+/g, '\n')
-              .trim();
-          } catch (_) {
-            html = '';
-          }
-          return { text, html, sourceUrl: window.location.href };
-        }
-      });
-
-      const result = results.find((entry) => entry?.result?.text?.trim()) || results[0];
-      return FlashDocSelection.createSelectionPayload({
-        text: result?.result?.text || fallbackText,
-        html: result?.result?.html || '',
-        sourceUrl: result?.result?.sourceUrl || tab.url || null,
-        frameId: Number.isInteger(result?.frameId) ? result.frameId : runtimeFrameId
-      });
+      const target = { tabId: tab.id, frameIds: [Number.isInteger(frameId) && frameId >= 0 ? frameId : 0] };
+      await chrome.scripting.executeScript({ target, files: ['selection-payload.js', 'panel.js', 'expand-selection.js'] });
+      await chrome.scripting.executeScript({ target, func: () => globalThis.FlashDocExpand.start() });
+      return { success: true };
     } catch (error) {
-      console.warn('[FlashDoc] Structured selection extraction unavailable; plain-text fallback will be used', {
-        hasSourceUrl: Boolean(tab?.url),
-        frameId: runtimeFrameId
-      });
-      return FlashDocSelection.createSelectionPayload({
-        text: fallbackText,
-        html: '',
-        sourceUrl: tab?.url || null,
-        frameId: runtimeFrameId
-      });
+      console.warn('Selection preview unavailable:', error?.name);
+      const failure = new SaveFailure('errorRestricted');
+      return { success: false, error: failure.message, reported: await this.reportFailure(failure, '', 'expand', tab, {}) };
     }
+  }
+
+  // The box with note and surroundings (FLAS-20). Without a tab to show it in,
+  // the marked text alone is copied, as with "copy for AI".
+  async openAiContext(tab, { frameId, selectionText }) {
+    const { selection, plainTextOnly } = await this.captureFromTab(tab, frameId, selectionText);
+    if (!selection.text.trim()) return this.saveSelection(selection, 'copy-ai', tab, {});
+    try {
+      const target = { tabId: tab.id, frameIds: [selection.frameId || 0] };
+      await chrome.scripting.executeScript({ target, files: ['selection-payload.js', 'panel.js', 'expand-selection.js', 'ai-context.js'] });
+      await chrome.scripting.executeScript({
+        target, func: (data) => globalThis.FlashDocAiPanel.start(data), args: [{ selection, offerSource: this.settings.sourcePolicy === 'explicit' }]
+      });
+      return { success: true };
+    } catch (error) {
+      console.warn('AI context box unavailable:', error?.name);
+      return this.saveSelection(selection, 'copy-ai', tab, { plainTextOnly });
+    }
+  }
+
+  // From that box: count, copy or save. All three make the same text.
+  async runAiContext({ run, selection: input, context, note, source }, sender) {
+    const selection = FlashDocSelection.withRuntimeContext(input, { sourceUrl: sender.tab?.url || null, frameId: sender.frameId ?? null });
+    const options = { html: selection.html, selection, context, note, source: source === true, fromPage: true, ownBox: true };
+    if (run === 'measure') {
+      const origin = this.wantsSource(options) ? FlashDocSource.describe({ ...this.originOf(selection, sender.tab), now: new Date() }) : null;
+      const { blob } = await this.createBlob(selection.text, 'ai-context', selection.html, { source: origin, context, note });
+      return FlashDocAiContext.measure(await blob.text());
+    }
+    return (run === 'download' ? this.handleSave : this.handleCopy).call(this, selection.text, 'ai-context', sender.tab, options);
+  }
+
+  async captureFromTab(tab, frameId = null, fallbackText = '') {
+    const runtimeFrameId = Number.isInteger(frameId) && frameId >= 0 ? frameId : null;
+    let entry = null;
+    let readable = false;
+    if (tab?.id) {
+      try {
+        const target = runtimeFrameId !== null
+          ? { tabId: tab.id, frameIds: [runtimeFrameId] }
+          : { tabId: tab.id, allFrames: true };
+        const results = await captureSelectionInTab(target);
+        entry = runtimeFrameId !== null ? results[0] : FlashDocSelection.pickActiveFrame(results);
+        readable = true;
+      } catch (error) {
+        console.warn('[FlashDoc] Structured selection extraction unavailable; plain-text fallback will be used', {
+          hasSourceUrl: Boolean(tab?.url),
+          frameId: runtimeFrameId
+        });
+      }
+    }
+    const captured = entry?.result || null;
+    const selection = FlashDocSelection.createSelectionPayload({
+      text: captured?.text || fallbackText,
+      // HTML is only valid together with the text it was captured with.
+      html: captured?.text ? captured.html : '',
+      sourceUrl: captured?.sourceUrl || tab?.url || null,
+      frameId: Number.isInteger(entry?.frameId) ? entry.frameId : runtimeFrameId
+    });
+    return { selection, readable, plainTextOnly: !captured?.text && Boolean(selection.text) };
   }
 
   async getSelectionAndSave(type) {
-    try {
-      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      if (!tab || !tab.id) {
-        const error = new Error('No active tab');
-        error.handled = true;
-        this.showNotification('\u274C No active tab', 'error');
-        throw error;
-      }
-
-      const selection = await this.getSelectionPayloadFromTab(tab);
-      if (selection.text && selection.text.trim()) {
-        await this.saveSelection(selection, type, tab);
-      } else {
-        const error = new Error('No text selected');
-        error.handled = true;
-        this.showNotification('\u274C No text selected', 'error');
-        throw error;
-      }
-    } catch (error) {
-      console.error('Error getting selection:', error);
-      if (!error || !error.handled) {
-        this.showNotification('\u274C No text selected', 'error');
-      }
-    }
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const { selection, readable } = await this.captureFromTab(tab);
+    return this.saveSelection(selection, type, tab, { emptyCode: !tab?.id ? 'errorNoTab' : readable ? 'errorNoSelection' : 'errorRestricted' });
   }
 
   async saveSelection(selectionInput, type, tab, options = {}) {
@@ -1775,157 +1338,304 @@ class FlashDoc {
         frameId: selection.frameId
       });
     }
-    return this.handleSave(selection.text, type, tab, {
+    const handle = COPY_ACTIONS.includes(type) ? this.handleCopy : this.handleSave;
+    return handle.call(this, selection.text, type, tab, {
       ...options,
       html: selection.html,
       selection
     });
   }
 
+  /**
+   * One attempt per call. Resolves with what really happened, never rejects:
+   * { success, state, message, error, code, reported, result }
+   * state: complete | accepted | cancelled | interrupted | rejected
+   */
   async handleSave(content, type, tab, options = {}) {
-    if (!content || content.trim().length === 0) {
-      const error = new Error('No content to save');
-      error.handled = true;
-      this.showNotification('\u274C No content to save', 'error');
-      throw error;
-    }
-
     try {
-      const saveAsRequested = options.saveAs || type === 'saveas';
-      let requestedType = type === 'saveas' ? 'auto' : type;
-      // Auto-detect if requested
+      if (!content || content.trim().length === 0) throw new SaveFailure(options.emptyCode || 'errorNoSelection');
+
+      const saveAs = Boolean(options.saveAs || type === 'saveas');
+      const requestedType = type === 'saveas' ? 'auto' : type;
       let targetType = requestedType;
       if (targetType === 'auto') {
-        targetType = this.settings.autoDetectType
-          ? this.detectContentType(content)
-          : 'txt';
+        targetType = this.settings.autoDetectType ? this.detectContentType(content) : 'txt';
       }
 
-      // Generate filename (with optional prefix from category shortcuts)
-      const filename = this.generateFilename(content, targetType, tab, options.prefix || null);
-      
-      // Create file path with optional type organization
-      let filepath = this.settings.folderPath;
-      if (this.settings.organizeByType) {
-        filepath += `${targetType}/`;
-      }
-      filepath += filename;
-
-      const { blob, mimeType } = await this.createBlob(content, targetType, options.html || '');
-      const { url, revoke } = await this.prepareDownloadUrl(blob, mimeType);
-
-      const downloadId = await chrome.downloads.download({
-        url,
-        filename: filepath,
-        saveAs: saveAsRequested,
-        conflictAction: 'uniquify'
+      const now = new Date();
+      const source = this.wantsSource(options) ? FlashDocSource.describe({ ...this.originOf(options.selection, tab), now }) : null;
+      const file = FlashDocNames.resolve(this.settings, {
+        format: targetType, now, prefix: options.prefix, text: content, pageTitle: source?.title,
+        heading: FlashDocNames.usesTitle(this.settings) ? FlashDocDocument.fromSelection({ text: content, html: options.html }).title : ''
       });
 
-      // Update stats
-      this.stats.totalFiles++;
-      const now = new Date();
-      const todayKey = now.toISOString().slice(0, 10);
-      if (this.stats.todaysDate !== todayKey) {
-        this.stats.todaysDate = todayKey;
-        this.stats.todayFiles = 0;
+      let output;
+      let address;
+      try {
+        output = await this.createBlob(content, targetType, options.html || '', { source, sourceInCode: this.settings.sourceInCode, context: options.context, note: options.note });
+        address = await this.prepareDownloadUrl(output.blob);
+      } catch (error) {
+        // Messages of libraries can quote content; the type is enough here.
+        console.error('Creating the file failed:', error?.name);
+        if (error?.code === 'errorJson') throw new SaveFailure('errorJson', 'rejected', [String(error.line), String(error.column)]);
+        throw new SaveFailure('errorRender');
       }
-      this.stats.todayFiles++;
-      this.stats.lastFile = filename;
-      this.stats.lastTimestamp = now.getTime();
-      // Dev-Auftrag 4: Store extended action info for repeat functionality
-      this.stats.lastAction = {
-        type: targetType,
-        contentPreview: content.substring(0, 100).replace(/\n/g, ' ').trim(),
-        prefix: options.prefix || null
+
+      const record = { type: targetType, prefix: options.prefix || null, source: options.source === true, detected: requestedType === 'auto' };
+      let download;
+      try {
+        download = await this.downloadFile({ url: address.url, filename: file.path, saveAs, conflictAction: 'uniquify' }, record);
+      } finally {
+        address.revoke();
+      }
+
+      const notices = [];
+      if (options.plainTextOnly) notices.push(translate('feedback_plainText'));
+      if (output.missingCharacters) notices.push(translate('feedback_missingGlyphs', [String(output.missingCharacters)]));
+      if (options.source && !source) notices.push(translate('feedback_sourceOff'));
+      if (output.sourceSkipped) notices.push(translate('feedback_sourceSkipped'));
+      const message = (key, args) => [translate(key, args), ...notices].join(' ');
+      if (download.state !== 'complete') {
+        this.showNotification(message('feedback_accepted'));
+        return { success: true, state: 'accepted', message: message('feedback_accepted'), result: { downloadId: download.id, type: targetType } };
+      }
+      await this.recordSave(record);
+      this.showNotification(message('feedback_saved', [download.name || file.name + '.' + file.extension]));
+      return {
+        success: true,
+        state: 'complete',
+        message: message('feedback_savedAs', [(targetType === 'label' ? targetType : file.extension).toUpperCase()]),
+        result: { filename: download.name || file.name + '.' + file.extension, downloadId: download.id, type: targetType }
       };
-      await this.saveStats();
-
-      // Track format usage if enabled
-      if (this.settings.trackFormatUsage) {
-        await this.trackFormatUsage(targetType);
-      }
-
-      // Track detection accuracy if enabled and auto-detection was used
-      if (this.settings.trackDetectionAccuracy && requestedType === 'auto') {
-        await this.trackDetectionAccuracy(targetType);
-      }
-
-      // Show success notification
-      if (this.settings.showNotifications) {
-        this.showNotification(`\u2728 ${filename} created!`);
-      }
-
-      // Cleanup
-      setTimeout(() => revoke(), 1000);
-
-      console.log(`\u2705 File saved: ${filepath}`);
-      return { filename, downloadId, type: targetType };
-
     } catch (error) {
-      const failure = error instanceof Error ? error : new Error(String(error));
-      console.error('Error saving file:', failure);
-      this.showNotification(`\u274C Error: ${failure.message}`, 'error');
-      failure.handled = true;
-      throw failure;
+      const failure = error instanceof SaveFailure ? error : new SaveFailure('errorRender');
+      console.error('Saving failed:', error instanceof SaveFailure ? failure.code : error?.name);
+      const reported = (options.ownBox && await this.boxIsOpen(tab, options.selection?.frameId)) || await this.reportFailure(failure, content, type, tab, options);
+      return { success: false, state: failure.state, code: failure.code, error: failure.message, reported };
     }
   }
 
-  generateFilename(content, extension, tab, prefix = null) {
-    const fileExtension = extension === 'label' ? 'pdf' : extension;
-    const timestamp = new Date().toISOString()
-      .replace(/[:.]/g, '-')
-      .replace('T', '_')
-      .slice(0, -5);
+  // Copy instead of save: the same renderers, the clipboard as the target. No
+  // file, no counter, nothing stored. Answers like handleSave.
+  async handleCopy(content, type, tab, options = {}) {
+    let copyText;
+    try {
+      if (!content || content.trim().length === 0) throw new SaveFailure(options.emptyCode || 'errorNoSelection');
+      const wanted = type === 'copy-source';
+      const source = this.wantsSource({ source: wanted || options.source }) ? FlashDocSource.describe({ ...this.originOf(options.selection, tab), now: new Date() }) : null;
+      let sourceSkipped;
+      ({ text: copyText, sourceSkipped } = await this.renderCopy(type, content, options.html || '', source, options));
+      if (!await this.writeToClipboard(copyText, tab, options.selection?.frameId)) throw new SaveFailure('errorCopy');
 
-    // If a category shortcut prefix is provided, use simplified naming
-    if (prefix && prefix.trim()) {
-      const sanitizedPrefix = prefix.trim().replace(/[^a-z0-9_-]/gi, '_');
-      // Use format: Category_save_YYYY-MM-DD_HH-MM-SS.ext
-      return `${sanitizedPrefix}_save_${timestamp}.${fileExtension}`;
+      const message = [translate('feedback_copiedToClipboard'), options.plainTextOnly && translate('feedback_plainText'),
+        wanted && !source && translate('feedback_sourceOff'), sourceSkipped && translate('feedback_sourceNotCopied')].filter(Boolean).join(' ');
+      if (!options.fromPage) this.showNotification(message);
+      return { success: true, state: 'complete', message, result: { type } };
+    } catch (error) {
+      const failure = error instanceof SaveFailure ? error : new SaveFailure('errorRender');
+      console.error('Copying failed:', error instanceof SaveFailure ? failure.code : error?.name);
+      const reported = (options.ownBox && await this.boxIsOpen(tab, options.selection?.frameId)) || await this.reportFailure(failure, content, type, tab, { ...options, copyText });
+      return { success: false, state: failure.state, code: failure.code, error: failure.message, reported };
     }
-
-    // Standard naming patterns
-    let baseName;
-    switch (this.settings.namingPattern) {
-      case 'firstline': {
-        const firstLine = content.split('\n')[0]
-          .substring(0, 50)
-          .replace(/[^a-z0-9]/gi, '_')
-          .replace(/_+/g, '_')
-          .toLowerCase()
-          .trim();
-
-        baseName = firstLine && firstLine.length > 3
-          ? firstLine
-          : `flashdoc_${timestamp}`;
-        break;
-      }
-
-      case 'custom': {
-        baseName = this.settings.customPattern
-          .replace('{date}', timestamp.split('_')[0])
-          .replace('{time}', timestamp.split('_')[1])
-          .replace('{type}', extension);
-        break;
-      }
-
-      case 'timestamp':
-      default:
-        baseName = `flashdoc_${timestamp}`;
-    }
-
-    return `${baseName}.${fileExtension}`;
   }
 
-  async createBlob(content, extension, html = '') {
+  async renderCopy(type, content, html, source, { context, note } = {}) {
+    if (type === 'copy-code') {
+      const { blocks } = FlashDocDocument.fromSelection({ text: content, html });
+      const marked = { type: 'code', text: content.replace(/\r\n?/g, '\n').replace(/^(?:[^\S\n]*\n)+/, '').trimEnd() };
+      const block = blocks.length === 1 && blocks[0].type === 'code' ? blocks[0] : marked;
+      return { text: FlashDocMarkdown.render({ blocks: [block] }), sourceSkipped: Boolean(source) };
+    }
+    if (type === 'copy-txt') {
+      const text = FlashDocText.render(FlashDocDocument.fromSelection({ text: content, html }), { text: content });
+      const wording = { label: chrome.i18n?.getMessage('exportSource') || undefined, language: chrome.i18n?.getUILanguage?.() };
+      return { text: source ? `${text}\n\n---\n${FlashDocSource.lines(source, wording).join('\n')}\n` : text };
+    }
+    const { blob } = await this.createBlob(content, /ai/.test(type) ? 'ai-context' : 'md', html, { source, context, note });
+    return { text: await blob.text() };
+  }
+
+  // The AI context box tells its own failures, unless it was closed meanwhile.
+  async boxIsOpen(tab, frameId) {
+    const [open] = await chrome.scripting.executeScript({ target: { tabId: tab?.id, frameIds: [frameId || 0] }, func: () => Boolean(document.getElementById('flashdoc-ai')) }).catch(() => []);
+    return open?.result === true;
+  }
+
+  // The worker has no clipboard. The frame with the selection has the focus; a
+  // frame that may not write leaves it to the page around it.
+  async writeToClipboard(text, tab, frameId) {
+    if (!tab?.id) return false;
+    for (const id of new Set([frameId || 0, 0])) {
+      const target = { tabId: tab.id, frameIds: [id] };
+      try {
+        await chrome.scripting.executeScript({ target, files: ['clipboard.js'] });
+        const [written] = await chrome.scripting.executeScript({ target, func: (value) => globalThis.FlashDocClipboard.write(value), args: [text] });
+        if (written?.result === true) return true;
+      } catch (error) {
+        console.warn('Clipboard unavailable in this frame:', error?.name);
+      }
+    }
+    return false;
+  }
+
+  // Resolves once Chrome has finished the file; throws a SaveFailure otherwise.
+  async downloadFile(request, record) {
+    let id;
+    try {
+      id = await chrome.downloads.download(request);
+    } catch (error) {
+      throw new SaveFailure(/cancell?ed/i.test(error?.message || '') ? 'cancelled' : 'errorRejected');
+    }
+    // Set in the same step as the answer above, so that no event is missed.
+    const settled = new Promise((resolve) => this.openDownloads.set(id, resolve));
+    // Only for a worker that is stopped while a save dialog is open.
+    await this.updatePendingDownloads((pending) => { pending[id] = record; });
+    const [item] = await chrome.downloads.search({ id });
+    if (!item || item.state !== 'in_progress') this.openDownloads.get(id)?.(item || { state: 'unknown' });
+    const outcome = await settled;
+    this.openDownloads.delete(id);
+    await this.updatePendingDownloads((pending) => { delete pending[id]; });
+    if (outcome.state === 'interrupted') throw new SaveFailure(INTERRUPT_CODES[outcome.error] || 'errorInterrupted', 'interrupted');
+    const [final] = await chrome.downloads.search({ id });
+    return { id, state: outcome.state, name: final?.filename?.split(/[\\/]/).pop() || null };
+  }
+
+  async onDownloadChanged(delta) {
+    const state = delta.state?.current;
+    if (state !== 'complete' && state !== 'interrupted') return;
+    const outcome = { state, error: delta.error?.current };
+    const waiting = this.openDownloads.get(delta.id);
+    if (waiting) { waiting(outcome); return; }
+    // The worker was stopped in between: finish the count and the message. The
+    // marked text is gone by then, so nothing is offered to try again.
+    await this.ready;
+    let record = null;
+    await this.updatePendingDownloads((pending) => { record = pending[delta.id] || null; delete pending[delta.id]; });
+    if (!record) return;
+    this.closeHiddenPage();
+    if (state === 'complete') {
+      await this.recordSave(record);
+      this.showNotification(translate('feedback_savedAs', [record.type.toUpperCase()]));
+    } else {
+      this.showNotification(translate('feedback_' + (INTERRUPT_CODES[outcome.error] || 'errorInterrupted')), 'error');
+    }
+  }
+
+  // Ids and formats of running downloads, in memory of the browser only.
+  updatePendingDownloads(change) {
+    const area = chrome.storage.session;
+    if (!area) return Promise.resolve();
+    this.pendingUpdate = this.pendingUpdate.then(async () => {
+      const { pendingDownloads = {} } = await area.get('pendingDownloads');
+      change(pendingDownloads);
+      await area.set({ pendingDownloads });
+    }).catch((error) => console.warn('Pending downloads unavailable:', error?.name));
+    return this.pendingUpdate;
+  }
+
+  // The file is there already. A counter that cannot be stored, for example on
+  // a full disk, must not turn the save into a failure with a second attempt.
+  async recordSave(record) {
+    try {
+      await this.countSave(record);
+    } catch (error) {
+      console.warn('Statistics not stored:', error?.name);
+    }
+  }
+
+  async countSave({ type, prefix, source, detected }) {
+    this.stats.totalFiles++;
+    const now = new Date();
+    const todayKey = now.toISOString().slice(0, 10);
+    if (this.stats.todaysDate !== todayKey) {
+      this.stats.todaysDate = todayKey;
+      this.stats.todayFiles = 0;
+    }
+    this.stats.todayFiles++;
+    this.stats.lastTimestamp = now.getTime();
+    this.stats.lastAction = { type, prefix, ...(source ? { source: true } : {}) };
+    await this.saveStats();
+    if (this.settings.trackFormatUsage) await this.trackFormatUsage(type);
+    if (this.settings.trackDetectionAccuracy && detected) await this.countAutomaticChoice();
+  }
+
+  // One message per failure: in the tab if the selection can be kept there,
+  // otherwise as a notification, otherwise as a mark on the icon.
+  async reportFailure(failure, content, type, tab, options) {
+    const keepsSelection = failure.state !== 'cancelled' && Boolean(content?.trim());
+    if (keepsSelection && tab?.id && tab.url) {
+      const job = {
+        selection: options.selection || FlashDocSelection.createSelectionPayload({ text: content, html: options.html }),
+        type, prefix: options.prefix || null, saveAs: options.saveAs || false, source: options.source === true,
+        copyText: options.copyText
+      };
+      try {
+        const target = { tabId: tab.id };
+        await chrome.scripting.executeScript({ target, files: ['clipboard.js', 'panel.js', 'failure-panel.js'] });
+        const [shown] = await chrome.scripting.executeScript({
+          target,
+          func: (data) => globalThis.FlashDocFailurePanel.show(data),
+          args: [{ code: failure.code, message: failure.message, url: pageUrl(tab.url), job }]
+        });
+        if (shown?.result) return true;
+      } catch (error) {
+        console.warn('Failure panel unavailable:', error?.name);
+      }
+    }
+    if (this.settings.showNotifications) this.showNotification(failure.message, 'error');
+    else if (tab?.id && failure.state !== 'cancelled') {
+      await chrome.action.setBadgeText({ tabId: tab.id, text: '!' }).catch(() => {});
+      await chrome.action.setTitle?.({ tabId: tab.id, title: failure.message }).catch(() => {});
+    }
+    return false;
+  }
+
+  toMarkdown(text, html) {
+    return FlashDocMarkdown.render(FlashDocDocument.fromSelection({ text, html }), {
+      text,
+      isMarkdown: (value) => this.detectContentType(value) === 'md',
+      labels: { mergedCells: chrome.i18n?.getMessage('exportMergedCells') || undefined }
+    });
+  }
+
+  async createBlob(content, extension, html = '', { source = null, sourceInCode = false, context = null, note = '' } = {}) {
+    const wording = { label: chrome.i18n?.getMessage('exportSource') || undefined, language: chrome.i18n?.getUILanguage?.() };
+    const sourceBlocks = source ? FlashDocSource.blocks(source, wording) : [];
+    const withSource = (model) => (source ? { ...model, blocks: [...model.blocks, ...sourceBlocks] } : model);
+
     if (extension === 'pdf') {
-      const pdfBlob = this.createPdfBlob(content, html);
-      return { blob: pdfBlob, mimeType: 'application/pdf' };
+      const message = (key, args) => chrome.i18n?.getMessage(key, args) || undefined;
+      const labels = Object.fromEntries(Object.entries({
+        continued: message('exportContinued'),
+        missing: message('exportMissingGlyphs') && ((count, example) => message('exportMissingGlyphs', [String(count), example]))
+      }).filter(([, label]) => label));
+      const { blob, missing } = await FlashDocPdf.render(withSource(FlashDocDocument.fromSelection({ text: content, html })), { labels });
+      return { blob, mimeType: 'application/pdf', missingCharacters: missing };
+    }
+
+    if (extension === 'html-document') {
+      const label = (key) => chrome.i18n?.getMessage(key) || undefined;
+      const labels = Object.fromEntries(Object.entries({
+        contents: label('exportContents'), table: label('exportTable'), done: label('exportDone'), open: label('exportOpen')
+      }).filter(([, value]) => value));
+      const model = FlashDocDocument.fromSelection({ text: content, html });
+      const markup = FlashDocHtml.render(withSource(model), { language: await this.languageOf(FlashDocDocument.textOf(model.blocks)), labels });
+      const mimeType = 'text/html;charset=utf-8';
+      return { blob: new Blob([markup], { type: mimeType }), mimeType };
+    }
+
+    // Data keeps every token. Invalid data is an error the user decides about.
+    if (extension === 'json' || extension === 'json-document') {
+      const json = extension === 'json'
+        ? FlashDocJson.formatData(content)
+        : FlashDocJson.renderDocument({ ...FlashDocDocument.fromSelection({ text: content, html }), source });
+      const mimeType = 'application/json;charset=utf-8';
+      return { blob: new Blob([json], { type: mimeType }), mimeType, sourceSkipped: Boolean(source) && extension === 'json' };
     }
 
     if (extension === 'docx') {
       // Note: createDocxBlob is now async, caller must await
-      const docxBlob = await this.createDocxBlob(content, html);
+      const docxBlob = await this.createDocxBlob(content, html, source && FlashDocSource.lines(source, wording), source?.url);
       return { blob: docxBlob, mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
     }
 
@@ -1937,7 +1647,6 @@ class FlashDoc {
       'js': 'text/javascript;charset=utf-8',
       'ts': 'text/typescript;charset=utf-8',
       'tsx': 'text/typescript;charset=utf-8',
-      'json': 'application/json;charset=utf-8',
       'html': 'text/html;charset=utf-8',
       'css': 'text/css;charset=utf-8',
       'xml': 'application/xml;charset=utf-8',
@@ -1951,230 +1660,98 @@ class FlashDoc {
 
     if (extension === 'label') {
       const labelBlob = this.createLabelPdf(content);
-      return { blob: labelBlob, mimeType: 'application/pdf' };
+      return { blob: labelBlob, mimeType: 'application/pdf', sourceSkipped: Boolean(source) };
+    }
+
+    if (extension === 'ai-context') {
+      const around = context?.text?.trim() ? this.toMarkdown(context.text, context.html || '') : '';
+      const markup = FlashDocAiContext.render({ selection: this.toMarkdown(content, html), context: around, note: String(note || ''), source });
+      return { blob: new Blob([markup], { type: 'text/markdown;charset=utf-8' }), mimeType: 'text/markdown;charset=utf-8' };
     }
 
     if (extension === 'md') {
-      // Convert HTML to proper Markdown, or structure plain text
-      const markdownContent = HtmlToMarkdown.convert(html, content);
-      const blob = new Blob([markdownContent], { type: 'text/markdown;charset=utf-8' });
+      const markdownContent = this.toMarkdown(content, html);
+      const origin = source ? FlashDocMarkdown.render({ blocks: sourceBlocks }) : '';
+      // Marked Markdown can end inside a code block; the source goes first then.
+      const open = (markdownContent.match(/^ {0,3}(?:`{3,}|~{3,})/gm) || []).length % 2;
+      const parts = !source ? [markdownContent] : open ? [origin.replace(/^---\n\n/, ''), '\n---\n\n', markdownContent] : [markdownContent, '\n', origin];
+      const blob = new Blob(parts, { type: 'text/markdown;charset=utf-8' });
       return { blob, mimeType: 'text/markdown;charset=utf-8' };
     }
+
+    const signed = (text) => (source ? `${text.replace(/\n+$/, '')}\n\n---\n${FlashDocSource.lines(source, wording).join('\n')}\n` : text);
 
     // Use structure-preserving conversion for txt if HTML available
     if (extension === 'txt' && html && html.trim()) {
       const tokens = HtmlTokenizer.tokenize(html);
       const blocks = BlockBuilder.build(tokens);
       const text = blocks.map(b => b.runs.map(r => r.text).join('')).join('\n\n');
-      return { blob: new Blob([text], { type: 'text/plain;charset=utf-8' }), mimeType: 'text/plain;charset=utf-8' };
+      return { blob: new Blob([signed(text)], { type: 'text/plain;charset=utf-8' }), mimeType: 'text/plain;charset=utf-8' };
     }
 
     const mimeType = mimeTypes[extension] || 'text/plain;charset=utf-8';
-    return { blob: new Blob([content], { type: mimeType }), mimeType };
+    if (extension === 'txt') return { blob: new Blob([signed(content)], { type: mimeType }), mimeType };
+    // Code and HTML source stay as marked unless a comment is wanted.
+    const commented = source && sourceInCode ? FlashDocSource.comment(content, extension, source, wording) : null;
+    return { blob: new Blob([commented ?? content], { type: mimeType }), mimeType, sourceSkipped: Boolean(source) && commented === null };
   }
 
-  // Create markdown with proper structure preservation
-  createMdBlob(content, html = '') {
-    let markdown;
-    if (html && html.trim()) {
-      const tokens = HtmlTokenizer.tokenize(html);
-      const blocks = BlockBuilder.build(tokens);
-      markdown = MarkdownRenderer.renderToMarkdown(blocks);
-    } else {
-      markdown = content;
+  // Chrome keeps the address of every download in its history. A data: address
+  // would put the whole file there, so a hidden page holds it instead and
+  // Chrome only sees "blob:…". There is no way back to data: if that fails.
+  async prepareDownloadUrl(blob) {
+    this.heldFiles++;
+    let page;
+    let url;
+    const revoke = () => {
+      if (url) page.postMessage(url);
+      this.heldFiles--;
+      return this.closeHiddenPage();
+    };
+    try {
+      page = await this.openHiddenPage();
+      url = await new Promise((resolve, reject) => {
+        const { port1, port2 } = new MessageChannel();
+        const timer = setTimeout(() => reject(new Error('No answer from the hidden page')), 10000);
+        port1.onmessage = ({ data }) => { clearTimeout(timer); port1.close(); resolve(data); };
+        page.postMessage(blob, [port2]);
+      });
+      return { url, revoke };
+    } catch (error) {
+      revoke();
+      throw error;
     }
-    return new Blob([markdown.replace(/\r\n/g, '\n').replace(/\r/g, '\n')], { type: 'text/markdown;charset=utf-8' });
   }
 
-  async prepareDownloadUrl(blob, mimeType) {
-    const supportsObjectUrl = globalThis.URL && typeof globalThis.URL.createObjectURL === 'function';
-    if (supportsObjectUrl) {
-      const objectUrl = URL.createObjectURL(blob);
-      return {
-        url: objectUrl,
-        revoke: () => URL.revokeObjectURL(objectUrl)
-      };
-    }
-
-    const buffer = await blob.arrayBuffer();
-    const bytes = new Uint8Array(buffer);
-    const chunkSize = 0x8000;
-    const binaryChunks = [];
-    for (let i = 0; i < bytes.length; i += chunkSize) {
-      const chunk = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
-      binaryChunks.push(String.fromCharCode.apply(null, chunk));
-    }
-
-    const base64 = btoa(binaryChunks.join(''));
-    return {
-      url: `data:${mimeType};base64,${base64}`,
-      revoke: () => {}
-    };
+  // Chrome allows one hidden page. Opening and closing take turns, so that no
+  // save gets a page that is just being closed.
+  inTurn(work) {
+    const turn = this.hiddenPageWork.then(work);
+    this.hiddenPageWork = turn.catch(() => {});
+    return turn;
   }
 
-  // DEPRECATED: parseHtmlContent removed in v2
-  // Replaced by: HtmlTokenizer.tokenize() + BlockBuilder.build()
-  // See FORMATTING ENGINE v2 at top of file
+  openHiddenPage() {
+    const address = chrome.runtime.getURL('offscreen.html');
+    const find = async () => (await self.clients.matchAll({ type: 'all', includeUncontrolled: true })).find((client) => client.url === address);
+    return this.inTurn(async () => {
+      const open = await find();
+      if (open) return open;
+      await chrome.offscreen.createDocument({ url: 'offscreen.html', reasons: ['BLOBS'], justification: 'Holds a file until Chrome has saved it, so that its content does not get into the download history.' });
+      const page = await find();
+      if (!page) throw new Error('Hidden page not found');
+      return page;
+    });
+  }
 
-  createPdfBlob(content, html = '') {
-    const { jsPDF } = jspdf;
-    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-
-    const pageWidth = doc.internal.pageSize.getWidth();
-    const pageHeight = doc.internal.pageSize.getHeight();
-    const margin = 20;
-    const maxWidth = pageWidth - (margin * 2);
-
-    // Parse HTML or structure plain text
-    let blocks;
-    if (html && html.trim()) {
-      const tokens = HtmlTokenizer.tokenize(html);
-      blocks = BlockBuilder.build(tokens);
-    }
-    if (!blocks || blocks.length === 0) {
-      // Use PlainTextStructurer for intelligent structure detection
-      blocks = PlainTextStructurer.structure(content);
-    }
-    if (!blocks || blocks.length === 0) {
-      // Absolute fallback: single paragraph with all content
-      blocks = [{
-        type: 'paragraph',
-        runs: [{ text: content.trim(), bold: false, italic: false, underline: false, strikethrough: false, code: false }]
-      }];
-    }
-
-    const fontSizes = {
-      h1: 20, h2: 16, h3: 14, h4: 12, h5: 11, h6: 10,
-      paragraph: 11, 'list-item': 11
-    };
-    const lineHeights = {
-      h1: 9, h2: 7.5, h3: 6.5, h4: 5.5, h5: 5, h6: 5,
-      paragraph: 5, 'list-item': 5
-    };
-    const spacingAfter = {
-      h1: 4, h2: 3, h3: 2.5, h4: 2, h5: 1.5, h6: 1.5,
-      paragraph: 3, 'list-item': 1.5
-    };
-
-    let y = margin;
-    PdfListContext.reset();
-
-    const checkPageBreak = (neededHeight) => {
-      if (y + neededHeight > pageHeight - margin) {
-        doc.addPage();
-        y = margin;
-        return true;
-      }
-      return false;
-    };
-
-    /**
-     * Collect all text from a block's runs into segments with formatting info,
-     * then word-wrap them together across the full line width.
-     * This fixes the issue where individual runs would overflow the line.
-     */
-    const renderBlockRuns = (block, startX, fontSize, lineHeight) => {
-      // Build a flat list of word-segments with formatting
-      const segments = [];
-      for (const run of block.runs) {
-        if (!run.text) continue;
-        // Don't skip whitespace-only runs - they may be spaces between words
-        const text = run.text;
-
-        let fontStyle = 'normal';
-        if (run.bold && run.italic) fontStyle = 'bolditalic';
-        else if (run.bold) fontStyle = 'bold';
-        else if (run.italic) fontStyle = 'italic';
-        if (block.type === 'heading') fontStyle = run.italic ? 'bolditalic' : 'bold';
-
-        const fontFamily = run.code ? 'courier' : 'helvetica';
-
-        // Split text into words, preserving spaces
-        const words = text.split(/(\s+)/);
-        for (const word of words) {
-          if (word.length === 0) continue;
-          segments.push({
-            text: word,
-            fontFamily,
-            fontStyle,
-            fontSize,
-            isSpace: !word.trim()
-          });
-        }
-      }
-
-      if (segments.length === 0) return;
-
-      // Render segments with proper word wrapping
-      let x = startX;
-      const indentX = startX; // Return to this X on new line
-
-      for (let si = 0; si < segments.length; si++) {
-        const seg = segments[si];
-        doc.setFont(seg.fontFamily, seg.fontStyle);
-        doc.setFontSize(seg.fontSize);
-        const segWidth = doc.getTextWidth(seg.text);
-
-        // Check if this word would overflow the line
-        if (!seg.isSpace && x + segWidth > margin + maxWidth + 0.5 && x > indentX + 1) {
-          // Move to next line
-          y += lineHeight;
-          checkPageBreak(lineHeight);
-          x = indentX;
-          // Skip leading spaces on new line
-          if (seg.isSpace) continue;
-        }
-
-        // Skip trailing spaces at line start
-        if (seg.isSpace && Math.abs(x - indentX) < 0.5) continue;
-
-        checkPageBreak(lineHeight);
-        doc.text(seg.text, x, y);
-        x += segWidth;
-      }
-    };
-
-    for (const block of blocks) {
-      const blockType = block.type === 'heading' ? `h${block.level}` : block.type;
-      const fontSize = fontSizes[blockType] || fontSizes.paragraph;
-      const lineHeight = lineHeights[blockType] || lineHeights.paragraph;
-      let x = margin;
-
-      // Extra spacing before headings (not for the very first element)
-      if (block.type === 'heading' && y > margin + 1) {
-        y += 4;
-      }
-
-      // Get list prefix
-      const prefix = PdfListContext.getPrefix(block);
-      if (prefix) {
-        const indent = (block.listLevel || 0) * 6;
-        x = margin + indent;
-        checkPageBreak(lineHeight);
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(fontSize);
-        doc.text(prefix, x, y);
-        x += doc.getTextWidth(prefix);
-      }
-
-      checkPageBreak(lineHeight);
-
-      // Draw heading underline for H1
-      if (block.type === 'heading' && block.level === 1) {
-        renderBlockRuns(block, x, fontSize, lineHeight);
-        y += 1.5;
-        doc.setDrawColor(60, 60, 60);
-        doc.setLineWidth(0.3);
-        doc.line(margin, y, margin + maxWidth, y);
-        y += spacingAfter.h1;
-      } else {
-        renderBlockRuns(block, x, fontSize, lineHeight);
-        y += lineHeight + (spacingAfter[blockType] || spacingAfter.paragraph);
-      }
-    }
-
-    console.log('[PDF] Generation complete, y position:', y);
-    return doc.output('blob');
+  // Stays open while Chrome still saves a file, also one that a stopped worker
+  // began. Chrome is asked, because own notes can be out of date after a stop.
+  closeHiddenPage() {
+    return this.inTurn(async () => {
+      if (this.heldFiles) return;
+      const running = await chrome.downloads.search({ state: 'in_progress' });
+      if (!this.heldFiles && !running.some((item) => item.byExtensionId === chrome.runtime.id)) await chrome.offscreen.closeDocument();
+    }).catch(() => {}); // none open
   }
 
   createLabelPdf(content) {
@@ -2256,15 +1833,13 @@ class FlashDoc {
     return doc.output('blob');
   }
 
-  async createDocxBlob(content, html = '') {
-    const { Document, Paragraph, TextRun, Packer, HeadingLevel, AlignmentType, BorderStyle } = docx;
+  async createDocxBlob(content, html = '', sourceLines = null, sourceUrl = null) {
+    const { Document, Paragraph, TextRun, ExternalHyperlink, Packer, HeadingLevel, AlignmentType, BorderStyle } = docx;
 
     // Parse HTML or structure plain text
     let blocks;
     if (html && html.trim()) {
       const tokens = HtmlTokenizer.tokenize(html);
-      console.log('[DOCX] Tokens count:', tokens.length);
-      console.log('[DOCX] Tokens:', JSON.stringify(tokens.slice(0, 10), null, 2));
       blocks = BlockBuilder.build(tokens);
     }
     if (!blocks || blocks.length === 0) {
@@ -2340,6 +1915,15 @@ class FlashDoc {
     }
 
     // Create professional document with proper styles
+    if (sourceLines) {
+      const line = (text, link) => {
+        const run = new TextRun({ text, size: 18, ...(link ? { style: 'Hyperlink' } : {}) });
+        return new Paragraph({ children: [link ? new ExternalHyperlink({ link, children: [run] }) : run] });
+      };
+      paragraphs.push(new Paragraph({ children: [], border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: 'C7D3D3', space: 1 } } }));
+      paragraphs.push(...sourceLines.map((text) => line(text, text === sourceUrl ? sourceUrl : null)));
+    }
+
     const docDocument = new Document({
       numbering: DocxRenderer.createNumberingConfig(),
       styles: {
@@ -2403,6 +1987,58 @@ class FlashDoc {
     return await Packer.toBlob(docDocument);
   }
 
+  // 'never' (default), 'explicit' (only actions with source, such as a shortcut
+  // with that option) or 'always'. The policy also limits explicit actions.
+  wantsSource(options) {
+    const policy = this.settings.sourcePolicy;
+    return policy === 'always' || (policy === 'explicit' && options.source === true);
+  }
+
+  // The tab's title belongs to its own page only, not to an embedded one.
+  originOf(selection, tab) {
+    const url = selection?.sourceUrl || tab?.url || null;
+    return { url, title: pageUrl(url) === pageUrl(tab?.url) ? tab?.title : '' };
+  }
+
+  // Recognised on this device by Chrome; short texts fall back to the UI language.
+  async languageOf(text) {
+    try {
+      const { isReliable, languages } = await chrome.i18n.detectLanguage(text.slice(0, 5000));
+      if (isReliable && languages[0] && languages[0].language !== 'und') return Intl.getCanonicalLocales(languages[0].language)[0]; // iw -> he
+    } catch { /* not available */ }
+    const language = chrome.i18n?.getUILanguage?.() || '';
+    return /^(ar|fa|he|iw|ur)\b/.test(language) && !/[\u0590-\u08ff]/.test(text) ? '' : language;
+  }
+
+  // Before there was a favourite, the first ticked entry stood first. After an
+  // update it stays there; only new installations start with Markdown.
+  async keepFirstEntry() {
+    const { contextMenuFormats, favoriteAction, offeredFormats } = await chrome.storage.sync.get(['contextMenuFormats', 'favoriteAction', 'offeredFormats']);
+    if (favoriteAction || offeredFormats?.includes('copy-md')) return; // installed with a favourite
+    const first = DEFAULT_CONTEXT_MENU_FORMATS.find((id) => !contextMenuFormats?.length || contextMenuFormats.includes(id)) || 'auto';
+    await chrome.storage.sync.set({ favoriteAction: first });
+    this.settings.favoriteAction = first;
+    this.setupContextMenus();
+  }
+
+  // Formats added later show up for everyone who had all formats switched on.
+  // Once per format: whoever switches it off afterwards keeps it off.
+  async offerNewFormats() {
+    const { contextMenuFormats: stored, offeredFormats = [] } = await chrome.storage.sync.get(['contextMenuFormats', 'offeredFormats']);
+    const added = [...Object.keys(DOCUMENT_FORMATS), ...COPY_ACTIONS, 'expand', 'ai-context'].filter(id => !offeredFormats.includes(id));
+    if (!added.length) return;
+    const update = { offeredFormats: [...offeredFormats, ...added] };
+    const before = DEFAULT_CONTEXT_MENU_FORMATS.filter(id => !added.includes(id));
+    if (Array.isArray(stored) && before.every(id => stored.includes(id))) {
+      update.contextMenuFormats = [...new Set([...stored, ...added])];
+    }
+    await chrome.storage.sync.set(update);
+    if (update.contextMenuFormats) {
+      this.settings.contextMenuFormats = update.contextMenuFormats;
+      this.setupContextMenus();
+    }
+  }
+
   detectContentType(content) {
     if (typeof DetectionUtils?.detectContentType === 'function') {
       return DetectionUtils.detectContentType(content);
@@ -2423,16 +2059,15 @@ class FlashDoc {
     }
   }
 
-  async trackDetectionAccuracy(detectedFormat) {
+  // Finished files whose format FlashDoc chose. Whether the choice was right is
+  // unknown: nobody confirms it. The key keeps its name for stored settings and
+  // backups; "correct" from earlier versions was never measured and is dropped.
+  async countAutomaticChoice() {
     try {
-      const stored = await chrome.storage.local.get(['detectionAccuracy']);
-      const accuracy = stored.detectionAccuracy || { total: 0, correct: 0 };
-      accuracy.total++;
-      // For now, we assume detection is correct. In future, users could provide feedback
-      accuracy.correct++;
-      await chrome.storage.local.set({ detectionAccuracy: accuracy });
+      const { detectionAccuracy } = await chrome.storage.local.get(['detectionAccuracy']);
+      await chrome.storage.local.set({ detectionAccuracy: { total: (detectionAccuracy?.total || 0) + 1 } });
     } catch (error) {
-      console.error('Failed to track detection accuracy:', error);
+      console.error('Counting the automatic choice failed:', error?.name);
     }
   }
 
@@ -2462,6 +2097,12 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   // automatic injection (FLAS-5). Privacy-blocked pages stay untouched.
   try {
     await flashDoc.ready;
+    if (details.reason === 'update') {
+      await flashDoc.keepFirstEntry().catch((error) => console.warn('First menu entry not kept:', error?.name));
+    }
+    if (details.reason === 'install' || details.reason === 'update') {
+      await flashDoc.offerNewFormats().catch((error) => console.warn('New formats not offered:', error?.name));
+    }
     const tabs = await chrome.tabs.query({});
     for (const tab of tabs) {
       if (tab.id && tab.url &&

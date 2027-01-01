@@ -7,6 +7,118 @@
     "message": "⚡ Select → Save → Done. Instant file creation from any text. PDF, Markdown, Code, YAML - all formats, zero friction.",
     "description": "Extension description"
   },
+  "exportContinued": {
+    "message": "(continued)",
+    "description": "Marks a table cell in a PDF that began on the page before"
+  },
+  "exportMissingGlyphs": {
+    "message": "Characters without a glyph in this PDF: $1. They are printed as Unicode numbers, for example $2. Save the selection as Markdown to keep them unchanged.",
+    "description": "Notice at the top of a PDF; $1 is a number, $2 an example such as [U+0928]"
+  },
+  "exportMergedCells": {
+    "message": "Merged cells (rows × columns)",
+    "description": "Note below an exported table whose merged cells the format cannot show"
+  },
+  "feedback_saved": {
+    "message": "$1 saved.",
+    "description": "Save feedback: saved"
+  },
+  "feedback_savedAs": {
+    "message": "Saved as $1.",
+    "description": "Save feedback: savedAs"
+  },
+  "feedback_accepted": {
+    "message": "Download started. Chrome has not confirmed the finished file.",
+    "description": "Save feedback: accepted"
+  },
+  "feedback_cancelled": {
+    "message": "Save cancelled. No file was created.",
+    "description": "Save feedback: cancelled"
+  },
+  "feedback_errorRender": {
+    "message": "The file could not be created from this selection.",
+    "description": "Save feedback: errorRender"
+  },
+  "feedback_errorRejected": {
+    "message": "Chrome did not accept the download. Check the folder in the FlashDoc settings.",
+    "description": "Save feedback: errorRejected"
+  },
+  "feedback_errorInterrupted": {
+    "message": "The download was interrupted. No complete file was saved.",
+    "description": "Save feedback: errorInterrupted"
+  },
+  "feedback_errorFolder": {
+    "message": "Chrome could not write the file. Check whether the download folder exists and can be changed.",
+    "description": "Save feedback: errorFolder"
+  },
+  "feedback_errorNoSpace": {
+    "message": "There is not enough disk space for the file.",
+    "description": "Save feedback: errorNoSpace"
+  },
+  "feedback_errorBlocked": {
+    "message": "Chrome or a security program blocked the file.",
+    "description": "Save feedback: errorBlocked"
+  },
+  "feedback_errorRestricted": {
+    "message": "FlashDoc could not read this page. Chrome keeps extensions off some pages.",
+    "description": "Save feedback: errorRestricted"
+  },
+  "feedback_errorNoSelection": {
+    "message": "Select text first.",
+    "description": "Save feedback: errorNoSelection"
+  },
+  "feedback_errorNoTab": {
+    "message": "No active tab.",
+    "description": "Save feedback: errorNoTab"
+  },
+  "feedback_errorUnavailable": {
+    "message": "FlashDoc was updated or turned off. Reload this page and try again.",
+    "description": "Save feedback: errorUnavailable"
+  },
+  "feedback_errorUnknown": {
+    "message": "FlashDoc stopped before it could confirm the file. Check your downloads before you try again.",
+    "description": "Save feedback: errorUnknown"
+  },
+  "feedback_chooseFolder": {
+    "message": "Choose where to save the file.",
+    "description": "Save feedback: chooseFolder"
+  },
+  "feedback_plainText": {
+    "message": "Formatting could not be read on this page, so only the text was saved.",
+    "description": "Save feedback: plainText"
+  },
+  "feedback_missingGlyphs": {
+    "message": "Characters that could not be drawn: $1. See the note in the PDF.",
+    "description": "Save feedback: missingGlyphs"
+  },
+  "feedback_keep": {
+    "message": "Your selection stays available here until you close this message or leave the tab.",
+    "description": "Save feedback: keep"
+  },
+  "feedback_retry": {
+    "message": "Try again",
+    "description": "Save feedback: retry"
+  },
+  "feedback_copy": {
+    "message": "Copy as text",
+    "description": "Save feedback: copy"
+  },
+  "feedback_close": {
+    "message": "Close",
+    "description": "Save feedback: close"
+  },
+  "feedback_copied": {
+    "message": "Copied as text.",
+    "description": "Save feedback: copied"
+  },
+  "feedback_copyFailed": {
+    "message": "Copying was blocked. Your selection is still available here.",
+    "description": "Save feedback: copyFailed"
+  },
+  "feedback_busy": {
+    "message": "Saving …",
+    "description": "Save feedback: busy"
+  },
   "popup_title": {
     "message": "FlashDoc",
     "description": "Popup title"
@@ -108,11 +220,12 @@
     "description": "1 minute ago"
   },
   "popup_timeMinutesAgo": {
-    "message": "$minutes$ minute(s) ago",
-    "description": "Minutes ago (placeholder: $minutes$)",
+    "message": "$MINUTES$ minutes ago",
+    "description": "Minutes ago, 2 or more",
     "placeholders": {
       "minutes": {
-        "content": "$1"
+        "content": "$1",
+        "example": "5"
       }
     }
   },
@@ -121,11 +234,12 @@
     "description": "1 hour ago"
   },
   "popup_timeHoursAgo": {
-    "message": "$hours$ hour(s) ago",
-    "description": "Hours ago (placeholder: $hours$)",
+    "message": "$HOURS$ hours ago",
+    "description": "Hours ago, 2 or more",
     "placeholders": {
       "hours": {
-        "content": "$1"
+        "content": "$1",
+        "example": "5"
       }
     }
   },
@@ -134,11 +248,12 @@
     "description": "1 day ago"
   },
   "popup_timeDaysAgo": {
-    "message": "$days$ day(s) ago",
-    "description": "Days ago (placeholder: $days$)",
+    "message": "$DAYS$ days ago",
+    "description": "Days ago, 2 or more",
     "placeholders": {
       "days": {
-        "content": "$1"
+        "content": "$1",
+        "example": "5"
       }
     }
   },
@@ -195,7 +310,7 @@
     "description": "Custom pattern placeholder"
   },
   "options_tokensHelp": {
-    "message": "Available tokens: {date}, {time}, {type}",
+    "message": "Available tokens: {date}, {time}, {type}, {title}, {localdate}, {localtime}. {date} and {time} are UTC.",
     "description": "Tokens help (braces are literal)"
   },
   "options_livePreviewLabel": {
@@ -395,7 +510,7 @@
     "description": "Track format usage label"
   },
   "options_trackAccuracyLabel": {
-    "message": "Track auto-detection accuracy",
+    "message": "Count automatically chosen formats",
     "description": "Track accuracy label"
   },
   "options_recommendationsLabel": {
@@ -435,7 +550,7 @@
     "description": "Auto detect context menu"
   },
   "contextMenu_autoDesc": {
-    "message": "Let FlashDoc choose the best format",
+    "message": "FlashDoc chooses the format by the content",
     "description": "Auto detect description"
   },
   "contextMenu_txtLabel": {
@@ -463,11 +578,11 @@
     "description": "DOCX description"
   },
   "contextMenu_jsonLabel": {
-    "message": "JSON (.json)",
+    "message": "JSON data (.json)",
     "description": "JSON label"
   },
   "contextMenu_jsonDesc": {
-    "message": "APIs and structured data",
+    "message": "Checks and formats valid JSON",
     "description": "JSON description"
   },
   "contextMenu_jsLabel": {
@@ -495,11 +610,11 @@
     "description": "PY description"
   },
   "contextMenu_htmlLabel": {
-    "message": "HTML (.html)",
+    "message": "HTML source (.html)",
     "description": "HTML label"
   },
   "contextMenu_htmlDesc": {
-    "message": "Templates and snippets",
+    "message": "Saves marked source text unchanged",
     "description": "HTML description"
   },
   "contextMenu_cssLabel": {
@@ -739,7 +854,7 @@
     "description": "No active preset"
   },
   "slots_selectPreset": {
-    "message": "— Preset wählen —",
+    "message": "— Choose a preset —",
     "description": "Select preset placeholder"
   },
   "slots_applyPreset": {
@@ -771,7 +886,7 @@
     "description": "Share preset button"
   },
   "slots_presetCount": {
-    "message": "$used$/ $max$ Presets",
+    "message": "$used$/$max$ Presets",
     "description": "Preset count (placeholders: used, max)",
     "placeholders": {
       "used": {
@@ -831,7 +946,7 @@
     "description": "No shortcuts message"
   },
   "shortcuts_shortcutCount": {
-    "message": "$used$/ $max$ Shortcuts",
+    "message": "$used$/$max$ Shortcuts",
     "description": "Shortcut count (placeholders: used, max)",
     "placeholders": {
       "used": {
@@ -908,27 +1023,6 @@
     "message": "Smart Auto-Detection Enabled",
     "description": "Smart detection enabled"
   },
-  "recommendations_detectionAccuracy": {
-    "message": "Detection Accuracy: $percentage$%",
-    "description": "Detection accuracy (placeholder: percentage)",
-    "placeholders": {
-      "percentage": {
-        "content": "$1"
-      }
-    }
-  },
-  "recommendations_detectionDetails": {
-    "message": "$correct$ out of $total$ auto-detections were accurate",
-    "description": "Detection details (placeholders: correct, total)",
-    "placeholders": {
-      "correct": {
-        "content": "$1"
-      },
-      "total": {
-        "content": "$2"
-      }
-    }
-  },
   "recommendations_newFeatures": {
     "message": "New Format Detection Features",
     "description": "New features title"
@@ -966,5 +1060,922 @@
   "rtl_warning": {
     "message": "RTL Support: Hebrew and Arabic interfaces are supported. Layout will adapt automatically.",
     "description": "RTL support notice"
+  },
+  "contextMenu_html_documentLabel": {
+    "message": "HTML document (.html)",
+    "description": "Format name: HTML reading document"
+  },
+  "contextMenu_html_documentDesc": {
+    "message": "Reading page for the browser",
+    "description": "Short explanation of that format"
+  },
+  "exportContents": {
+    "message": "Contents",
+    "description": "HTML document: name of the contents list"
+  },
+  "exportTable": {
+    "message": "Table",
+    "description": "HTML document: spoken name of a table that can be scrolled"
+  },
+  "exportDone": {
+    "message": "Done",
+    "description": "HTML document: spoken state of a ticked task"
+  },
+  "exportOpen": {
+    "message": "Open",
+    "description": "HTML document: spoken state of an open task"
+  },
+  "contextMenu_json_documentLabel": {
+    "message": "JSON document (.json)",
+    "description": "Format name: document as JSON"
+  },
+  "contextMenu_json_documentDesc": {
+    "message": "Marked content as structured blocks",
+    "description": "Short explanation of that format"
+  },
+  "feedback_errorJson": {
+    "message": "This is not valid JSON. Problem at line $LINE$, column $COLUMN$ of the selection. Correct it and mark it again.",
+    "description": "Marked text is not valid JSON; the choices follow as buttons",
+    "placeholders": {
+      "line": {
+        "content": "$1",
+        "example": "3"
+      },
+      "column": {
+        "content": "$2",
+        "example": "14"
+      }
+    }
+  },
+  "feedback_text": {
+    "message": "Save as text",
+    "description": "Button: save the marked characters as a text file"
+  },
+  "feedback_document": {
+    "message": "Save as JSON document",
+    "description": "Button: save the selection as structured JSON document"
+  },
+  "content_auto": {
+    "message": "Auto",
+    "description": "Short label: FlashDoc picks the format"
+  },
+  "content_chooseFormat": {
+    "message": "Change format, now $FORMAT$",
+    "description": "Spoken name of the format selector on the page",
+    "placeholders": {
+      "format": {
+        "content": "$1",
+        "example": "MD"
+      }
+    }
+  },
+  "content_filesSaved": {
+    "message": "Files saved: $COUNT$",
+    "description": "Counter at the floating button",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "content_openMenu": {
+    "message": "Open FlashDoc menu",
+    "description": "Name of the floating button and the corner ball"
+  },
+  "content_pinPosition": {
+    "message": "Pin position",
+    "description": "Button: keep the corner ball where it is"
+  },
+  "content_saveAsFormat": {
+    "message": "Save as $FORMAT$",
+    "description": "Spoken name of a save button on the page",
+    "placeholders": {
+      "format": {
+        "content": "$1",
+        "example": "Markdown"
+      }
+    }
+  },
+  "content_saveCharacters": {
+    "message": "Save $COUNT$ characters",
+    "description": "Name of the floating button while text is marked",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "120"
+      }
+    }
+  },
+  "content_slotEmpty": {
+    "message": "Not configured",
+    "description": "Name of an empty button slot"
+  },
+  "popup_activationFailed": {
+    "message": "Activation failed",
+    "description": "Status after a failed activation"
+  },
+  "popup_privacyAlwaysOn": {
+    "message": "Always on: FlashDoc is paused on all pages",
+    "description": "Reason in the privacy banner"
+  },
+  "popup_privacySmartMatch": {
+    "message": "Smart match: $PATTERN$",
+    "description": "Reason in the privacy banner: the matching address pattern",
+    "placeholders": {
+      "pattern": {
+        "content": "$1",
+        "example": "*bank*"
+      }
+    }
+  },
+  "popup_repeatingFormat": {
+    "message": "Repeating $FORMAT$ …",
+    "description": "Status while the last action runs again",
+    "placeholders": {
+      "format": {
+        "content": "$1",
+        "example": "PDF"
+      }
+    }
+  },
+  "popup_savedTime": {
+    "message": "Saved: $TIME$",
+    "description": "Time of the last save",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "5 minutes ago"
+      }
+    }
+  },
+  "options_resetDone": {
+    "message": "All settings reset.",
+    "description": "Status after all settings were reset to default"
+  },
+  "options_privacyIntro": {
+    "message": "Choose when FlashDoc runs on web pages. The extension icon and the popup always stay available.",
+    "description": "Help text of the privacy section"
+  },
+  "options_privacyModeName": {
+    "message": "Privacy mode",
+    "description": "Label of the privacy mode select"
+  },
+  "options_privacyOptionOff": {
+    "message": "Always off — FlashDoc runs on all pages",
+    "description": "Privacy mode option: off"
+  },
+  "options_privacyOptionOn": {
+    "message": "Always on — FlashDoc runs only when you activate it",
+    "description": "Privacy mode option: on"
+  },
+  "options_privacyOptionSmart": {
+    "message": "Smart — based on URL patterns",
+    "description": "Privacy mode option: smart"
+  },
+  "options_privacyStatusOff": {
+    "message": "Privacy mode: off",
+    "description": "Privacy mode status badge: off"
+  },
+  "options_privacyStatusOn": {
+    "message": "Privacy mode: always on",
+    "description": "Privacy mode status badge: on"
+  },
+  "options_privacyStatusSmart": {
+    "message": "Privacy mode: smart",
+    "description": "Privacy mode status badge: smart"
+  },
+  "options_privacyNoteSmart": {
+    "message": "FlashDoc does not start on pages that match your URL patterns below. It works as usual on all other pages.",
+    "description": "Explanation of the smart privacy mode"
+  },
+  "options_patternsTitle": {
+    "message": "URL patterns",
+    "description": "Heading of the URL pattern list"
+  },
+  "options_patternsHelp": {
+    "message": "FlashDoc does not start by itself on pages that match these patterns. Use * as a wildcard. The popup and keyboard shortcuts still work there.",
+    "description": "Help text of the URL pattern list"
+  },
+  "options_patternInputLabel": {
+    "message": "New URL pattern",
+    "description": "Accessible label of the pattern input"
+  },
+  "options_patternPlaceholder": {
+    "message": "e.g. *://banking.example.com/* or *://*.internal.corp/*",
+    "description": "Placeholder of the pattern input"
+  },
+  "options_patternQuickAdd": {
+    "message": "Quick add:",
+    "description": "Label before the ready-made pattern buttons"
+  },
+  "options_patternPresetBanking": {
+    "message": "Banking",
+    "description": "Ready-made pattern for banking sites"
+  },
+  "options_patternsEmpty": {
+    "message": "No URL patterns yet. Add one above.",
+    "description": "Empty state of the pattern list"
+  },
+  "options_patternCount": {
+    "message": "$USED$/$MAX$ patterns",
+    "description": "Number of URL patterns in use",
+    "placeholders": {
+      "used": {
+        "content": "$1",
+        "example": "3"
+      },
+      "max": {
+        "content": "$2",
+        "example": "20"
+      }
+    }
+  },
+  "options_patternDeleteLabel": {
+    "message": "Remove pattern $PATTERN$",
+    "description": "Accessible label of the remove button of a URL pattern",
+    "placeholders": {
+      "pattern": {
+        "content": "$1",
+        "example": "*://mail.google.com/*"
+      }
+    }
+  },
+  "options_patternErrorEmpty": {
+    "message": "Enter a URL pattern.",
+    "description": "Error: pattern is empty"
+  },
+  "options_patternErrorTooLong": {
+    "message": "The pattern is too long. Maximum: $MAX$ characters.",
+    "description": "Error: pattern is too long",
+    "placeholders": {
+      "max": {
+        "content": "$1",
+        "example": "200"
+      }
+    }
+  },
+  "options_patternErrorProtocol": {
+    "message": "The pattern must start with *://, https:// or http://.",
+    "description": "Error: pattern has no protocol"
+  },
+  "options_patternErrorHost": {
+    "message": "The pattern needs a host name, for example *://*.example.com/*.",
+    "description": "Error: pattern has no host name"
+  },
+  "options_patternErrorTooBroad": {
+    "message": "This pattern matches every page. Make it more specific.",
+    "description": "Error: pattern matches all URLs"
+  },
+  "options_patternMaxReached": {
+    "message": "Maximum $MAX$ patterns allowed.",
+    "description": "Error: maximum number of patterns reached",
+    "placeholders": {
+      "max": {
+        "content": "$1",
+        "example": "20"
+      }
+    }
+  },
+  "options_patternDuplicate": {
+    "message": "This pattern already exists.",
+    "description": "Error: pattern is already in the list"
+  },
+  "options_patternAdded": {
+    "message": "Pattern added: $PATTERN$",
+    "description": "Status after a pattern was added",
+    "placeholders": {
+      "pattern": {
+        "content": "$1",
+        "example": "*://mail.google.com/*"
+      }
+    }
+  },
+  "options_patternRemoved": {
+    "message": "Pattern removed: $PATTERN$",
+    "description": "Status after a pattern was removed",
+    "placeholders": {
+      "pattern": {
+        "content": "$1",
+        "example": "*://mail.google.com/*"
+      }
+    }
+  },
+  "options_patternTestTitle": {
+    "message": "Test a URL",
+    "description": "Heading and accessible label of the URL test"
+  },
+  "options_patternTestHelp": {
+    "message": "Check whether your patterns block a URL.",
+    "description": "Help text of the URL test"
+  },
+  "options_patternTestPlaceholder": {
+    "message": "e.g. https://banking.example.com/dashboard",
+    "description": "Placeholder of the URL test input"
+  },
+  "options_patternTestBtn": {
+    "message": "Test",
+    "description": "Button that tests the URL"
+  },
+  "options_patternResultBlocked": {
+    "message": "Blocked",
+    "description": "URL test result: blocked. Followed by a dash and options_patternResultBlockedBy"
+  },
+  "options_patternResultBlockedBy": {
+    "message": "matches the pattern",
+    "description": "URL test result, followed by the pattern itself"
+  },
+  "options_patternResultAllowed": {
+    "message": "Allowed",
+    "description": "URL test result: allowed. Followed by a dash and options_patternResultNoMatch"
+  },
+  "options_patternResultNoMatch": {
+    "message": "no pattern matches this URL.",
+    "description": "URL test result: no pattern matches"
+  },
+  "options_shortcutNameLabel": {
+    "message": "Prefix",
+    "description": "Accessible label of the prefix input for a new shortcut"
+  },
+  "options_shortcutFormatLabel": {
+    "message": "Format",
+    "description": "Accessible label of the format select for a new shortcut"
+  },
+  "options_shortcutDeleteLabel": {
+    "message": "Delete shortcut $NAME$",
+    "description": "Accessible label of the delete button of a shortcut",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Design_save.md"
+      }
+    }
+  },
+  "options_slotLabel": {
+    "message": "Slot $NUMBER$",
+    "description": "Tooltip and accessible label of a slot select",
+    "placeholders": {
+      "number": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_slotEmpty": {
+    "message": "Empty",
+    "description": "Slot option: no button in this slot"
+  },
+  "options_slotWarningShortcut": {
+    "message": "This slot is empty because its shortcut was deleted.",
+    "description": "Tooltip of a slot whose shortcut no longer exists"
+  },
+  "options_slotWarningFormat": {
+    "message": "This slot is empty because its format is not supported.",
+    "description": "Tooltip of a slot with an unknown format"
+  },
+  "options_slotWarningInvalid": {
+    "message": "This slot is empty because its setting could not be read.",
+    "description": "Tooltip of a slot with an unreadable setting"
+  },
+  "options_slotsSaved": {
+    "message": "Slots saved.",
+    "description": "Status after the slots were saved"
+  },
+  "options_presetChooseFirst": {
+    "message": "Choose a preset first.",
+    "description": "Error: no preset selected"
+  },
+  "options_presetActivated": {
+    "message": "Preset \"$NAME$\" activated.",
+    "description": "Status after a preset was applied",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetDeactivated": {
+    "message": "Preset turned off.",
+    "description": "Status after the active preset was turned off"
+  },
+  "options_presetNotFound": {
+    "message": "Preset not found. Reload this page.",
+    "description": "Error: preset no longer exists"
+  },
+  "options_presetApplyError": {
+    "message": "The preset could not be applied.",
+    "description": "Error while applying a preset"
+  },
+  "options_presetSaveChoose": {
+    "message": "Choose a preset to overwrite, or create a new one.",
+    "description": "Error: no preset selected for saving"
+  },
+  "options_presetSaveConfirm": {
+    "message": "Save the current slots to \"$NAME$\"?",
+    "description": "Question before a preset is overwritten",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetSaved": {
+    "message": "Preset \"$NAME$\" saved.",
+    "description": "Status after a preset was saved",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetSaveError": {
+    "message": "The preset could not be saved.",
+    "description": "Error while saving a preset"
+  },
+  "options_presetDeleteChoose": {
+    "message": "Choose a preset to delete.",
+    "description": "Error: no preset selected for deleting"
+  },
+  "options_presetDeleteConfirm": {
+    "message": "Delete preset \"$NAME$\"?",
+    "description": "Question before a preset is deleted",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetDeleted": {
+    "message": "Preset \"$NAME$\" deleted.",
+    "description": "Status after a preset was deleted",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetDeleteError": {
+    "message": "The preset could not be deleted.",
+    "description": "Error while deleting a preset"
+  },
+  "options_presetMaxReached": {
+    "message": "Maximum $MAX$ presets allowed.",
+    "description": "Error: maximum number of presets reached",
+    "placeholders": {
+      "max": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "options_presetNamePrompt": {
+    "message": "Name of the preset:",
+    "description": "Question for the name of a new preset"
+  },
+  "options_presetDefaultName": {
+    "message": "Preset $NUMBER$",
+    "description": "Suggested name of a new preset",
+    "placeholders": {
+      "number": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_presetCreated": {
+    "message": "Preset \"$NAME$\" created and activated.",
+    "description": "Status after a preset was created",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetCreateError": {
+    "message": "The preset could not be created.",
+    "description": "Error while creating a preset"
+  },
+  "options_syncDone": {
+    "message": "Sync complete.",
+    "description": "Status after a manual sync"
+  },
+  "options_syncFailed": {
+    "message": "Sync failed: $ERROR$",
+    "description": "Error after a manual sync; the reason comes from Chrome",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "options_exportDone": {
+    "message": "Settings exported.",
+    "description": "Status after the settings were exported"
+  },
+  "options_exportFailed": {
+    "message": "Export failed: $ERROR$",
+    "description": "Error while exporting the settings; the reason comes from Chrome",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Storage unavailable"
+      }
+    }
+  },
+  "options_importDone": {
+    "message": "Settings imported: $COUNT$",
+    "description": "Status after the settings were imported",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_importFailed": {
+    "message": "Import failed: $ERROR$",
+    "description": "Error while importing the settings; the reason comes from Chrome",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "options_importInvalid": {
+    "message": "Import failed: this is not a FlashDoc settings file.",
+    "description": "Error: the imported file cannot be read"
+  },
+  "options_settingActivePreset": {
+    "message": "Active preset",
+    "description": "Name of a stored setting in the sync overview"
+  },
+  "options_settingStats": {
+    "message": "Statistics about saved files",
+    "description": "Name of stored data in the sync overview"
+  },
+  "options_settingFormatUsage": {
+    "message": "Format usage",
+    "description": "Name of stored data in the sync overview"
+  },
+  "options_settingDetectionAccuracy": {
+    "message": "Count of automatically chosen formats",
+    "description": "Name of stored data in the sync overview"
+  },
+  "options_settingLastSync": {
+    "message": "Time of the last sync",
+    "description": "Name of stored data in the sync overview"
+  },
+  "options_settingConflictLog": {
+    "message": "Log of sync conflicts",
+    "description": "Name of stored data in the sync overview"
+  },
+  "locale_code": {
+    "message": "en",
+    "description": "Language of this file, as HTML lang value"
+  },
+  "exportSource": {
+    "message": "Source",
+    "description": "Label in front of the source of an exported selection"
+  },
+  "menu_saveAs": {
+    "message": "Save as $FORMAT$",
+    "description": "Right-click menu entry; $FORMAT$ is a format such as Markdown (.md)",
+    "placeholders": {
+      "FORMAT": {
+        "content": "$1"
+      }
+    }
+  },
+  "feedback_sourceSkipped": {
+    "message": "This format has no place for the source, so it was left out.",
+    "description": "Added to a success message when the format cannot hold the source"
+  },
+  "options_patternTitle": {
+    "message": "Date, time and title",
+    "description": "File name pattern: local time and title"
+  },
+  "options_previewTitle": {
+    "message": "Example title",
+    "description": "Example title in the file name preview"
+  },
+  "options_sourceSection": {
+    "message": "Source",
+    "description": "Section heading: source of a selection"
+  },
+  "options_sourceIntro": {
+    "message": "FlashDoc can add where a selection came from: page title, address, website and time. Sign-in data, parameters and jump marks are removed from the address first.",
+    "description": "What the source holds"
+  },
+  "options_sourcePolicyLabel": {
+    "message": "Add the source",
+    "description": "Label of the source setting"
+  },
+  "options_sourceNever": {
+    "message": "Never",
+    "description": "Source setting: never"
+  },
+  "options_sourceExplicit": {
+    "message": "Only when I choose it",
+    "description": "Source setting: only for actions that ask for it"
+  },
+  "options_sourceAlways": {
+    "message": "Always",
+    "description": "Source setting: always"
+  },
+  "options_sourceInCodeLabel": {
+    "message": "Write the source into code files as a comment",
+    "description": "Setting: write the source into code files as a comment"
+  },
+  "options_sourceFormatsHelp": {
+    "message": "Documents and text files get their own source block. JSON data, CSV and HTML source are saved without it.",
+    "description": "Which formats hold the source"
+  },
+  "options_shortcutSourceLabel": {
+    "message": "With source",
+    "description": "Checkbox: this shortcut adds the source"
+  },
+  "options_presetCopied": {
+    "message": "Preset copied to the clipboard.",
+    "description": "Status after copying a preset"
+  },
+  "options_presetCopyError": {
+    "message": "Copying failed. Select the text and copy it yourself.",
+    "description": "Status when copying failed"
+  },
+  "options_presetImportInvalid": {
+    "message": "This is not a FlashDoc preset.",
+    "description": "Status when the pasted preset cannot be read"
+  },
+  "options_presetImported": {
+    "message": "Preset \"$NAME$\" imported.",
+    "description": "Status after importing a preset",
+    "placeholders": {
+      "NAME": {
+        "content": "$1"
+      }
+    }
+  },
+  "feedback_sourceOff": {
+    "message": "The source was left out because it is switched off in the settings.",
+    "description": "Added to a success message when the shortcut asks for the source but the setting is off"
+  },
+  "options_formatNeeded": {
+    "message": "Choose at least one format. Nothing was changed.",
+    "description": "Error when no context menu format is ticked"
+  },
+  "options_presetSlotEmpty": {
+    "message": "Preset \"$NAME$\" imported. Button $NUMBER$ is empty because its shortcut does not exist here.",
+    "description": "After importing a preset. $1 is the name, $2 the number of the slot",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "number": {
+        "content": "$2"
+      }
+    }
+  },
+  "shortcuts_sourceOff": {
+    "message": "The source stays off until you allow it in the settings.",
+    "description": "Added after a shortcut with source was created while the source setting is off"
+  },
+  "menu_moreFormats": {
+    "message": "More formats"
+  },
+  "contextMenu_copy_mdLabel": {
+    "message": "Copy as Markdown"
+  },
+  "contextMenu_copy_mdDesc": {
+    "message": "To the clipboard, without a file. Same content as the Markdown file."
+  },
+  "contextMenu_copy_txtLabel": {
+    "message": "Copy as plain text"
+  },
+  "contextMenu_copy_txtDesc": {
+    "message": "Without markup. Paragraphs and list numbers stay, table cells are separated by tabs."
+  },
+  "contextMenu_copy_codeLabel": {
+    "message": "Copy as code block"
+  },
+  "contextMenu_copy_codeDesc": {
+    "message": "The marked text unchanged in a Markdown code block, with indents and blank lines."
+  },
+  "contextMenu_copy_sourceLabel": {
+    "message": "Copy as Markdown with source"
+  },
+  "contextMenu_copy_sourceDesc": {
+    "message": "Adds title, address and time. Only appears when the source is allowed under “Source”."
+  },
+  "content_copy": {
+    "message": "Copy"
+  },
+  "content_copyText": {
+    "message": "Text"
+  },
+  "content_copyCode": {
+    "message": "Code"
+  },
+  "content_copySource": {
+    "message": "With source"
+  },
+  "feedback_copiedToClipboard": {
+    "message": "Copied to the clipboard."
+  },
+  "feedback_sourceNotCopied": {
+    "message": "A code block has no place for the source, so it was left out."
+  },
+  "feedback_errorCopy": {
+    "message": "Copying was blocked by the browser. No file was saved."
+  },
+  "feedback_copyNow": {
+    "message": "Copy now"
+  },
+  "options_favoriteLabel": {
+    "message": "Favourite: first entry in the right-click menu"
+  },
+  "options_favoriteHelp": {
+    "message": "Below it are Markdown, copy as Markdown and PDF. Everything else is under “More formats”. The order never changes by itself."
+  },
+  "contextMenu_expandLabel": {
+    "message": "Expand selection …"
+  },
+  "contextMenu_expandDesc": {
+    "message": "Row, table, list, code or section, with a preview. Nothing is saved yet."
+  },
+  "expand_title": {
+    "message": "Expand selection"
+  },
+  "expand_selection": {
+    "message": "Marked text"
+  },
+  "expand_paragraph": {
+    "message": "Paragraph"
+  },
+  "expand_item": {
+    "message": "List item"
+  },
+  "expand_list": {
+    "message": "Whole list"
+  },
+  "expand_row": {
+    "message": "Table row"
+  },
+  "expand_table": {
+    "message": "Whole table"
+  },
+  "expand_code": {
+    "message": "Code block"
+  },
+  "expand_quote": {
+    "message": "Quote"
+  },
+  "expand_section": {
+    "message": "Section"
+  },
+  "expand_wider": {
+    "message": "One level up"
+  },
+  "expand_narrower": {
+    "message": "One level down"
+  },
+  "expand_accept": {
+    "message": "Use this selection"
+  },
+  "expand_cancel": {
+    "message": "Cancel"
+  },
+  "expand_close": {
+    "message": "Close"
+  },
+  "expand_nothing": {
+    "message": "There is nothing around the marked text to expand to. Mark some text on the page first."
+  },
+  "expand_changed": {
+    "message": "The page has changed. Check the new preview:"
+  },
+  "expand_gone": {
+    "message": "The page has changed and the marked text is gone. Mark it again."
+  },
+  "expand_sectionNamed": {
+    "message": "Section “$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "expand_size": {
+    "message": "$NAME$, $COUNT$ characters",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "expand_tooLarge": {
+    "message": "$NAME$ is too large with $COUNT$ characters. At most $LIMIT$ are possible.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "limit": {
+        "content": "$3"
+      }
+    }
+  },
+  "contextMenu_copy_aiLabel": {
+    "message": "Copy for AI"
+  },
+  "contextMenu_copy_aiDesc": {
+    "message": "The marked text, quoted as material for ChatGPT, Claude and others. Nothing is sent."
+  },
+  "contextMenu_ai_contextLabel": {
+    "message": "AI context with note …"
+  },
+  "contextMenu_ai_contextDesc": {
+    "message": "Add a note and the text around it, then copy or save. Nothing is sent."
+  },
+  "content_copyAi": {
+    "message": "AI"
+  },
+  "ai_title": {
+    "message": "Context for AI tools"
+  },
+  "ai_note": {
+    "message": "Your note (optional)"
+  },
+  "ai_around": {
+    "message": "Also include the text around it:"
+  },
+  "ai_none": {
+    "message": "Marked text only"
+  },
+  "ai_source": {
+    "message": "Include title, address and time"
+  },
+  "ai_copy": {
+    "message": "Copy"
+  },
+  "ai_download": {
+    "message": "Save as file"
+  },
+  "ai_cancel": {
+    "message": "Cancel"
+  },
+  "ai_busy": {
+    "message": "One moment …"
+  },
+  "ai_failed": {
+    "message": "That did not work. Reload the page and try again."
+  },
+  "ai_size": {
+    "message": "$COUNT$ characters, about $TOKENS$ tokens (estimate)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "tokens": {
+        "content": "$2"
+      }
+    }
+  },
+  "ai_tooLarge": {
+    "message": "$NAME$ is too large with $COUNT$ characters. At most $LIMIT$ can be added.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "limit": {
+        "content": "$3"
+      }
+    }
+  },
+  "recommendations_autoChosenDesc": {
+    "message": "Counted when the file was finished. Whether the format was the right one is not measured."
+  },
+  "recommendations_autoChosen": {
+    "message": "Format chosen automatically: $TOTAL$",
+    "placeholders": {
+      "total": {
+        "content": "$1"
+      }
+    }
   }
 }

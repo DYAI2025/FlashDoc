@@ -16,7 +16,6 @@
  *
  * And v3.2 features:
  * - Horizontal rule support in PDF/DOCX
- * - PDF special character fallback (sanitizeTextForPdf)
  * - Corner ball disabled by default
  */
 
@@ -61,7 +60,7 @@ try {
     contentJs.includes('flashdoc-ctx-type-menu'));
 
   test('quickSaveWithType method exists',
-    contentJs.includes('async quickSaveWithType(type)'));
+    /^  quickSaveWithType\(type\) \{ return this\.save\(/m.test(contentJs));
 
   test('Type display element exists',
     contentJs.includes('flashdoc-ctx-type'));
@@ -103,8 +102,9 @@ try {
   test('updateFilenamePreview function exists',
     optionsJs.includes('function updateFilenamePreview()'));
 
-  test('normalizeFolderPath helper exists',
-    optionsJs.includes('function normalizeFolderPath('));
+  // The rules themselves are tested in file-name-contract-test.cjs.
+  test('Preview and download use the same naming rules',
+    [optionsJs, fs.readFileSync(path.join(__dirname, '..', 'service-worker.js'), 'utf8')].every((code) => code.includes('FlashDocNames.resolve(')));
 
   test('Preview updates on input change',
     optionsJs.includes("addEventListener('input', updateFilenamePreview"));
@@ -186,8 +186,9 @@ try {
   test('lastAction stored on save',
     serviceWorker.includes('this.stats.lastAction = {'));
 
-  test('contentPreview captured',
-    serviceWorker.includes('contentPreview: content.substring(0, 100)'));
+  // Contract changed by FLAS-10: the preview must NOT be stored any more.
+  test('no content preview or file name is stored for repeat',
+    !/contentPreview:|stats\.lastFile\s*=/.test(serviceWorker));
 
   // Popup HTML
   test('Repeat button in popup.html',
@@ -234,8 +235,8 @@ console.log('\n\x1b[1m[5] Manifest Configuration\x1b[0m');
 try {
   const manifest = JSON.parse(readFile('manifest.json'));
 
-  test('Manifest version is 3.2',
-    manifest.version === '3.2',
+  test('Manifest version is 3.3',
+    manifest.version === '3.3',
     `Current: ${manifest.version}`);
 
   test('Required permissions present',

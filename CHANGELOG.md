@@ -2,6 +2,46 @@
 
 All notable changes to FlashDoc are documented in this file.
 
+## 3.3
+
+### Added
+- Copy instead of save: as Markdown, as plain text, as code block, and as Markdown with source. In the right-click menu and beside the marked text, without a file
+- A favourite as the first entry of the right-click menu
+- Expand the selection to a paragraph, list, row, table, code block or section, with a preview on the page. Nothing changes until it is accepted
+- Context for AI tools: copy the marked text as quoted material, or add a note and the text around it. Made on this device, sent nowhere
+- HTML document: a reading page for offline use and print
+- JSON document: the marked content as ordered blocks with a schema
+- Source line for documents, off by default
+- File name pattern with local time and title
+- A message in the page when a save fails, with text, HTML document or copy as a way out
+- All texts in all seven languages
+
+### Changed
+- The right-click menu shows the favourite, Markdown, copy as Markdown and PDF. Everything else is under “More formats”. After an update the entry that was first stays first
+- Markdown and PDF keep tables, links, list numbers, quotes and code blocks. PDF embeds its fonts and no longer replaces special characters
+- JSON data is checked and indented. Invalid JSON is no longer saved as `.json`
+- “HTML” in the menu is now named “HTML source”; its content stays the marked text
+- Unusable folder and file names are repaired instead of refused by Chrome. `%` becomes `_`
+- “Repeat” remembers only the format, no text and no file name. Old previews are deleted on update
+- The success message appears after Chrome has finished the file
+- A new privacy mode applies at once, without “Apply”. A settings file with an unusable value is refused as a whole; before, parts of it were stored
+- A pattern such as `*://*.example.com/*` now covers `example.com` as well
+
+### Fixed
+- Chrome's download history contained the whole content of every saved file. It now holds only the file name, the location and an internal address. Entries from before stay until the list is cleared in Chrome. This needs the new permission `offscreen`, which shows no warning and gives no access to pages, and Chrome 109 or newer
+- The options claimed a “detection accuracy” that was always 100 % because nobody ever confirmed it. They now show how often FlashDoc chose the format, without rating it
+- The share of the most used format could exceed 100 %
+- Text next to the selection, hidden text and double files
+- The options page stopped with an error while loading, so sync, import, export and presets did nothing
+- URL patterns for the smart privacy mode could not be set
+- Privacy mode “always on” did not stop FlashDoc in tabs that were already open. Reset and import now reach open tabs too
+- The unneeded permission `activeTab` and an unused script address in the PDF library are gone
+- On pages without a title, the address with all its parameters ended up in the file and its name
+- Text marked before a page changed its address was saved as text of the new address
+- “Select all” saved FlashDoc's own button texts
+- The menu of the floating button opened outside the window in the top positions
+- Broken menu symbols, low contrast in the light theme, focus lost after Escape
+
 # FlashDoc Chrome Extension v3.2
 
 FlashDoc turns any selected text into instantly downloadable files. Context menus, keyboard shortcuts, and a floating action button let you save snippets without leaving the page.

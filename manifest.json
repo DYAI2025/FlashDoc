@@ -1,17 +1,17 @@
 {
   "manifest_version": 3,
   "name": "FlashDoc - Instant Document Creator",
-  "version": "3.2",
+  "version": "3.3",
+  "minimum_chrome_version": "109",
   "default_locale": "en",
-  "description": "⚡ Select → Save → Done. Instant file creation from any text. PDF, Markdown, Code, YAML - all formats, zero friction.",
+  "description": "Save selected web text as a finished file: PDF and Markdown keep tables, links, lists and code. No account, no upload.",
   "permissions": [
     "contextMenus",
     "downloads",
     "storage",
     "notifications",
     "scripting",
-    "activeTab",
-    "tabs"
+    "offscreen"
   ],
   "host_permissions": [
     "<all_urls>"
@@ -64,5 +64,5 @@
     }
   },
   "author": "Benjamin Poersch",
-  "homepage_url": "https://github.com/benjiyo/flashdoc"
+  "homepage_url": "https://github.com/DYAI2025/FlashDoc"
 }

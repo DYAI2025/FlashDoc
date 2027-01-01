@@ -7,6 +7,118 @@
     "message": "⚡ בחר → שמור → סיום. יצירת קבצים מיידית מכל טקסט.",
     "description": "Extension description (HE)"
   },
+  "exportContinued": {
+    "message": "(המשך)",
+    "description": "Marks a table cell in a PDF that began on the page before"
+  },
+  "exportMissingGlyphs": {
+    "message": "תווים ללא צורה בקובץ PDF זה: $1. הם מופיעים כמספר Unicode, למשל $2. כדי לשמור אותם ללא שינוי, שמרו את הבחירה כ-Markdown.",
+    "description": "Notice at the top of a PDF; $1 is a number, $2 an example such as [U+0928]"
+  },
+  "exportMergedCells": {
+    "message": "תאים ממוזגים (שורות × עמודות)",
+    "description": "Note below an exported table whose merged cells the format cannot show"
+  },
+  "feedback_saved": {
+    "message": "הקובץ $1 נשמר.",
+    "description": "Save feedback: saved"
+  },
+  "feedback_savedAs": {
+    "message": "נשמר בתור $1.",
+    "description": "Save feedback: savedAs"
+  },
+  "feedback_accepted": {
+    "message": "ההורדה התחילה. Chrome עדיין לא אישר שהקובץ הושלם.",
+    "description": "Save feedback: accepted"
+  },
+  "feedback_cancelled": {
+    "message": "השמירה בוטלה. לא נוצר קובץ.",
+    "description": "Save feedback: cancelled"
+  },
+  "feedback_errorRender": {
+    "message": "לא ניתן היה ליצור קובץ מהבחירה הזו.",
+    "description": "Save feedback: errorRender"
+  },
+  "feedback_errorRejected": {
+    "message": "‏Chrome לא קיבל את ההורדה. בדקו את התיקייה בהגדרות FlashDoc.",
+    "description": "Save feedback: errorRejected"
+  },
+  "feedback_errorInterrupted": {
+    "message": "ההורדה הופסקה. לא נשמר קובץ שלם.",
+    "description": "Save feedback: errorInterrupted"
+  },
+  "feedback_errorFolder": {
+    "message": "‏Chrome לא הצליח לכתוב את הקובץ. בדקו שתיקיית ההורדות קיימת וניתנת לשינוי.",
+    "description": "Save feedback: errorFolder"
+  },
+  "feedback_errorNoSpace": {
+    "message": "אין מספיק מקום בדיסק עבור הקובץ.",
+    "description": "Save feedback: errorNoSpace"
+  },
+  "feedback_errorBlocked": {
+    "message": "‏Chrome או תוכנת אבטחה חסמו את הקובץ.",
+    "description": "Save feedback: errorBlocked"
+  },
+  "feedback_errorRestricted": {
+    "message": "‏FlashDoc לא הצליח לקרוא את הדף הזה. Chrome חוסם תוספים בחלק מהדפים.",
+    "description": "Save feedback: errorRestricted"
+  },
+  "feedback_errorNoSelection": {
+    "message": "יש לבחור טקסט תחילה.",
+    "description": "Save feedback: errorNoSelection"
+  },
+  "feedback_errorNoTab": {
+    "message": "אין כרטיסייה פעילה.",
+    "description": "Save feedback: errorNoTab"
+  },
+  "feedback_errorUnavailable": {
+    "message": "‏FlashDoc עודכן או כובה. טענו מחדש את הדף ונסו שוב.",
+    "description": "Save feedback: errorUnavailable"
+  },
+  "feedback_errorUnknown": {
+    "message": "‏FlashDoc נעצר לפני שאישר את הקובץ. בדקו את ההורדות לפני ניסיון נוסף.",
+    "description": "Save feedback: errorUnknown"
+  },
+  "feedback_chooseFolder": {
+    "message": "בחרו היכן לשמור את הקובץ.",
+    "description": "Save feedback: chooseFolder"
+  },
+  "feedback_plainText": {
+    "message": "לא ניתן היה לקרוא את העיצוב בדף הזה, ולכן נשמר רק הטקסט.",
+    "description": "Save feedback: plainText"
+  },
+  "feedback_missingGlyphs": {
+    "message": "תווים שלא ניתן להציג: $1. ראו את ההערה בקובץ PDF.",
+    "description": "Save feedback: missingGlyphs"
+  },
+  "feedback_keep": {
+    "message": "הבחירה שלכם נשארת זמינה כאן עד שתסגרו את ההודעה או תעזבו את הכרטיסייה.",
+    "description": "Save feedback: keep"
+  },
+  "feedback_retry": {
+    "message": "ניסיון נוסף",
+    "description": "Save feedback: retry"
+  },
+  "feedback_copy": {
+    "message": "העתקה כטקסט",
+    "description": "Save feedback: copy"
+  },
+  "feedback_close": {
+    "message": "סגירה",
+    "description": "Save feedback: close"
+  },
+  "feedback_copied": {
+    "message": "הועתק כטקסט.",
+    "description": "Save feedback: copied"
+  },
+  "feedback_copyFailed": {
+    "message": "ההעתקה נחסמה. הבחירה שלכם עדיין זמינה כאן.",
+    "description": "Save feedback: copyFailed"
+  },
+  "feedback_busy": {
+    "message": "שומר…",
+    "description": "Save feedback: busy"
+  },
   "popup_title": {
     "message": "FlashDoc",
     "description": "Popup title (HE)"
@@ -43,6 +155,21 @@
     "message": "שמירה אחרונה",
     "description": "Last save (HE)"
   },
+  "popup_syncTooltip": {
+    "message": "מצב סנכרון: ההגדרות מסונכרנות בין המכשירים"
+  },
+  "popup_syncSynced": {
+    "message": "מסונכרן"
+  },
+  "popup_syncSyncing": {
+    "message": "מסנכרן..."
+  },
+  "popup_syncOffline": {
+    "message": "לא מקוון"
+  },
+  "popup_syncError": {
+    "message": "שגיאת סנכרון"
+  },
   "popup_quickSaveTitle": {
     "message": "שמירה מהירה",
     "description": "Quick save (HE)"
@@ -56,7 +183,7 @@
     "description": "No recent files (HE)"
   },
   "popup_repeatAction": {
-    "message": "חזור",
+    "message": "ביצוע חוזר",
     "description": "Repeat (HE)"
   },
   "popup_shortcutsTitle": {
@@ -92,7 +219,8 @@
     "description": "Minutes ago (HE)",
     "placeholders": {
       "minutes": {
-        "content": "$1"
+        "content": "$1",
+        "example": "5"
       }
     }
   },
@@ -105,7 +233,20 @@
     "description": "Hours ago (HE)",
     "placeholders": {
       "hours": {
-        "content": "$1"
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "popup_timeDayAgo": {
+    "message": "לפני יום"
+  },
+  "popup_timeDaysAgo": {
+    "message": "לפני $DAYS$ ימים",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "5"
       }
     }
   },
@@ -117,12 +258,15 @@
     "message": "התאם איך FlashDoc שומר בכל מקום.",
     "description": "Subtitle (HE)"
   },
+  "options_versionLabel": {
+    "message": "גרסה"
+  },
   "options_storageSection": {
     "message": "אחסון",
     "description": "Storage (HE)"
   },
   "options_folderPathLabel": {
-    "message": "תיקייה ברירת מחדל",
+    "message": "תיקיית ברירת מחדל",
     "description": "Folder (HE)"
   },
   "options_folderPathPlaceholder": {
@@ -157,6 +301,9 @@
     "message": "file_{date}_{type}",
     "description": "Custom pattern placeholder (HE)"
   },
+  "options_tokensHelp": {
+    "message": "משתנים זמינים: {date}, {time}, {type}, {title}, {localdate}, {localtime}. הערכים של {date} ושל {time} הם לפי UTC."
+  },
   "options_livePreviewLabel": {
     "message": "תצוגה מקדימה",
     "description": "Preview (HE)"
@@ -172,6 +319,45 @@
   "options_applyBtn": {
     "message": "החל",
     "description": "Apply (HE)"
+  },
+  "options_syncSection": {
+    "message": "סנכרון ומכשירים"
+  },
+  "options_syncSynced": {
+    "message": "מסונכרן"
+  },
+  "options_syncSyncing": {
+    "message": "מסנכרן..."
+  },
+  "options_syncOffline": {
+    "message": "לא מקוון"
+  },
+  "options_syncNever": {
+    "message": "עדיין לא בוצע סנכרון"
+  },
+  "options_syncNowBtn": {
+    "message": "סנכרון עכשיו"
+  },
+  "options_exportSyncBtn": {
+    "message": "ייצוא"
+  },
+  "options_importSyncBtn": {
+    "message": "ייבוא"
+  },
+  "options_privacyInfoTitle": {
+    "message": "מה מסונכרן?"
+  },
+  "options_privacySyncedTitle": {
+    "message": "מסונכרן בין המכשירים"
+  },
+  "options_privacySyncedDesc": {
+    "message": "ההגדרות האלה מסונכרנות עם המכשירים האחרים שלך:"
+  },
+  "options_privacyLocalTitle": {
+    "message": "נשמר במכשיר הזה בלבד"
+  },
+  "options_privacyLocalDesc": {
+    "message": "הנתונים האלה נשארים במכשיר הזה:"
   },
   "options_captureSection": {
     "message": "זיהוי",
@@ -212,6 +398,12 @@
   "options_privacyStandard": {
     "message": "מצב רגיל",
     "description": "Privacy standard (HE)"
+  },
+  "options_privacyNoteActive": {
+    "message": "‏FlashDoc לא יופעל אוטומטית באף דף. כדי להפעיל אותו בדף מסוים, השתמשו בחלון הקופץ של התוסף או בקיצור מקלדת."
+  },
+  "options_privacyNoteStandard": {
+    "message": "‏FlashDoc פעיל בכל הדפים, מיד עם בחירת טקסט."
   },
   "options_interfaceSection": {
     "message": "ממשק",
@@ -261,6 +453,9 @@
     "message": "כדור פינה",
     "description": "Corner ball (HE)"
   },
+  "options_cornerBallHelp": {
+    "message": "הכדור של FlashDoc מופיע בפינת הדף, ואפשר לגרור אותו הצידה."
+  },
   "options_cornerBallLabel": {
     "message": "הצג כדור פינה",
     "description": "Corner ball (HE)"
@@ -281,12 +476,15 @@
     "message": "מעקב והמלצות",
     "description": "Tracking (HE)"
   },
+  "options_trackingHelp": {
+    "message": "ספירת השמירות והצעת פורמטים מתאימים לפי הרגלי השימוש שלך"
+  },
   "options_trackFormatUsageLabel": {
     "message": "עקוב אחר שימוש בפורמט",
     "description": "Track format (HE)"
   },
   "options_trackAccuracyLabel": {
-    "message": "עקוב אחר דיוק הזיהוי",
+    "message": "ספירת פורמטים שנבחרו אוטומטית",
     "description": "Track accuracy (HE)"
   },
   "options_recommendationsLabel": {
@@ -321,16 +519,160 @@
     "message": "לא ניתן לטעון את ההגדרות.",
     "description": "Load error (HE)"
   },
+  "contextMenu_autoLabel": {
+    "message": "זיהוי חכם אוטומטי",
+    "description": "Auto detect context menu (HE)"
+  },
+  "contextMenu_autoDesc": {
+    "message": "FlashDoc בוחר את הפורמט לפי התוכן",
+    "description": "Auto detect description (HE)"
+  },
+  "contextMenu_txtLabel": {
+    "message": "טקסט פשוט (.txt)",
+    "description": "TXT label (HE)"
+  },
+  "contextMenu_txtDesc": {
+    "message": "הערות וטקסט פשוט",
+    "description": "TXT description (HE)"
+  },
+  "contextMenu_mdLabel": {
+    "message": "Markdown (.md)",
+    "description": "MD label (HE)"
+  },
+  "contextMenu_mdDesc": {
+    "message": "מסמכים מעוצבים קלים",
+    "description": "MD description (HE)"
+  },
+  "contextMenu_docxLabel": {
+    "message": "Word (.docx)",
+    "description": "DOCX label (HE)"
+  },
+  "contextMenu_docxDesc": {
+    "message": "מסמכי Microsoft Word",
+    "description": "DOCX description (HE)"
+  },
+  "contextMenu_jsonLabel": {
+    "message": "נתוני JSON‏ (.json)",
+    "description": "JSON label (HE)"
+  },
+  "contextMenu_jsonDesc": {
+    "message": "בודק ומעצב JSON תקין",
+    "description": "JSON description (HE)"
+  },
+  "contextMenu_jsLabel": {
+    "message": "JavaScript (.js)",
+    "description": "JS label (HE)"
+  },
+  "contextMenu_jsDesc": {
+    "message": "קטעי קוד לדפדפן ו-Node",
+    "description": "JS description (HE)"
+  },
+  "contextMenu_tsLabel": {
+    "message": "TypeScript (.ts)",
+    "description": "TS label (HE)"
+  },
+  "contextMenu_tsDesc": {
+    "message": "קטעי קוד עם טיפוסים",
+    "description": "TS description (HE)"
+  },
+  "contextMenu_pyLabel": {
+    "message": "Python (.py)",
+    "description": "PY label (HE)"
+  },
+  "contextMenu_pyDesc": {
+    "message": "סקריפטים ומחברות",
+    "description": "PY description (HE)"
+  },
+  "contextMenu_htmlLabel": {
+    "message": "קוד מקור HTML‏ (.html)",
+    "description": "HTML label (HE)"
+  },
+  "contextMenu_htmlDesc": {
+    "message": "שומר את קוד המקור המסומן ללא שינוי",
+    "description": "HTML description (HE)"
+  },
+  "contextMenu_cssLabel": {
+    "message": "CSS (.css)",
+    "description": "CSS label (HE)"
+  },
+  "contextMenu_cssDesc": {
+    "message": "גיליונות סגנון",
+    "description": "CSS description (HE)"
+  },
+  "contextMenu_xmlLabel": {
+    "message": "XML (.xml)",
+    "description": "XML label (HE)"
+  },
+  "contextMenu_xmlDesc": {
+    "message": "הגדרות והזנות",
+    "description": "XML description (HE)"
+  },
+  "contextMenu_sqlLabel": {
+    "message": "SQL (.sql)",
+    "description": "SQL label (HE)"
+  },
+  "contextMenu_sqlDesc": {
+    "message": "שאילתות מסד נתונים",
+    "description": "SQL description (HE)"
+  },
+  "contextMenu_shLabel": {
+    "message": "Shell (.sh)",
+    "description": "SH label (HE)"
+  },
+  "contextMenu_shDesc": {
+    "message": "סקריפטי Bash ו-shell",
+    "description": "SH description (HE)"
+  },
+  "contextMenu_yamlLabel": {
+    "message": "YAML (.yaml)",
+    "description": "YAML label (HE)"
+  },
+  "contextMenu_yamlDesc": {
+    "message": "הגדרות ותהליכי עבודה",
+    "description": "YAML description (HE)"
+  },
+  "contextMenu_csvLabel": {
+    "message": "CSV (.csv)",
+    "description": "CSV label (HE)"
+  },
+  "contextMenu_csvDesc": {
+    "message": "גיליונות נתונים וטבלאות",
+    "description": "CSV description (HE)"
+  },
+  "contextMenu_pdfLabel": {
+    "message": "PDF (.pdf)",
+    "description": "PDF label (HE)"
+  },
+  "contextMenu_pdfDesc": {
+    "message": "מסמכים ניידים",
+    "description": "PDF description (HE)"
+  },
+  "contextMenu_labelLabel": {
+    "message": "תווית (PDF 89×28 מ״מ)",
+    "description": "Label format (HE)"
+  },
+  "contextMenu_labelDesc": {
+    "message": "תוויות מוכנות להדפסה",
+    "description": "Label description (HE)"
+  },
+  "contextMenu_saveasLabel": {
+    "message": "שמור בשם…",
+    "description": "Save as option (HE)"
+  },
+  "contextMenu_saveasDesc": {
+    "message": "בחר תיקייה ושם קובץ בכל פעם",
+    "description": "Save as description (HE)"
+  },
   "commands_smartDesc": {
     "message": "שמירה חכמה (זיהוי פורמט אוטומטי)",
     "description": "Smart save (HE)"
   },
   "commands_txtDesc": {
-    "message": "שמור כ-.txt",
+    "message": "שמור כ-‎.txt",
     "description": "Save as TXT (HE)"
   },
   "commands_mdDesc": {
-    "message": "שמור כ-.md",
+    "message": "שמור כ-‎.md",
     "description": "Save as MD (HE)"
   },
   "commands_pdfDesc": {
@@ -350,7 +692,7 @@
     "description": "Text (HE)"
   },
   "actions_textDesc": {
-    "message": "קובץ .txt",
+    "message": "קובץ ‎.txt",
     "description": "TXT file (HE)"
   },
   "actions_markdown": {
@@ -358,7 +700,7 @@
     "description": "Markdown (HE)"
   },
   "actions_markdownDesc": {
-    "message": "קובץ .md",
+    "message": "קובץ ‎.md",
     "description": "MD file (HE)"
   },
   "actions_word": {
@@ -366,7 +708,7 @@
     "description": "Word (HE)"
   },
   "actions_wordDesc": {
-    "message": "קובץ .docx",
+    "message": "קובץ ‎.docx",
     "description": "DOCX file (HE)"
   },
   "actions_pdfAction": {
@@ -426,7 +768,7 @@
     "description": "Page saved (HE)"
   },
   "status_savedAs": {
-    "message": "נשמר כ",
+    "message": "נשמר בתור",
     "description": "Saved as (HE)"
   },
   "status_activating": {
@@ -454,7 +796,7 @@
     "description": "Repeating (HE)"
   },
   "status_repeatFailed": {
-    "message": "חזרה נכשלה",
+    "message": "הביצוע החוזר נכשל",
     "description": "Repeat failed (HE)"
   },
   "status_serviceWorkerUnavailable": {
@@ -462,7 +804,7 @@
     "description": "Service worker (HE)"
   },
   "slots_sectionTitle": {
-    "message": "חריצי כפתור הקשריים",
+    "message": "חריצים לכפתורים ההקשריים",
     "description": "Slots (HE)"
   },
   "slots_help": {
@@ -486,7 +828,7 @@
     "description": "None (HE)"
   },
   "slots_selectPreset": {
-    "message": "— בחר הגדרה מוגדרת —",
+    "message": "— בחירת הגדרה מוגדרת מראש —",
     "description": "Select preset (HE)"
   },
   "slots_applyPreset": {
@@ -639,18 +981,20 @@
       }
     }
   },
+  "recommendations_mostUsedCount": {
+    "message": "שמרת $count$ קבצים בפורמט הזה ($percentage$% מהסך הכול)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "percentage": {
+        "content": "$2"
+      }
+    }
+  },
   "recommendations_smartDetectionEnabled": {
     "message": "זיהוי חכם מופעל",
     "description": "Smart detection (HE)"
-  },
-  "recommendations_detectionAccuracy": {
-    "message": "דיוק זיהוי: $percentage$%",
-    "description": "Accuracy (HE)",
-    "placeholders": {
-      "percentage": {
-        "content": "$1"
-      }
-    }
   },
   "recommendations_newFeatures": {
     "message": "תכונות חדשות לזיהוי פורמט",
@@ -663,6 +1007,14 @@
   "recommendations_tryNewFormats": {
     "message": "נסה פורמטים חדשים",
     "description": "Try new (HE)"
+  },
+  "recommendations_exploreFormats": {
+    "message": "פורמטים חדשים שכדאי לנסות: $formats$",
+    "placeholders": {
+      "formats": {
+        "content": "$1"
+      }
+    }
   },
   "recommendations_filesSaved": {
     "message": "$count$ קבצים נשמרו",
@@ -681,148 +1033,814 @@
     "message": "תמיכת RTL: עברית וערבית נתמכים. הפריסה תתאים אוטומטית.",
     "description": "RTL notice (HE)"
   },
-  "contextMenu_autoLabel": {
-    "message": "זיהוי חכם אוטומטי",
-    "description": "Auto detect context menu (HE)"
+  "contextMenu_html_documentLabel": {
+    "message": "מסמך HTML‏ (.html)",
+    "description": "Format name: HTML reading document"
   },
-  "contextMenu_autoDesc": {
-    "message": "FlashDoc בוחר את הפורמט הטוב ביותר",
-    "description": "Auto detect description (HE)"
+  "contextMenu_html_documentDesc": {
+    "message": "דף קריאה לדפדפן",
+    "description": "Short explanation of that format"
   },
-  "contextMenu_txtLabel": {
-    "message": "טקסט פשוט (.txt)",
-    "description": "TXT label (HE)"
+  "exportContents": {
+    "message": "תוכן עניינים",
+    "description": "HTML document: name of the contents list"
   },
-  "contextMenu_txtDesc": {
-    "message": "הערות וטקסט פשוט",
-    "description": "TXT description (HE)"
+  "exportTable": {
+    "message": "טבלה",
+    "description": "HTML document: spoken name of a table that can be scrolled"
   },
-  "contextMenu_mdLabel": {
-    "message": "Markdown (.md)",
-    "description": "MD label (HE)"
+  "exportDone": {
+    "message": "בוצע",
+    "description": "HTML document: spoken state of a ticked task"
   },
-  "contextMenu_mdDesc": {
-    "message": "מסמכים מעוצבים קלים",
-    "description": "MD description (HE)"
+  "exportOpen": {
+    "message": "פתוח",
+    "description": "HTML document: spoken state of an open task"
   },
-  "contextMenu_docxLabel": {
-    "message": "Word (.docx)",
-    "description": "DOCX label (HE)"
+  "contextMenu_json_documentLabel": {
+    "message": "מסמך JSON‏ (.json)",
+    "description": "Format name: document as JSON"
   },
-  "contextMenu_docxDesc": {
-    "message": "מסמכי Microsoft Word",
-    "description": "DOCX description (HE)"
+  "contextMenu_json_documentDesc": {
+    "message": "התוכן המסומן כבלוקים מובנים",
+    "description": "Short explanation of that format"
   },
-  "contextMenu_jsonLabel": {
-    "message": "JSON (.json)",
-    "description": "JSON label (HE)"
+  "feedback_errorJson": {
+    "message": "זה אינו JSON תקין. שגיאה בשורה $LINE$, עמודה $COLUMN$ של הבחירה. תקנו וסמנו שוב.",
+    "description": "Marked text is not valid JSON; the choices follow as buttons",
+    "placeholders": {
+      "line": {
+        "content": "$1",
+        "example": "3"
+      },
+      "column": {
+        "content": "$2",
+        "example": "14"
+      }
+    }
   },
-  "contextMenu_jsonDesc": {
-    "message": "APIs ונתונים מובנים",
-    "description": "JSON description (HE)"
+  "feedback_text": {
+    "message": "שמירה כטקסט",
+    "description": "Button: save the marked characters as a text file"
   },
-  "contextMenu_jsLabel": {
-    "message": "JavaScript (.js)",
-    "description": "JS label (HE)"
+  "feedback_document": {
+    "message": "שמירה כמסמך JSON",
+    "description": "Button: save the selection as structured JSON document"
   },
-  "contextMenu_jsDesc": {
-    "message": "קטעי קוד לדפדפן ו-Node",
-    "description": "JS description (HE)"
+  "content_auto": {
+    "message": "אוטומטי"
   },
-  "contextMenu_tsLabel": {
-    "message": "TypeScript (.ts)",
-    "description": "TS label (HE)"
+  "content_chooseFormat": {
+    "message": "שינוי פורמט, כעת $FORMAT$",
+    "placeholders": {
+      "format": {
+        "content": "$1",
+        "example": "MD"
+      }
+    }
   },
-  "contextMenu_tsDesc": {
-    "message": "בלוקי קוד עם טיפוס",
-    "description": "TS description (HE)"
+  "content_filesSaved": {
+    "message": "קבצים שנשמרו: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
   },
-  "contextMenu_pyLabel": {
-    "message": "Python (.py)",
-    "description": "PY label (HE)"
+  "content_openMenu": {
+    "message": "פתיחת התפריט של FlashDoc"
   },
-  "contextMenu_pyDesc": {
-    "message": "סקריפטים ומחשבות",
-    "description": "PY description (HE)"
+  "content_pinPosition": {
+    "message": "קיבוע המיקום"
   },
-  "contextMenu_htmlLabel": {
-    "message": "HTML (.html)",
-    "description": "HTML label (HE)"
+  "content_saveAsFormat": {
+    "message": "שמירה בתור $FORMAT$",
+    "placeholders": {
+      "format": {
+        "content": "$1",
+        "example": "Markdown"
+      }
+    }
   },
-  "contextMenu_htmlDesc": {
-    "message": "תבניות וקטעי קוד",
-    "description": "HTML description (HE)"
+  "content_saveCharacters": {
+    "message": "שמירת $COUNT$ תווים",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "120"
+      }
+    }
   },
-  "contextMenu_cssLabel": {
-    "message": "CSS (.css)",
-    "description": "CSS label (HE)"
+  "content_slotEmpty": {
+    "message": "לא מוגדר"
   },
-  "contextMenu_cssDesc": {
-    "message": "גיליונות סגנון",
-    "description": "CSS description (HE)"
+  "popup_activationFailed": {
+    "message": "ההפעלה נכשלה"
   },
-  "contextMenu_xmlLabel": {
-    "message": "XML (.xml)",
-    "description": "XML label (HE)"
+  "popup_privacyAlwaysOn": {
+    "message": "תמיד פעיל: FlashDoc מושהה בכל הדפים"
   },
-  "contextMenu_xmlDesc": {
-    "message": "הגדרות והזנות",
-    "description": "XML description (HE)"
+  "popup_privacySmartMatch": {
+    "message": "תבנית מתאימה: ‎$PATTERN$‎",
+    "placeholders": {
+      "pattern": {
+        "content": "$1",
+        "example": "*bank*"
+      }
+    }
   },
-  "contextMenu_sqlLabel": {
-    "message": "SQL (.sql)",
-    "description": "SQL label (HE)"
+  "popup_repeatingFormat": {
+    "message": "חוזר על השמירה בתור $FORMAT$ …",
+    "placeholders": {
+      "format": {
+        "content": "$1",
+        "example": "PDF"
+      }
+    }
   },
-  "contextMenu_sqlDesc": {
-    "message": "שאילתות מסד נתונים",
-    "description": "SQL description (HE)"
+  "popup_savedTime": {
+    "message": "נשמר: $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "5 minutes ago"
+      }
+    }
   },
-  "contextMenu_shLabel": {
-    "message": "Shell (.sh)",
-    "description": "SH label (HE)"
+  "options_resetDone": {
+    "message": "כל ההגדרות אופסו."
   },
-  "contextMenu_shDesc": {
-    "message": "סקריפטי Bash ו-shell",
-    "description": "SH description (HE)"
+  "options_privacyIntro": {
+    "message": "בחרו מתי FlashDoc יפעל בדפי אינטרנט. סמל התוסף והחלון הקופץ תמיד נשארים זמינים."
   },
-  "contextMenu_yamlLabel": {
-    "message": "YAML (.yaml)",
-    "description": "YAML label (HE)"
+  "options_privacyModeName": {
+    "message": "מצב פרטיות"
   },
-  "contextMenu_yamlDesc": {
-    "message": "הגדרות ותהליכי עבודה",
-    "description": "YAML description (HE)"
+  "options_privacyOptionOff": {
+    "message": "תמיד כבוי — FlashDoc פועל בכל הדפים"
   },
-  "contextMenu_csvLabel": {
-    "message": "CSV (.csv)",
-    "description": "CSV label (HE)"
+  "options_privacyOptionOn": {
+    "message": "תמיד פעיל — FlashDoc פועל רק לאחר הפעלה ידנית"
   },
-  "contextMenu_csvDesc": {
-    "message": "גיליונות נתונים וטבלאות",
-    "description": "CSV description (HE)"
+  "options_privacyOptionSmart": {
+    "message": "חכם — לפי תבניות URL"
   },
-  "contextMenu_pdfLabel": {
-    "message": "PDF (.pdf)",
-    "description": "PDF label (HE)"
+  "options_privacyStatusOff": {
+    "message": "מצב פרטיות: כבוי"
   },
-  "contextMenu_pdfDesc": {
-    "message": "מסמכים ניידים",
-    "description": "PDF description (HE)"
+  "options_privacyStatusOn": {
+    "message": "מצב פרטיות: תמיד פעיל"
   },
-  "contextMenu_labelLabel": {
-    "message": "תווית (PDF 89×28 מ״מ)",
-    "description": "Label format (HE)"
+  "options_privacyStatusSmart": {
+    "message": "מצב פרטיות: חכם"
   },
-  "contextMenu_labelDesc": {
-    "message": "תוויות מוכנות להדפסה",
-    "description": "Label description (HE)"
+  "options_privacyNoteSmart": {
+    "message": "‏FlashDoc לא יופעל בדפים שמתאימים לתבניות ה-URL שלמטה. בכל שאר הדפים הוא פועל כרגיל."
   },
-  "contextMenu_saveasLabel": {
-    "message": "שמור בשם…",
-    "description": "Save as option (HE)"
+  "options_patternsTitle": {
+    "message": "תבניות URL"
   },
-  "contextMenu_saveasDesc": {
-    "message": "בחר תיקייה ושם קובץ בכל פעם",
-    "description": "Save as description (HE)"
+  "options_patternsHelp": {
+    "message": "‏FlashDoc לא יופעל מעצמו בדפים שמתאימים לתבניות האלה. התו * מחליף כל רצף תווים. החלון הקופץ וקיצורי המקלדת ממשיכים לפעול גם שם."
+  },
+  "options_patternInputLabel": {
+    "message": "תבנית URL חדשה"
+  },
+  "options_patternPlaceholder": {
+    "message": "למשל ‎*://banking.example.com/*‎ או ‎*://*.internal.corp/*‎"
+  },
+  "options_patternQuickAdd": {
+    "message": "הוספה מהירה:"
+  },
+  "options_patternPresetBanking": {
+    "message": "בנקאות"
+  },
+  "options_patternsEmpty": {
+    "message": "אין עדיין תבניות URL. אפשר להוסיף תבנית למעלה."
+  },
+  "options_patternCount": {
+    "message": "$USED$/$MAX$ תבניות",
+    "placeholders": {
+      "used": {
+        "content": "$1",
+        "example": "3"
+      },
+      "max": {
+        "content": "$2",
+        "example": "20"
+      }
+    }
+  },
+  "options_patternDeleteLabel": {
+    "message": "הסרת התבנית ‎$PATTERN$‎",
+    "placeholders": {
+      "pattern": {
+        "content": "$1",
+        "example": "*://mail.google.com/*"
+      }
+    }
+  },
+  "options_patternErrorEmpty": {
+    "message": "יש להזין תבנית URL."
+  },
+  "options_patternErrorTooLong": {
+    "message": "התבנית ארוכה מדי. מקסימום: $MAX$ תווים.",
+    "placeholders": {
+      "max": {
+        "content": "$1",
+        "example": "200"
+      }
+    }
+  },
+  "options_patternErrorProtocol": {
+    "message": "התבנית חייבת להתחיל ב: ‎*://‎, ‎https://‎ או ‎http://‎."
+  },
+  "options_patternErrorHost": {
+    "message": "בתבנית חסר שם מארח, למשל ‎*://*.example.com/*‎."
+  },
+  "options_patternErrorTooBroad": {
+    "message": "התבנית הזו מתאימה לכל דף. יש להזין תבנית ממוקדת יותר."
+  },
+  "options_patternMaxReached": {
+    "message": "אפשר להוסיף עד $MAX$ תבניות.",
+    "placeholders": {
+      "max": {
+        "content": "$1",
+        "example": "20"
+      }
+    }
+  },
+  "options_patternDuplicate": {
+    "message": "התבנית הזו כבר קיימת."
+  },
+  "options_patternAdded": {
+    "message": "התבנית נוספה: ‎$PATTERN$‎",
+    "placeholders": {
+      "pattern": {
+        "content": "$1",
+        "example": "*://mail.google.com/*"
+      }
+    }
+  },
+  "options_patternRemoved": {
+    "message": "התבנית הוסרה: ‎$PATTERN$‎",
+    "placeholders": {
+      "pattern": {
+        "content": "$1",
+        "example": "*://mail.google.com/*"
+      }
+    }
+  },
+  "options_patternTestTitle": {
+    "message": "בדיקת URL"
+  },
+  "options_patternTestHelp": {
+    "message": "בדקו אם התבניות שלכם חוסמות כתובת URL."
+  },
+  "options_patternTestPlaceholder": {
+    "message": "למשל ‎https://banking.example.com/dashboard‎"
+  },
+  "options_patternTestBtn": {
+    "message": "בדיקה"
+  },
+  "options_patternResultBlocked": {
+    "message": "חסום"
+  },
+  "options_patternResultBlockedBy": {
+    "message": "מתאים לתבנית"
+  },
+  "options_patternResultAllowed": {
+    "message": "מותר"
+  },
+  "options_patternResultNoMatch": {
+    "message": "אף תבנית לא מתאימה ל-URL הזה."
+  },
+  "options_shortcutNameLabel": {
+    "message": "קידומת"
+  },
+  "options_shortcutFormatLabel": {
+    "message": "פורמט"
+  },
+  "options_shortcutDeleteLabel": {
+    "message": "מחיקת קיצור הדרך $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Design_save.md"
+      }
+    }
+  },
+  "options_slotLabel": {
+    "message": "חריץ $NUMBER$",
+    "placeholders": {
+      "number": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_slotEmpty": {
+    "message": "ריק"
+  },
+  "options_slotWarningShortcut": {
+    "message": "החריץ הזה ריק כי קיצור הדרך שלו נמחק."
+  },
+  "options_slotWarningFormat": {
+    "message": "החריץ הזה ריק כי הפורמט שלו לא נתמך."
+  },
+  "options_slotWarningInvalid": {
+    "message": "החריץ הזה ריק כי לא ניתן היה לקרוא את ההגדרה שלו."
+  },
+  "options_slotsSaved": {
+    "message": "החריצים נשמרו."
+  },
+  "options_presetChooseFirst": {
+    "message": "יש לבחור תחילה הגדרה מוגדרת מראש."
+  },
+  "options_presetActivated": {
+    "message": "ההגדרה המוגדרת מראש \"$NAME$\" הופעלה.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetDeactivated": {
+    "message": "ההגדרה המוגדרת מראש כובתה."
+  },
+  "options_presetNotFound": {
+    "message": "ההגדרה המוגדרת מראש לא נמצאה. טענו מחדש את הדף."
+  },
+  "options_presetApplyError": {
+    "message": "לא ניתן היה להחיל את ההגדרה המוגדרת מראש."
+  },
+  "options_presetSaveChoose": {
+    "message": "בחרו הגדרה מוגדרת מראש להחלפה, או צרו חדשה."
+  },
+  "options_presetSaveConfirm": {
+    "message": "לשמור את החריצים הנוכחיים בתור \"$NAME$\"?",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetSaved": {
+    "message": "ההגדרה המוגדרת מראש \"$NAME$\" נשמרה.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetSaveError": {
+    "message": "לא ניתן היה לשמור את ההגדרה המוגדרת מראש."
+  },
+  "options_presetDeleteChoose": {
+    "message": "בחרו הגדרה מוגדרת מראש למחיקה."
+  },
+  "options_presetDeleteConfirm": {
+    "message": "למחוק את ההגדרה המוגדרת מראש \"$NAME$\"?",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetDeleted": {
+    "message": "ההגדרה המוגדרת מראש \"$NAME$\" נמחקה.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetDeleteError": {
+    "message": "לא ניתן היה למחוק את ההגדרה המוגדרת מראש."
+  },
+  "options_presetMaxReached": {
+    "message": "אפשר ליצור עד $MAX$ הגדרות מוגדרות מראש.",
+    "placeholders": {
+      "max": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "options_presetNamePrompt": {
+    "message": "שם ההגדרה המוגדרת מראש:"
+  },
+  "options_presetDefaultName": {
+    "message": "הגדרה $NUMBER$",
+    "placeholders": {
+      "number": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_presetCreated": {
+    "message": "ההגדרה המוגדרת מראש \"$NAME$\" נוצרה והופעלה.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetCreateError": {
+    "message": "לא ניתן היה ליצור את ההגדרה המוגדרת מראש."
+  },
+  "options_syncDone": {
+    "message": "הסנכרון הושלם."
+  },
+  "options_syncFailed": {
+    "message": "הסנכרון נכשל: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "options_exportDone": {
+    "message": "ההגדרות יוצאו."
+  },
+  "options_exportFailed": {
+    "message": "הייצוא נכשל: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Storage unavailable"
+      }
+    }
+  },
+  "options_importDone": {
+    "message": "הגדרות שיובאו: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_importFailed": {
+    "message": "הייבוא נכשל: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "options_importInvalid": {
+    "message": "הייבוא נכשל: זה לא קובץ הגדרות של FlashDoc."
+  },
+  "options_settingActivePreset": {
+    "message": "הגדרה מוגדרת מראש פעילה"
+  },
+  "options_settingStats": {
+    "message": "סטטיסטיקה על קבצים שנשמרו"
+  },
+  "options_settingFormatUsage": {
+    "message": "שימוש בפורמטים"
+  },
+  "options_settingDetectionAccuracy": {
+    "message": "מספר הפורמטים שנבחרו אוטומטית"
+  },
+  "options_settingLastSync": {
+    "message": "מועד הסנכרון האחרון"
+  },
+  "options_settingConflictLog": {
+    "message": "יומן התנגשויות סנכרון"
+  },
+  "locale_code": {
+    "message": "he",
+    "description": "Language of this file, as HTML lang value"
+  },
+  "exportSource": {
+    "message": "מקור"
+  },
+  "menu_saveAs": {
+    "message": "שמירה בתור $FORMAT$",
+    "placeholders": {
+      "FORMAT": {
+        "content": "$1"
+      }
+    }
+  },
+  "feedback_sourceSkipped": {
+    "message": "בפורמט הזה אין מקום למקור, ולכן הוא לא נכלל בקובץ."
+  },
+  "options_patternTitle": {
+    "message": "תאריך, שעה וכותרת"
+  },
+  "options_previewTitle": {
+    "message": "כותרת לדוגמה"
+  },
+  "options_sourceSection": {
+    "message": "מקור"
+  },
+  "options_sourceIntro": {
+    "message": "‏FlashDoc יכול להוסיף את מקור הבחירה: כותרת הדף, הכתובת, האתר והשעה. פרטי כניסה, פרמטרים וסימון המיקום בדף (#) מוסרים מהכתובת קודם לכן."
+  },
+  "options_sourcePolicyLabel": {
+    "message": "הוספת המקור"
+  },
+  "options_sourceNever": {
+    "message": "אף פעם"
+  },
+  "options_sourceExplicit": {
+    "message": "רק כשאבחר בכך"
+  },
+  "options_sourceAlways": {
+    "message": "תמיד"
+  },
+  "options_sourceInCodeLabel": {
+    "message": "הוספת המקור כהערה בקובצי קוד"
+  },
+  "options_sourceFormatsHelp": {
+    "message": "במסמכים ובקובצי טקסט המקור מופיע בבלוק נפרד. נתוני JSON,‏ CSV וקוד מקור HTML נשמרים בלעדיו."
+  },
+  "options_shortcutSourceLabel": {
+    "message": "עם מקור"
+  },
+  "options_presetCopied": {
+    "message": "ההגדרה המוגדרת מראש הועתקה ללוח."
+  },
+  "options_presetCopyError": {
+    "message": "ההעתקה נכשלה. סמנו את הטקסט והעתיקו אותו ידנית."
+  },
+  "options_presetImportInvalid": {
+    "message": "זו לא הגדרה מוגדרת מראש של FlashDoc."
+  },
+  "options_presetImported": {
+    "message": "ההגדרה המוגדרת מראש \"$NAME$\" יובאה.",
+    "placeholders": {
+      "NAME": {
+        "content": "$1"
+      }
+    }
+  },
+  "feedback_sourceOff": {
+    "message": "המקור לא נכלל כי הוא כבוי בהגדרות.",
+    "description": "Added to a success message when the shortcut asks for the source but the setting is off"
+  },
+  "options_formatNeeded": {
+    "message": "יש לבחור לפחות פורמט אחד. לא השתנה דבר.",
+    "description": "Error when no context menu format is ticked"
+  },
+  "options_presetSlotEmpty": {
+    "message": "הערכה \"$NAME$\" יובאה. כפתור $NUMBER$ ריק כי הקיצור שלו לא קיים כאן.",
+    "description": "After importing a preset. $1 is the name, $2 the number of the slot",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "number": {
+        "content": "$2"
+      }
+    }
+  },
+  "shortcuts_sourceOff": {
+    "message": "המקור יישאר כבוי עד שתאפשרו אותו בהגדרות.",
+    "description": "Added after a shortcut with source was created while the source setting is off"
+  },
+  "menu_moreFormats": {
+    "message": "פורמטים נוספים"
+  },
+  "contextMenu_copy_mdLabel": {
+    "message": "העתקה כ-Markdown"
+  },
+  "contextMenu_copy_mdDesc": {
+    "message": "ללוח, בלי קובץ. אותו תוכן כמו בקובץ ה-Markdown."
+  },
+  "contextMenu_copy_txtLabel": {
+    "message": "העתקה כטקסט פשוט"
+  },
+  "contextMenu_copy_txtDesc": {
+    "message": "בלי סימני עיצוב. פסקאות ומספרי רשימות נשמרים, ותאי טבלה מופרדים בטאבים."
+  },
+  "contextMenu_copy_codeLabel": {
+    "message": "העתקה כבלוק קוד"
+  },
+  "contextMenu_copy_codeDesc": {
+    "message": "הטקסט המסומן ללא שינוי בבלוק קוד של Markdown, כולל הזחות ושורות ריקות."
+  },
+  "contextMenu_copy_sourceLabel": {
+    "message": "העתקה כ-Markdown עם המקור"
+  },
+  "contextMenu_copy_sourceDesc": {
+    "message": "מוסיף כותרת, כתובת ושעה. מופיע רק אם המקור מותר תחת \"מקור\"."
+  },
+  "content_copy": {
+    "message": "העתקה"
+  },
+  "content_copyText": {
+    "message": "טקסט"
+  },
+  "content_copyCode": {
+    "message": "קוד"
+  },
+  "content_copySource": {
+    "message": "עם מקור"
+  },
+  "feedback_copiedToClipboard": {
+    "message": "הועתק ללוח."
+  },
+  "feedback_sourceNotCopied": {
+    "message": "בבלוק קוד אין מקום למקור, ולכן הוא לא נכלל."
+  },
+  "feedback_errorCopy": {
+    "message": "הדפדפן חסם את ההעתקה. לא נשמר קובץ."
+  },
+  "feedback_copyNow": {
+    "message": "העתקה עכשיו"
+  },
+  "options_favoriteLabel": {
+    "message": "מועדף: הפריט הראשון בתפריט ההקשר"
+  },
+  "options_favoriteHelp": {
+    "message": "מתחתיו Markdown, העתקה כ-Markdown ו-PDF. כל השאר תחת \"פורמטים נוספים\". הסדר לעולם לא משתנה מעצמו."
+  },
+  "contextMenu_expandLabel": {
+    "message": "הרחבת הבחירה…"
+  },
+  "contextMenu_expandDesc": {
+    "message": "שורה, טבלה, רשימה, קוד או קטע, עם תצוגה מקדימה. עדיין לא נשמר דבר."
+  },
+  "expand_title": {
+    "message": "הרחבת הבחירה"
+  },
+  "expand_selection": {
+    "message": "הטקסט המסומן"
+  },
+  "expand_paragraph": {
+    "message": "פסקה"
+  },
+  "expand_item": {
+    "message": "פריט ברשימה"
+  },
+  "expand_list": {
+    "message": "כל הרשימה"
+  },
+  "expand_row": {
+    "message": "שורה בטבלה"
+  },
+  "expand_table": {
+    "message": "כל הטבלה"
+  },
+  "expand_code": {
+    "message": "בלוק קוד"
+  },
+  "expand_quote": {
+    "message": "ציטוט"
+  },
+  "expand_section": {
+    "message": "קטע"
+  },
+  "expand_wider": {
+    "message": "רמה אחת למעלה"
+  },
+  "expand_narrower": {
+    "message": "רמה אחת למטה"
+  },
+  "expand_accept": {
+    "message": "שימוש בבחירה"
+  },
+  "expand_cancel": {
+    "message": "ביטול"
+  },
+  "expand_close": {
+    "message": "סגירה"
+  },
+  "expand_nothing": {
+    "message": "אין סביב הטקסט המסומן למה להרחיב. יש לסמן תחילה טקסט בדף."
+  },
+  "expand_changed": {
+    "message": "הדף השתנה. יש לבדוק את התצוגה החדשה:"
+  },
+  "expand_gone": {
+    "message": "הדף השתנה והטקסט המסומן כבר לא קיים. יש לסמן שוב."
+  },
+  "expand_sectionNamed": {
+    "message": "קטע \"$TITLE$\"",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "expand_size": {
+    "message": "$NAME$, $COUNT$ תווים",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "expand_tooLarge": {
+    "message": "$NAME$: גדול מדי, $COUNT$ תווים. לכל היותר $LIMIT$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "limit": {
+        "content": "$3"
+      }
+    }
+  },
+  "contextMenu_copy_aiLabel": {
+    "message": "העתקה עבור AI"
+  },
+  "contextMenu_copy_aiDesc": {
+    "message": "הטקסט המסומן, מצוטט כחומר עבור ChatGPT, Claude ואחרים. דבר אינו נשלח."
+  },
+  "contextMenu_ai_contextLabel": {
+    "message": "הקשר עבור AI עם הערה…"
+  },
+  "contextMenu_ai_contextDesc": {
+    "message": "הוספת הערה והטקסט שמסביב, ואז העתקה או שמירה. דבר אינו נשלח."
+  },
+  "content_copyAi": {
+    "message": "AI"
+  },
+  "ai_title": {
+    "message": "הקשר עבור כלי AI"
+  },
+  "ai_note": {
+    "message": "ההערה שלך (לא חובה)"
+  },
+  "ai_around": {
+    "message": "לכלול גם את הטקסט שמסביב:"
+  },
+  "ai_none": {
+    "message": "רק הטקסט המסומן"
+  },
+  "ai_source": {
+    "message": "לכלול כותרת, כתובת ושעה"
+  },
+  "ai_copy": {
+    "message": "העתקה"
+  },
+  "ai_download": {
+    "message": "שמירה כקובץ"
+  },
+  "ai_cancel": {
+    "message": "ביטול"
+  },
+  "ai_busy": {
+    "message": "רגע אחד…"
+  },
+  "ai_failed": {
+    "message": "זה לא הצליח. יש לטעון מחדש את הדף ולנסות שוב."
+  },
+  "ai_size": {
+    "message": "$COUNT$ תווים, כ-$TOKENS$ טוקנים (הערכה)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "tokens": {
+        "content": "$2"
+      }
+    }
+  },
+  "ai_tooLarge": {
+    "message": "$NAME$: גדול מדי, $COUNT$ תווים. אפשר להוסיף לכל היותר $LIMIT$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "limit": {
+        "content": "$3"
+      }
+    }
+  },
+  "recommendations_autoChosenDesc": {
+    "message": "נספר כשהקובץ הושלם. לא נמדד אם הפורמט היה הנכון."
+  },
+  "recommendations_autoChosen": {
+    "message": "פורמט שנבחר אוטומטית: $TOTAL$",
+    "placeholders": {
+      "total": {
+        "content": "$1"
+      }
+    }
   }
 }

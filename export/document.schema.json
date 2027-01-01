@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:flashdoc:document:1",
+  "title": "FlashDoc document, version 1",
+  "description": "Ordered content of one selection. \"\\n\" inside a text is a line break.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "blocks"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "source": {
+      "description": "Where the selection came from. Only present when the user switched it on. The address holds no parameters.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["retrievedAt"],
+      "properties": {
+        "title": { "type": "string" },
+        "url": { "type": "string", "pattern": "^https?://[^?#@]+$" },
+        "domain": { "type": "string" },
+        "retrievedAt": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}[+-]\\d{2}:\\d{2}$", "description": "Local time with offset" }
+      }
+    },
+    "blocks": { "$ref": "#/$defs/blocks" }
+  },
+  "$defs": {
+    "blocks": { "type": "array", "items": { "$ref": "#/$defs/block" } },
+    "block": {
+      "type": "object",
+      "required": ["type"],
+      "oneOf": [
+        { "$ref": "#/$defs/heading" },
+        { "$ref": "#/$defs/paragraph" },
+        { "$ref": "#/$defs/orderedList" },
+        { "$ref": "#/$defs/unorderedList" },
+        { "$ref": "#/$defs/table" },
+        { "$ref": "#/$defs/quote" },
+        { "$ref": "#/$defs/code" },
+        { "$ref": "#/$defs/rule" }
+      ]
+    },
+    "url": { "type": "string", "pattern": "^(?:[hH][tT][tT][pP][sS]?|[mM][aA][iI][lL][tT][oO]|[tT][eE][lL]):" },
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text"],
+        "properties": {
+          "text": { "type": "string" },
+          "href": { "$ref": "#/$defs/url" },
+          "image": { "$ref": "#/$defs/url", "description": "Address of a picture; text is its description. The picture itself is not included." },
+          "bold": { "const": true },
+          "italic": { "const": true },
+          "underline": { "const": true },
+          "strikethrough": { "const": true },
+          "code": { "const": true },
+          "subscript": { "const": true },
+          "superscript": { "const": true }
+        }
+      }
+    },
+    "heading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "level", "text"],
+      "properties": { "type": { "const": "heading" }, "level": { "type": "integer", "minimum": 1, "maximum": 6 }, "text": { "type": "string" }, "runs": { "$ref": "#/$defs/runs" } }
+    },
+    "paragraph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "runs"],
+      "properties": { "type": { "const": "paragraph" }, "runs": { "$ref": "#/$defs/runs" } }
+    },
+    "item": {
+      "description": "A plain string, or an object when the item has formatting, a task state or nested blocks.",
+      "oneOf": [
+        { "type": "string" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text"],
+          "properties": { "text": { "type": "string" }, "runs": { "$ref": "#/$defs/runs" }, "checked": { "type": "boolean" }, "blocks": { "$ref": "#/$defs/blocks" } }
+        }
+      ]
+    },
+    "orderedList": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "start", "items"],
+      "properties": { "type": { "const": "orderedList" }, "start": { "type": "integer" }, "items": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/item" } } }
+    },
+    "unorderedList": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "items"],
+      "properties": { "type": { "const": "unorderedList" }, "items": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/item" } } }
+    },
+    "cell": {
+      "description": "A plain string, or an object when the cell has formatting or covers several places.",
+      "oneOf": [
+        { "type": "string" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text"],
+          "properties": { "text": { "type": "string" }, "runs": { "$ref": "#/$defs/runs" }, "colspan": { "type": "integer", "minimum": 2 }, "rowspan": { "type": "integer", "minimum": 2 } }
+        }
+      ]
+    },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "columns", "rows"],
+      "properties": {
+        "type": { "const": "table" },
+        "complex": { "const": true, "description": "Set when cells cover several columns or rows. Rows then hold fewer cells than there are columns." },
+        "columns": { "type": "array", "items": { "$ref": "#/$defs/cell" }, "description": "Header cells; empty when the source has no header." },
+        "rows": { "type": "array", "items": { "type": "array", "items": { "$ref": "#/$defs/cell" } } }
+      }
+    },
+    "quote": {
+      "description": "Plain text, or blocks when the quote has structure or formatting.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "text"],
+          "properties": { "type": { "const": "quote" }, "text": { "type": "string" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "blocks"],
+          "properties": { "type": { "const": "quote" }, "blocks": { "$ref": "#/$defs/blocks" } }
+        }
+      ]
+    },
+    "code": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "text"],
+      "properties": { "type": { "const": "code" }, "text": { "type": "string" }, "language": { "type": "string" } }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": { "type": { "const": "rule" } }
+    }
+  }
+}

@@ -13,7 +13,6 @@
   'use strict';
 
   var MSG_TOKEN = /__MSG_([A-Za-z0-9_@]+)__/g;
-  var RTL_LOCALES = ['he', 'ar', 'fa', 'ur'];
 
   function getMessage(key, substitutions) {
     try {
@@ -27,17 +26,20 @@
     return '';
   }
 
+  // The language of the texts on screen. Chrome may run in a language that
+  // FlashDoc has no texts for; then these are English, also in direction.
   function getCurrentLocale() {
-    try {
-      return chrome.i18n.getUILanguage() || 'en';
-    } catch (e) {
-      return (navigator.language || 'en');
-    }
+    return getMessage('locale_code') || 'en';
+  }
+
+  /** The readable name of a save format, without its file extension. */
+  function formatLabel(type) {
+    var label = getMessage('contextMenu_' + type.replace(/-/g, '_') + 'Label');
+    return label.replace(/\s*(?:\(\.\w+\)|…)$/, '') || type.toUpperCase();
   }
 
   function isRTLLocale() {
-    var locale = getCurrentLocale().toLowerCase();
-    return RTL_LOCALES.some(function (rtl) { return locale.indexOf(rtl) === 0; });
+    return getCurrentLocale() === 'he';
   }
 
   function replaceTokens(text) {
@@ -83,6 +85,7 @@
   }
 
   function initI18n() {
+    document.documentElement.lang = getCurrentLocale();
     localizeDocument(document);
     applyRTLStyles();
     return getCurrentLocale();
@@ -90,6 +93,7 @@
 
   window.i18n = {
     getMessage: getMessage,
+    formatLabel: formatLabel,
     getCurrentLocale: getCurrentLocale,
     isRTLLocale: isRTLLocale,
     localizeDocument: localizeDocument,

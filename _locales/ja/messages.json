@@ -4,8 +4,120 @@
     "description": "Extension name (JA)"
   },
   "extensionDescription": {
-    "message": "⚡ 選択 → 保存 → 完了。任意テキストから即座にファイルを作成。",
+    "message": "⚡ 選択 → 保存 → 完了。任意のテキストから即座にファイルを作成。",
     "description": "Extension description (JA)"
+  },
+  "exportContinued": {
+    "message": "（続き）",
+    "description": "Marks a table cell in a PDF that began on the page before"
+  },
+  "exportMissingGlyphs": {
+    "message": "この PDF で表示できない文字: $1。Unicode 番号で表示されています（例: $2）。変更せずに残すには、選択範囲を Markdown で保存してください。",
+    "description": "Notice at the top of a PDF; $1 is a number, $2 an example such as [U+0928]"
+  },
+  "exportMergedCells": {
+    "message": "結合セル（行 × 列）",
+    "description": "Note below an exported table whose merged cells the format cannot show"
+  },
+  "feedback_saved": {
+    "message": "$1 を保存しました。",
+    "description": "Save feedback: saved"
+  },
+  "feedback_savedAs": {
+    "message": "$1 として保存しました。",
+    "description": "Save feedback: savedAs"
+  },
+  "feedback_accepted": {
+    "message": "ダウンロードを開始しました。完了はまだ確認できていません。",
+    "description": "Save feedback: accepted"
+  },
+  "feedback_cancelled": {
+    "message": "保存をキャンセルしました。ファイルは作成されていません。",
+    "description": "Save feedback: cancelled"
+  },
+  "feedback_errorRender": {
+    "message": "この選択範囲からファイルを作成できませんでした。",
+    "description": "Save feedback: errorRender"
+  },
+  "feedback_errorRejected": {
+    "message": "Chrome がダウンロードを受け付けませんでした。FlashDoc の設定でフォルダーを確認してください。",
+    "description": "Save feedback: errorRejected"
+  },
+  "feedback_errorInterrupted": {
+    "message": "ダウンロードが中断されました。完全なファイルは保存されていません。",
+    "description": "Save feedback: errorInterrupted"
+  },
+  "feedback_errorFolder": {
+    "message": "Chrome がファイルを書き込めませんでした。ダウンロードフォルダーが存在し、書き込み可能か確認してください。",
+    "description": "Save feedback: errorFolder"
+  },
+  "feedback_errorNoSpace": {
+    "message": "ディスクの空き容量が足りません。",
+    "description": "Save feedback: errorNoSpace"
+  },
+  "feedback_errorBlocked": {
+    "message": "Chrome またはセキュリティソフトがファイルをブロックしました。",
+    "description": "Save feedback: errorBlocked"
+  },
+  "feedback_errorRestricted": {
+    "message": "FlashDoc はこのページを読み取れませんでした。Chrome は一部のページで拡張機能を制限しています。",
+    "description": "Save feedback: errorRestricted"
+  },
+  "feedback_errorNoSelection": {
+    "message": "先にテキストを選択してください。",
+    "description": "Save feedback: errorNoSelection"
+  },
+  "feedback_errorNoTab": {
+    "message": "アクティブなタブがありません。",
+    "description": "Save feedback: errorNoTab"
+  },
+  "feedback_errorUnavailable": {
+    "message": "FlashDoc が更新されたか、無効になっています。このページを再読み込みしてもう一度お試しください。",
+    "description": "Save feedback: errorUnavailable"
+  },
+  "feedback_errorUnknown": {
+    "message": "ファイルの確認前に FlashDoc が停止しました。再試行する前にダウンロードを確認してください。",
+    "description": "Save feedback: errorUnknown"
+  },
+  "feedback_chooseFolder": {
+    "message": "ファイルの保存先を選択してください。",
+    "description": "Save feedback: chooseFolder"
+  },
+  "feedback_plainText": {
+    "message": "このページでは書式を読み取れなかったため、テキストのみ保存しました。",
+    "description": "Save feedback: plainText"
+  },
+  "feedback_missingGlyphs": {
+    "message": "表示できない文字: $1。PDF 内の注記を参照してください。",
+    "description": "Save feedback: missingGlyphs"
+  },
+  "feedback_keep": {
+    "message": "このメッセージを閉じるかタブを離れるまで、選択内容はここで利用できます。",
+    "description": "Save feedback: keep"
+  },
+  "feedback_retry": {
+    "message": "再試行",
+    "description": "Save feedback: retry"
+  },
+  "feedback_copy": {
+    "message": "テキストとしてコピー",
+    "description": "Save feedback: copy"
+  },
+  "feedback_close": {
+    "message": "閉じる",
+    "description": "Save feedback: close"
+  },
+  "feedback_copied": {
+    "message": "テキストとしてコピーしました。",
+    "description": "Save feedback: copied"
+  },
+  "feedback_copyFailed": {
+    "message": "コピーがブロックされました。選択内容はまだここで利用できます。",
+    "description": "Save feedback: copyFailed"
+  },
+  "feedback_busy": {
+    "message": "保存中…",
+    "description": "Save feedback: busy"
   },
   "popup_title": {
     "message": "FlashDoc",
@@ -23,6 +135,9 @@
     "message": "プライバシーモード有効",
     "description": "Privacy (JA)"
   },
+  "popup_privacyBannerSubtitle": {
+    "message": "クリックすると、このページでFlashDocが有効になります"
+  },
   "popup_activateBtn": {
     "message": "有効化",
     "description": "Activate (JA)"
@@ -39,9 +154,33 @@
     "message": "最終保存",
     "description": "Last save (JA)"
   },
+  "popup_syncTooltip": {
+    "message": "同期の状態: 設定はデバイス間で同期されます"
+  },
+  "popup_syncSynced": {
+    "message": "同期済み"
+  },
+  "popup_syncSyncing": {
+    "message": "同期中..."
+  },
+  "popup_syncOffline": {
+    "message": "オフライン"
+  },
+  "popup_syncError": {
+    "message": "同期エラー"
+  },
   "popup_quickSaveTitle": {
     "message": "クイック保存",
     "description": "Quick save (JA)"
+  },
+  "popup_lastActionTitle": {
+    "message": "最後の操作"
+  },
+  "popup_noRecentFiles": {
+    "message": "最近のファイルはまだありません"
+  },
+  "popup_repeatAction": {
+    "message": "再実行"
   },
   "popup_shortcutsTitle": {
     "message": "ショートカット",
@@ -63,6 +202,45 @@
     "message": "なし",
     "description": "Never (JA)"
   },
+  "popup_timeJustNow": {
+    "message": "たった今"
+  },
+  "popup_timeMinuteAgo": {
+    "message": "1分前"
+  },
+  "popup_timeMinutesAgo": {
+    "message": "$MINUTES$分前",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "popup_timeHourAgo": {
+    "message": "1時間前"
+  },
+  "popup_timeHoursAgo": {
+    "message": "$HOURS$時間前",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "popup_timeDayAgo": {
+    "message": "1日前"
+  },
+  "popup_timeDaysAgo": {
+    "message": "$DAYS$日前",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
   "options_pageTitle": {
     "message": "FlashDoc 設定",
     "description": "Options (JA)"
@@ -70,6 +248,9 @@
   "options_subtitle": {
     "message": "FlashDocの保存動作をカスタマイズします。",
     "description": "Subtitle (JA)"
+  },
+  "options_versionLabel": {
+    "message": "バージョン"
   },
   "options_storageSection": {
     "message": "ストレージ",
@@ -82,6 +263,9 @@
   "options_folderPathPlaceholder": {
     "message": "FlashDocs/",
     "description": "Folder path (JA)"
+  },
+  "options_folderPathHelp": {
+    "message": "既定のダウンロードフォルダからの相対パスです。"
   },
   "options_namingPatternLabel": {
     "message": "命名パターン",
@@ -99,9 +283,21 @@
     "message": "カスタム",
     "description": "Custom (JA)"
   },
+  "options_customPatternLabel": {
+    "message": "カスタムのファイル名パターン"
+  },
+  "options_customPatternPlaceholder": {
+    "message": "ファイル_{date}_{type}"
+  },
+  "options_tokensHelp": {
+    "message": "使用できるトークン: {date}、{time}、{type}、{title}、{localdate}、{localtime}。{date}と{time}はUTCです。"
+  },
   "options_livePreviewLabel": {
     "message": "プレビュー",
     "description": "Preview (JA)"
+  },
+  "options_previewHelp": {
+    "message": "次のファイルはこの名前になります（形式は内容によって変わります）"
   },
   "options_organizeByTypeLabel": {
     "message": "形式で整理",
@@ -111,6 +307,45 @@
     "message": "適用",
     "description": "Apply (JA)"
   },
+  "options_syncSection": {
+    "message": "同期とデバイス間の共有"
+  },
+  "options_syncSynced": {
+    "message": "同期済み"
+  },
+  "options_syncSyncing": {
+    "message": "同期中..."
+  },
+  "options_syncOffline": {
+    "message": "オフライン"
+  },
+  "options_syncNever": {
+    "message": "未同期"
+  },
+  "options_syncNowBtn": {
+    "message": "今すぐ同期"
+  },
+  "options_exportSyncBtn": {
+    "message": "エクスポート"
+  },
+  "options_importSyncBtn": {
+    "message": "インポート"
+  },
+  "options_privacyInfoTitle": {
+    "message": "同期される内容"
+  },
+  "options_privacySyncedTitle": {
+    "message": "デバイス間で同期"
+  },
+  "options_privacySyncedDesc": {
+    "message": "次の設定は他のデバイスと同期されます:"
+  },
+  "options_privacyLocalTitle": {
+    "message": "このデバイスにのみ保存"
+  },
+  "options_privacyLocalDesc": {
+    "message": "次のデータはこのデバイスにのみ残ります:"
+  },
   "options_captureSection": {
     "message": "キャプチャ",
     "description": "Capture (JA)"
@@ -118,6 +353,15 @@
   "options_autoDetectLabel": {
     "message": "スマート検出",
     "description": "Auto detect (JA)"
+  },
+  "options_highlightLabel": {
+    "message": "検出した形式をページ上で強調表示"
+  },
+  "options_selectionThresholdLabel": {
+    "message": "選択範囲の最小文字数"
+  },
+  "options_charactersLabel": {
+    "message": "文字"
   },
   "options_privacySection": {
     "message": "プライバシー",
@@ -127,6 +371,21 @@
     "message": "プライバシーモード",
     "description": "Privacy mode (JA)"
   },
+  "options_privacyHelp": {
+    "message": "有効にすると、FlashDocは拡張機能のアイコンをクリックするか、キーボードショートカットを使ったときだけ動作します。有効化するまで、ページ上でスクリプトは実行されません。"
+  },
+  "options_privacyActive": {
+    "message": "プライバシーモード有効"
+  },
+  "options_privacyStandard": {
+    "message": "標準モード"
+  },
+  "options_privacyNoteActive": {
+    "message": "FlashDocはページ上で自動的に起動しません。使いたいページで、ポップアップまたはキーボードショートカットから有効にしてください。"
+  },
+  "options_privacyNoteStandard": {
+    "message": "FlashDocはすべてのページで有効です。テキストを選択するとすぐに使えます。"
+  },
   "options_interfaceSection": {
     "message": "インターフェース",
     "description": "Interface (JA)"
@@ -135,9 +394,42 @@
     "message": "フローティングボタン",
     "description": "Floating button (JA)"
   },
+  "options_buttonPositionLabel": {
+    "message": "ボタンの位置"
+  },
+  "options_positionBottomRight": {
+    "message": "右下"
+  },
+  "options_positionBottomLeft": {
+    "message": "左下"
+  },
+  "options_positionTopRight": {
+    "message": "右上"
+  },
+  "options_positionTopLeft": {
+    "message": "左上"
+  },
+  "options_autoHideLabel": {
+    "message": "操作していないときは自動的に隠す"
+  },
+  "options_contextMenuLabel": {
+    "message": "コンテキストメニューに表示"
+  },
   "options_contextMenuSection": {
     "message": "コンテキストメニュー形式",
     "description": "Context menu (JA)"
+  },
+  "options_contextMenuHelp": {
+    "message": "選択したテキストを右クリックしたときに表示する形式を選択します。"
+  },
+  "options_cornerBallSection": {
+    "message": "コーナーボール"
+  },
+  "options_cornerBallHelp": {
+    "message": "FlashDocのボールがページの隅に表示されます。邪魔なときはドラッグして動かせます。"
+  },
+  "options_cornerBallLabel": {
+    "message": "コーナーボールを表示"
   },
   "options_feedbackSection": {
     "message": "フィードバック",
@@ -147,13 +439,37 @@
     "message": "通知を表示",
     "description": "Notifications (JA)"
   },
+  "options_soundLabel": {
+    "message": "確認音を鳴らす"
+  },
   "options_trackingSection": {
     "message": "トラッキングと推奨",
     "description": "Tracking (JA)"
   },
+  "options_trackingHelp": {
+    "message": "保存操作を記録し、使い方に合った形式を提案します"
+  },
+  "options_trackFormatUsageLabel": {
+    "message": "形式の使用状況を記録"
+  },
+  "options_trackAccuracyLabel": {
+    "message": "自動で選ばれた形式を数える"
+  },
+  "options_recommendationsLabel": {
+    "message": "推奨形式を表示"
+  },
+  "options_recommendationsTitle": {
+    "message": "推奨の一覧"
+  },
+  "options_loadingRecommendations": {
+    "message": "推奨を読み込み中..."
+  },
   "options_resetDefaults": {
     "message": "すべてリセット",
     "description": "Reset (JA)"
+  },
+  "options_resetConfirm": {
+    "message": "すべての設定を初期状態に戻しますか？"
   },
   "options_savedSuccess": {
     "message": "保存完了",
@@ -163,174 +479,15 @@
     "message": "保存失敗",
     "description": "Save error (JA)"
   },
-  "commands_smartDesc": {
-    "message": "スマート保存",
-    "description": "Smart save (JA)"
-  },
-  "commands_txtDesc": {
-    "message": ".txtとして保存",
-    "description": "Save as TXT (JA)"
-  },
-  "commands_mdDesc": {
-    "message": ".mdとして保存",
-    "description": "Save as MD (JA)"
-  },
-  "commands_pdfDesc": {
-    "message": "PDFとして保存",
-    "description": "Save as PDF (JA)"
-  },
-  "actions_smart": {
-    "message": "スマート",
-    "description": "Smart (JA)"
-  },
-  "actions_text": {
-    "message": "テキスト",
-    "description": "Text (JA)"
-  },
-  "actions_markdown": {
-    "message": "マークダウン",
-    "description": "Markdown (JA)"
-  },
-  "actions_word": {
-    "message": "Word",
-    "description": "Word (JA)"
-  },
-  "actions_pdfAction": {
-    "message": "PDF",
-    "description": "PDF (JA)"
-  },
-  "actions_labelAction": {
-    "message": "ラベル",
-    "description": "Label (JA)"
-  },
-  "actions_code": {
-    "message": "コード",
-    "description": "Code (JA)"
-  },
-  "actions_data": {
-    "message": "データ",
-    "description": "Data (JA)"
-  },
-  "status_preparing": {
-    "message": "保存準備中...",
-    "description": "Preparing (JA)"
-  },
-  "status_noActiveTab": {
-    "message": "タブが見つかりません",
-    "description": "No tab (JA)"
-  },
-  "status_selectText": {
-    "message": "テキストを選択してください",
-    "description": "Select text (JA)"
-  },
-  "status_savedAs": {
-    "message": "保存形式:",
-    "description": "Saved as (JA)"
-  },
-  "status_activating": {
-    "message": "有効化中...",
-    "description": "Activating (JA)"
-  },
-  "status_flashdocActivated": {
-    "message": "FlashDocが有効化されました！",
-    "description": "Activated (JA)"
-  },
-  "slots_sectionTitle": {
-    "message": "ボタンスロット",
-    "description": "Slots (JA)"
-  },
-  "slots_presetSection": {
-    "message": "プリセット",
-    "description": "Presets (JA)"
-  },
-  "slots_selectPreset": {
-    "message": "— プリセットを選択 —",
-    "description": "Select preset (JA)"
-  },
-  "slots_applyPreset": {
-    "message": "適用",
-    "description": "Apply (JA)"
-  },
-  "slots_newPreset": {
-    "message": "+ 新規",
-    "description": "New (JA)"
-  },
-  "slots_savePreset": {
-    "message": "保存",
-    "description": "Save (JA)"
-  },
-  "slots_deletePreset": {
-    "message": "削除",
-    "description": "Delete (JA)"
-  },
-  "slots_exportPreset": {
-    "message": "エクスポート",
-    "description": "Export (JA)"
-  },
-  "slots_importPreset": {
-    "message": "インポート",
-    "description": "Import (JA)"
-  },
-  "slots_sharePreset": {
-    "message": "共有",
-    "description": "Share (JA)"
-  },
-  "slots_cancelBtn": {
-    "message": "キャンセル",
-    "description": "Cancel (JA)"
-  },
-  "slots_confirmImport": {
-    "message": "インポート",
-    "description": "Import (JA)"
-  },
-  "slots_closeBtn": {
-    "message": "閉じる",
-    "description": "Close (JA)"
-  },
-  "slots_copyBtn": {
-    "message": "コピー",
-    "description": "Copy (JA)"
-  },
-  "shortcuts_sectionTitle": {
-    "message": "プレフィックスショートカット",
-    "description": "Shortcuts (JA)"
-  },
-  "shortcuts_addBtn": {
-    "message": "追加",
-    "description": "Add (JA)"
-  },
-  "shortcuts_deleteBtn": {
-    "message": "削除",
-    "description": "Delete (JA)"
-  },
-  "recommendations_mostUsedFormat": {
-    "message": "最も使用される形式: $format$",
-    "description": "Most used (JA)",
-    "placeholders": {
-      "format": {
-        "content": "$1"
-      }
-    }
-  },
-  "recommendations_detectionAccuracy": {
-    "message": "検出精度: $percentage$%",
-    "description": "Accuracy (JA)",
-    "placeholders": {
-      "percentage": {
-        "content": "$1"
-      }
-    }
-  },
-  "rtl_warning": {
-    "message": "RTLサポート: ヘブライ語とアラビア語に対応。",
-    "description": "RTL notice (JA)"
+  "options_loadError": {
+    "message": "保存した設定を読み込めませんでした。"
   },
   "contextMenu_autoLabel": {
     "message": "スマート自動検出",
     "description": "Auto detect context menu (JA)"
   },
   "contextMenu_autoDesc": {
-    "message": "FlashDocが最適な形式を選択",
+    "message": "FlashDoc が内容に応じて形式を選びます",
     "description": "Auto detect description (JA)"
   },
   "contextMenu_txtLabel": {
@@ -358,11 +515,11 @@
     "description": "DOCX description (JA)"
   },
   "contextMenu_jsonLabel": {
-    "message": "JSON (.json)",
+    "message": "JSONデータ (.json)",
     "description": "JSON label (JA)"
   },
   "contextMenu_jsonDesc": {
-    "message": "APIと構造化データ",
+    "message": "有効なJSONを検証して整形",
     "description": "JSON description (JA)"
   },
   "contextMenu_jsLabel": {
@@ -390,11 +547,11 @@
     "description": "PY description (JA)"
   },
   "contextMenu_htmlLabel": {
-    "message": "HTML (.html)",
+    "message": "HTMLソース (.html)",
     "description": "HTML label (JA)"
   },
   "contextMenu_htmlDesc": {
-    "message": "テンプレートとスニペット",
+    "message": "選択したソースをそのまま保存",
     "description": "HTML description (JA)"
   },
   "contextMenu_cssLabel": {
@@ -468,5 +625,1144 @@
   "contextMenu_saveasDesc": {
     "message": "毎回フォルダとファイル名を選択",
     "description": "Save as description (JA)"
+  },
+  "commands_smartDesc": {
+    "message": "スマート保存",
+    "description": "Smart save (JA)"
+  },
+  "commands_txtDesc": {
+    "message": ".txtとして保存",
+    "description": "Save as TXT (JA)"
+  },
+  "commands_mdDesc": {
+    "message": ".mdとして保存",
+    "description": "Save as MD (JA)"
+  },
+  "commands_pdfDesc": {
+    "message": "PDFとして保存",
+    "description": "Save as PDF (JA)"
+  },
+  "actions_smart": {
+    "message": "スマート",
+    "description": "Smart (JA)"
+  },
+  "actions_smartDesc": {
+    "message": "自動検出"
+  },
+  "actions_text": {
+    "message": "テキスト",
+    "description": "Text (JA)"
+  },
+  "actions_textDesc": {
+    "message": ".txtファイル"
+  },
+  "actions_markdown": {
+    "message": "Markdown",
+    "description": "Markdown (JA)"
+  },
+  "actions_markdownDesc": {
+    "message": ".mdファイル"
+  },
+  "actions_word": {
+    "message": "Word",
+    "description": "Word (JA)"
+  },
+  "actions_wordDesc": {
+    "message": ".docxファイル"
+  },
+  "actions_pdfAction": {
+    "message": "PDF",
+    "description": "PDF (JA)"
+  },
+  "actions_pdfActionDesc": {
+    "message": "文書"
+  },
+  "actions_labelAction": {
+    "message": "ラベル",
+    "description": "Label (JA)"
+  },
+  "actions_labelDesc": {
+    "message": "89×28 mm"
+  },
+  "actions_code": {
+    "message": "コード",
+    "description": "Code (JA)"
+  },
+  "actions_codeDesc": {
+    "message": "自動検出"
+  },
+  "actions_data": {
+    "message": "データ",
+    "description": "Data (JA)"
+  },
+  "actions_dataDesc": {
+    "message": "CSV/JSON"
+  },
+  "status_preparing": {
+    "message": "保存準備中...",
+    "description": "Preparing (JA)"
+  },
+  "status_noActiveTab": {
+    "message": "タブが見つかりません",
+    "description": "No tab (JA)"
+  },
+  "status_cannotAccess": {
+    "message": "このページにはアクセスできません。別のタブでお試しください。"
+  },
+  "status_selectText": {
+    "message": "テキストを選択してください",
+    "description": "Select text (JA)"
+  },
+  "status_savingPageSource": {
+    "message": "ページのソースを保存中..."
+  },
+  "status_pageSourceSaved": {
+    "message": "ページのソースを保存しました"
+  },
+  "status_savedAs": {
+    "message": "保存形式:",
+    "description": "Saved as (JA)"
+  },
+  "status_activating": {
+    "message": "有効化中...",
+    "description": "Activating (JA)"
+  },
+  "status_flashdocActivated": {
+    "message": "FlashDocが有効化されました！",
+    "description": "Activated (JA)"
+  },
+  "status_activeStatus": {
+    "message": "有効"
+  },
+  "status_retryStatus": {
+    "message": "再試行"
+  },
+  "status_noActionToRepeat": {
+    "message": "再実行する操作がありません"
+  },
+  "status_repeating": {
+    "message": "再実行中"
+  },
+  "status_repeatFailed": {
+    "message": "再実行できませんでした"
+  },
+  "status_serviceWorkerUnavailable": {
+    "message": "Service Workerを利用できません。もう一度お試しください。"
+  },
+  "slots_sectionTitle": {
+    "message": "ボタンスロット",
+    "description": "Slots (JA)"
+  },
+  "slots_help": {
+    "message": "テキストを選択したときに表示される5つのボタンを設定します。"
+  },
+  "slots_presetSection": {
+    "message": "プリセット",
+    "description": "Presets (JA)"
+  },
+  "slots_presetHelp": {
+    "message": "スロットの設定をプリセットとして保存し、すばやく切り替えられます。"
+  },
+  "slots_activeIndicator": {
+    "message": "使用中:"
+  },
+  "slots_noneActive": {
+    "message": "なし"
+  },
+  "slots_selectPreset": {
+    "message": "— プリセットを選択 —",
+    "description": "Select preset (JA)"
+  },
+  "slots_applyPreset": {
+    "message": "適用",
+    "description": "Apply (JA)"
+  },
+  "slots_newPreset": {
+    "message": "+ 新規",
+    "description": "New (JA)"
+  },
+  "slots_savePreset": {
+    "message": "保存",
+    "description": "Save (JA)"
+  },
+  "slots_deletePreset": {
+    "message": "削除",
+    "description": "Delete (JA)"
+  },
+  "slots_exportPreset": {
+    "message": "エクスポート",
+    "description": "Export (JA)"
+  },
+  "slots_importPreset": {
+    "message": "インポート",
+    "description": "Import (JA)"
+  },
+  "slots_sharePreset": {
+    "message": "共有",
+    "description": "Share (JA)"
+  },
+  "slots_presetCount": {
+    "message": "プリセット $used$/$max$",
+    "placeholders": {
+      "used": {
+        "content": "$1"
+      },
+      "max": {
+        "content": "$2"
+      }
+    }
+  },
+  "slots_importTitle": {
+    "message": "プリセットをインポート"
+  },
+  "slots_importPlaceholder": {
+    "message": "FlashDocプリセットのJSONをここに貼り付け..."
+  },
+  "slots_cancelBtn": {
+    "message": "キャンセル",
+    "description": "Cancel (JA)"
+  },
+  "slots_confirmImport": {
+    "message": "インポート",
+    "description": "Import (JA)"
+  },
+  "slots_exportTitle": {
+    "message": "プリセットをエクスポート"
+  },
+  "slots_closeBtn": {
+    "message": "閉じる",
+    "description": "Close (JA)"
+  },
+  "slots_copyBtn": {
+    "message": "コピー",
+    "description": "Copy (JA)"
+  },
+  "shortcuts_sectionTitle": {
+    "message": "プレフィックスショートカット",
+    "description": "Shortcuts (JA)"
+  },
+  "shortcuts_help": {
+    "message": "すばやく保存するための組み合わせを作成します。例: 'Design' + '.md' = 'Design_save.md'として保存"
+  },
+  "shortcuts_namePlaceholder": {
+    "message": "プレフィックスを入力（例: Design）"
+  },
+  "shortcuts_addBtn": {
+    "message": "追加",
+    "description": "Add (JA)"
+  },
+  "shortcuts_emptyState": {
+    "message": "ショートカットはまだありません"
+  },
+  "shortcuts_shortcutCount": {
+    "message": "ショートカット $used$/$max$",
+    "placeholders": {
+      "used": {
+        "content": "$1"
+      },
+      "max": {
+        "content": "$2"
+      }
+    }
+  },
+  "shortcuts_deleteBtn": {
+    "message": "削除",
+    "description": "Delete (JA)"
+  },
+  "shortcuts_errorNoName": {
+    "message": "プレフィックスを入力してください。"
+  },
+  "shortcuts_errorMaxReached": {
+    "message": "ショートカットは最大$max$個までです。",
+    "placeholders": {
+      "max": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcuts_errorDuplicate": {
+    "message": "このショートカットはすでにあります。"
+  },
+  "shortcuts_addedSuccess": {
+    "message": "「$name$_save.$format$」を追加しました",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "format": {
+        "content": "$2"
+      }
+    }
+  },
+  "shortcuts_deletedSuccess": {
+    "message": "ショートカットを削除しました。"
+  },
+  "recommendations_loading": {
+    "message": "推奨を読み込み中..."
+  },
+  "recommendations_mostUsedFormat": {
+    "message": "最も使用される形式: $format$",
+    "description": "Most used (JA)",
+    "placeholders": {
+      "format": {
+        "content": "$1"
+      }
+    }
+  },
+  "recommendations_mostUsedCount": {
+    "message": "この形式で$count$個のファイルを保存しました（全体の$percentage$%）",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "percentage": {
+        "content": "$2"
+      }
+    }
+  },
+  "recommendations_smartDetectionEnabled": {
+    "message": "スマート自動検出が有効です"
+  },
+  "recommendations_newFeatures": {
+    "message": "形式検出の新機能"
+  },
+  "recommendations_newFeaturesDesc": {
+    "message": "TypeScript、XML、SQL、シェルスクリプトなどに対応しました。"
+  },
+  "recommendations_tryNewFormats": {
+    "message": "新しい形式を試す"
+  },
+  "recommendations_exploreFormats": {
+    "message": "新しく使えるようになった形式: $formats$",
+    "placeholders": {
+      "formats": {
+        "content": "$1"
+      }
+    }
+  },
+  "recommendations_filesSaved": {
+    "message": "$count$個のファイルを保存しました",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "recommendations_keepSaving": {
+    "message": "FlashDocで保存を続けると、推奨の精度が上がります。"
+  },
+  "rtl_warning": {
+    "message": "RTLサポート: ヘブライ語とアラビア語に対応。",
+    "description": "RTL notice (JA)"
+  },
+  "contextMenu_html_documentLabel": {
+    "message": "HTML文書 (.html)",
+    "description": "Format name: HTML reading document"
+  },
+  "contextMenu_html_documentDesc": {
+    "message": "ブラウザーで読むページ",
+    "description": "Short explanation of that format"
+  },
+  "exportContents": {
+    "message": "目次",
+    "description": "HTML document: name of the contents list"
+  },
+  "exportTable": {
+    "message": "表",
+    "description": "HTML document: spoken name of a table that can be scrolled"
+  },
+  "exportDone": {
+    "message": "完了",
+    "description": "HTML document: spoken state of a ticked task"
+  },
+  "exportOpen": {
+    "message": "未完了",
+    "description": "HTML document: spoken state of an open task"
+  },
+  "contextMenu_json_documentLabel": {
+    "message": "JSON文書 (.json)",
+    "description": "Format name: document as JSON"
+  },
+  "contextMenu_json_documentDesc": {
+    "message": "選択内容を構造化ブロックとして保存",
+    "description": "Short explanation of that format"
+  },
+  "feedback_errorJson": {
+    "message": "有効なJSONではありません。選択範囲の$LINE$行目、$COLUMN$列目に問題があります。修正して選択し直してください。",
+    "description": "Marked text is not valid JSON; the choices follow as buttons",
+    "placeholders": {
+      "line": {
+        "content": "$1",
+        "example": "3"
+      },
+      "column": {
+        "content": "$2",
+        "example": "14"
+      }
+    }
+  },
+  "feedback_text": {
+    "message": "テキストとして保存",
+    "description": "Button: save the marked characters as a text file"
+  },
+  "feedback_document": {
+    "message": "JSON文書として保存",
+    "description": "Button: save the selection as structured JSON document"
+  },
+  "content_auto": {
+    "message": "自動"
+  },
+  "content_chooseFormat": {
+    "message": "形式を変更、現在は$FORMAT$",
+    "placeholders": {
+      "format": {
+        "content": "$1",
+        "example": "MD"
+      }
+    }
+  },
+  "content_filesSaved": {
+    "message": "保存したファイル: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "content_openMenu": {
+    "message": "FlashDocメニューを開く"
+  },
+  "content_pinPosition": {
+    "message": "位置を固定"
+  },
+  "content_saveAsFormat": {
+    "message": "$FORMAT$として保存",
+    "placeholders": {
+      "format": {
+        "content": "$1",
+        "example": "Markdown"
+      }
+    }
+  },
+  "content_saveCharacters": {
+    "message": "$COUNT$文字を保存",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "120"
+      }
+    }
+  },
+  "content_slotEmpty": {
+    "message": "未設定"
+  },
+  "popup_activationFailed": {
+    "message": "有効化できませんでした"
+  },
+  "popup_privacyAlwaysOn": {
+    "message": "常にオン: FlashDocはすべてのページで停止しています"
+  },
+  "popup_privacySmartMatch": {
+    "message": "一致したパターン: $PATTERN$",
+    "placeholders": {
+      "pattern": {
+        "content": "$1",
+        "example": "*bank*"
+      }
+    }
+  },
+  "popup_repeatingFormat": {
+    "message": "$FORMAT$を再実行中…",
+    "placeholders": {
+      "format": {
+        "content": "$1",
+        "example": "PDF"
+      }
+    }
+  },
+  "popup_savedTime": {
+    "message": "保存: $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "5 minutes ago"
+      }
+    }
+  },
+  "options_resetDone": {
+    "message": "すべての設定をリセットしました。"
+  },
+  "options_privacyIntro": {
+    "message": "WebページでFlashDocを動作させる条件を選択します。拡張機能のアイコンとポップアップはいつでも使えます。"
+  },
+  "options_privacyModeName": {
+    "message": "プライバシーモード"
+  },
+  "options_privacyOptionOff": {
+    "message": "常にオフ — FlashDocはすべてのページで動作します"
+  },
+  "options_privacyOptionOn": {
+    "message": "常にオン — FlashDocは有効にしたときだけ動作します"
+  },
+  "options_privacyOptionSmart": {
+    "message": "スマート — URLパターンに基づいて判断します"
+  },
+  "options_privacyStatusOff": {
+    "message": "プライバシーモード: オフ"
+  },
+  "options_privacyStatusOn": {
+    "message": "プライバシーモード: 常にオン"
+  },
+  "options_privacyStatusSmart": {
+    "message": "プライバシーモード: スマート"
+  },
+  "options_privacyNoteSmart": {
+    "message": "下のURLパターンに一致するページでは、FlashDocは起動しません。その他のページでは通常どおり動作します。"
+  },
+  "options_patternsTitle": {
+    "message": "URLパターン"
+  },
+  "options_patternsHelp": {
+    "message": "これらのパターンに一致するページでは、FlashDocは自動的に起動しません。* をワイルドカードとして使えます。ポップアップとキーボードショートカットは、そのページでも使えます。"
+  },
+  "options_patternInputLabel": {
+    "message": "新しいURLパターン"
+  },
+  "options_patternPlaceholder": {
+    "message": "例: *://banking.example.com/* または *://*.internal.corp/*"
+  },
+  "options_patternQuickAdd": {
+    "message": "クイック追加:"
+  },
+  "options_patternPresetBanking": {
+    "message": "銀行"
+  },
+  "options_patternsEmpty": {
+    "message": "URLパターンはまだありません。上の欄から追加してください。"
+  },
+  "options_patternCount": {
+    "message": "パターン $USED$/$MAX$",
+    "placeholders": {
+      "used": {
+        "content": "$1",
+        "example": "3"
+      },
+      "max": {
+        "content": "$2",
+        "example": "20"
+      }
+    }
+  },
+  "options_patternDeleteLabel": {
+    "message": "パターン $PATTERN$ を削除",
+    "placeholders": {
+      "pattern": {
+        "content": "$1",
+        "example": "*://mail.google.com/*"
+      }
+    }
+  },
+  "options_patternErrorEmpty": {
+    "message": "URLパターンを入力してください。"
+  },
+  "options_patternErrorTooLong": {
+    "message": "パターンが長すぎます。最大$MAX$文字です。",
+    "placeholders": {
+      "max": {
+        "content": "$1",
+        "example": "200"
+      }
+    }
+  },
+  "options_patternErrorProtocol": {
+    "message": "パターンは *://、https://、http:// のいずれかで始めてください。"
+  },
+  "options_patternErrorHost": {
+    "message": "パターンにはホスト名が必要です。例: *://*.example.com/*"
+  },
+  "options_patternErrorTooBroad": {
+    "message": "このパターンはすべてのページに一致します。範囲を絞ってください。"
+  },
+  "options_patternMaxReached": {
+    "message": "パターンは最大$MAX$個までです。",
+    "placeholders": {
+      "max": {
+        "content": "$1",
+        "example": "20"
+      }
+    }
+  },
+  "options_patternDuplicate": {
+    "message": "このパターンはすでにあります。"
+  },
+  "options_patternAdded": {
+    "message": "パターンを追加しました: $PATTERN$",
+    "placeholders": {
+      "pattern": {
+        "content": "$1",
+        "example": "*://mail.google.com/*"
+      }
+    }
+  },
+  "options_patternRemoved": {
+    "message": "パターンを削除しました: $PATTERN$",
+    "placeholders": {
+      "pattern": {
+        "content": "$1",
+        "example": "*://mail.google.com/*"
+      }
+    }
+  },
+  "options_patternTestTitle": {
+    "message": "URLをテスト"
+  },
+  "options_patternTestHelp": {
+    "message": "URLがパターンによってブロックされるか確認します。"
+  },
+  "options_patternTestPlaceholder": {
+    "message": "例: https://banking.example.com/dashboard"
+  },
+  "options_patternTestBtn": {
+    "message": "テスト"
+  },
+  "options_patternResultBlocked": {
+    "message": "ブロック"
+  },
+  "options_patternResultBlockedBy": {
+    "message": "一致したパターン:"
+  },
+  "options_patternResultAllowed": {
+    "message": "許可"
+  },
+  "options_patternResultNoMatch": {
+    "message": "このURLに一致するパターンはありません。"
+  },
+  "options_shortcutNameLabel": {
+    "message": "プレフィックス"
+  },
+  "options_shortcutFormatLabel": {
+    "message": "形式"
+  },
+  "options_shortcutDeleteLabel": {
+    "message": "ショートカット $NAME$ を削除",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Design_save.md"
+      }
+    }
+  },
+  "options_slotLabel": {
+    "message": "スロット $NUMBER$",
+    "placeholders": {
+      "number": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_slotEmpty": {
+    "message": "空"
+  },
+  "options_slotWarningShortcut": {
+    "message": "ショートカットが削除されたため、このスロットは空です。"
+  },
+  "options_slotWarningFormat": {
+    "message": "形式がサポートされていないため、このスロットは空です。"
+  },
+  "options_slotWarningInvalid": {
+    "message": "設定を読み取れなかったため、このスロットは空です。"
+  },
+  "options_slotsSaved": {
+    "message": "スロットを保存しました。"
+  },
+  "options_presetChooseFirst": {
+    "message": "先にプリセットを選択してください。"
+  },
+  "options_presetActivated": {
+    "message": "プリセット「$NAME$」を適用しました。",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetDeactivated": {
+    "message": "プリセットをオフにしました。"
+  },
+  "options_presetNotFound": {
+    "message": "プリセットが見つかりません。このページを再読み込みしてください。"
+  },
+  "options_presetApplyError": {
+    "message": "プリセットを適用できませんでした。"
+  },
+  "options_presetSaveChoose": {
+    "message": "上書きするプリセットを選択するか、新しいプリセットを作成してください。"
+  },
+  "options_presetSaveConfirm": {
+    "message": "現在のスロットを「$NAME$」に保存しますか？",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetSaved": {
+    "message": "プリセット「$NAME$」を保存しました。",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetSaveError": {
+    "message": "プリセットを保存できませんでした。"
+  },
+  "options_presetDeleteChoose": {
+    "message": "削除するプリセットを選択してください。"
+  },
+  "options_presetDeleteConfirm": {
+    "message": "プリセット「$NAME$」を削除しますか？",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetDeleted": {
+    "message": "プリセット「$NAME$」を削除しました。",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetDeleteError": {
+    "message": "プリセットを削除できませんでした。"
+  },
+  "options_presetMaxReached": {
+    "message": "プリセットは最大$MAX$個までです。",
+    "placeholders": {
+      "max": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "options_presetNamePrompt": {
+    "message": "プリセットの名前:"
+  },
+  "options_presetDefaultName": {
+    "message": "プリセット $NUMBER$",
+    "placeholders": {
+      "number": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_presetCreated": {
+    "message": "プリセット「$NAME$」を作成し、適用しました。",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "options_presetCreateError": {
+    "message": "プリセットを作成できませんでした。"
+  },
+  "options_syncDone": {
+    "message": "同期が完了しました。"
+  },
+  "options_syncFailed": {
+    "message": "同期できませんでした: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "options_exportDone": {
+    "message": "設定をエクスポートしました。"
+  },
+  "options_exportFailed": {
+    "message": "エクスポートできませんでした: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Storage unavailable"
+      }
+    }
+  },
+  "options_importDone": {
+    "message": "インポートした設定: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_importFailed": {
+    "message": "インポートできませんでした: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "options_importInvalid": {
+    "message": "インポートできませんでした。FlashDocの設定ファイルではありません。"
+  },
+  "options_settingActivePreset": {
+    "message": "使用中のプリセット"
+  },
+  "options_settingStats": {
+    "message": "保存したファイルの統計"
+  },
+  "options_settingFormatUsage": {
+    "message": "形式の使用状況"
+  },
+  "options_settingDetectionAccuracy": {
+    "message": "自動で選ばれた形式の数"
+  },
+  "options_settingLastSync": {
+    "message": "最後に同期した日時"
+  },
+  "options_settingConflictLog": {
+    "message": "同期の競合の記録"
+  },
+  "locale_code": {
+    "message": "ja",
+    "description": "Language of this file, as HTML lang value"
+  },
+  "exportSource": {
+    "message": "出典"
+  },
+  "menu_saveAs": {
+    "message": "$FORMAT$として保存",
+    "placeholders": {
+      "FORMAT": {
+        "content": "$1"
+      }
+    }
+  },
+  "feedback_sourceSkipped": {
+    "message": "この形式には出典を記録できないため、出典は含まれていません。"
+  },
+  "options_patternTitle": {
+    "message": "日付、時刻、タイトル"
+  },
+  "options_previewTitle": {
+    "message": "タイトルの例"
+  },
+  "options_sourceSection": {
+    "message": "出典"
+  },
+  "options_sourceIntro": {
+    "message": "FlashDocは、選択範囲の出典としてページタイトル、アドレス、Webサイト、日時を追加できます。アドレスに含まれるログイン情報、パラメーター、ページ内の位置指定は、事前に取り除かれます。"
+  },
+  "options_sourcePolicyLabel": {
+    "message": "出典を追加"
+  },
+  "options_sourceNever": {
+    "message": "追加しない"
+  },
+  "options_sourceExplicit": {
+    "message": "自分で選んだときだけ"
+  },
+  "options_sourceAlways": {
+    "message": "常に追加"
+  },
+  "options_sourceInCodeLabel": {
+    "message": "コードファイルに出典をコメントとして書き込む"
+  },
+  "options_sourceFormatsHelp": {
+    "message": "文書とテキストファイルには、出典の欄が追加されます。JSONデータ、CSV、HTMLソースは出典なしで保存されます。"
+  },
+  "options_shortcutSourceLabel": {
+    "message": "出典付き"
+  },
+  "options_presetCopied": {
+    "message": "プリセットをクリップボードにコピーしました。"
+  },
+  "options_presetCopyError": {
+    "message": "コピーできませんでした。テキストを選択して、手動でコピーしてください。"
+  },
+  "options_presetImportInvalid": {
+    "message": "FlashDocのプリセットではありません。"
+  },
+  "options_presetImported": {
+    "message": "プリセット「$NAME$」をインポートしました。",
+    "placeholders": {
+      "NAME": {
+        "content": "$1"
+      }
+    }
+  },
+  "feedback_sourceOff": {
+    "message": "設定で出典がオフになっているため、出典は含まれていません。",
+    "description": "Added to a success message when the shortcut asks for the source but the setting is off"
+  },
+  "options_formatNeeded": {
+    "message": "形式を1つ以上選択してください。変更は保存されていません。",
+    "description": "Error when no context menu format is ticked"
+  },
+  "options_presetSlotEmpty": {
+    "message": "プリセット「$NAME$」をインポートしました。ショートカットがここに存在しないため、ボタン $NUMBER$ は空です。",
+    "description": "After importing a preset. $1 is the name, $2 the number of the slot",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "number": {
+        "content": "$2"
+      }
+    }
+  },
+  "shortcuts_sourceOff": {
+    "message": "出典は、設定で許可するまで追加されません。",
+    "description": "Added after a shortcut with source was created while the source setting is off"
+  },
+  "menu_moreFormats": {
+    "message": "その他の形式"
+  },
+  "contextMenu_copy_mdLabel": {
+    "message": "Markdown としてコピー"
+  },
+  "contextMenu_copy_mdDesc": {
+    "message": "ファイルを作らずクリップボードへ。内容は Markdown ファイルと同じです。"
+  },
+  "contextMenu_copy_txtLabel": {
+    "message": "プレーンテキストとしてコピー"
+  },
+  "contextMenu_copy_txtDesc": {
+    "message": "書式記号なし。段落とリスト番号は残り、表のセルはタブで区切られます。"
+  },
+  "contextMenu_copy_codeLabel": {
+    "message": "コードブロックとしてコピー"
+  },
+  "contextMenu_copy_codeDesc": {
+    "message": "選択したテキストをそのまま Markdown のコードブロックに。字下げと空行も残ります。"
+  },
+  "contextMenu_copy_sourceLabel": {
+    "message": "出典付き Markdown としてコピー"
+  },
+  "contextMenu_copy_sourceDesc": {
+    "message": "タイトル、アドレス、日時を追加します。「出典」で許可した場合のみ表示されます。"
+  },
+  "content_copy": {
+    "message": "コピー"
+  },
+  "content_copyText": {
+    "message": "テキスト"
+  },
+  "content_copyCode": {
+    "message": "コード"
+  },
+  "content_copySource": {
+    "message": "出典付き"
+  },
+  "feedback_copiedToClipboard": {
+    "message": "クリップボードにコピーしました。"
+  },
+  "feedback_sourceNotCopied": {
+    "message": "コードブロックには出典を入れられないため、含まれていません。"
+  },
+  "feedback_errorCopy": {
+    "message": "ブラウザーがコピーをブロックしました。ファイルは保存されていません。"
+  },
+  "feedback_copyNow": {
+    "message": "今すぐコピー"
+  },
+  "options_favoriteLabel": {
+    "message": "お気に入り：右クリックメニューの先頭"
+  },
+  "options_favoriteHelp": {
+    "message": "その下に Markdown、Markdown としてコピー、PDF が並びます。その他は「その他の形式」にあります。順序が自動で変わることはありません。"
+  },
+  "contextMenu_expandLabel": {
+    "message": "選択範囲を広げる…"
+  },
+  "contextMenu_expandDesc": {
+    "message": "行、表、リスト、コード、セクションをプレビュー付きで。まだ保存されません。"
+  },
+  "expand_title": {
+    "message": "選択範囲を広げる"
+  },
+  "expand_selection": {
+    "message": "選択したテキスト"
+  },
+  "expand_paragraph": {
+    "message": "段落"
+  },
+  "expand_item": {
+    "message": "リスト項目"
+  },
+  "expand_list": {
+    "message": "リスト全体"
+  },
+  "expand_row": {
+    "message": "表の行"
+  },
+  "expand_table": {
+    "message": "表全体"
+  },
+  "expand_code": {
+    "message": "コードブロック"
+  },
+  "expand_quote": {
+    "message": "引用"
+  },
+  "expand_section": {
+    "message": "セクション"
+  },
+  "expand_wider": {
+    "message": "1 段階広く"
+  },
+  "expand_narrower": {
+    "message": "1 段階狭く"
+  },
+  "expand_accept": {
+    "message": "この範囲を選択"
+  },
+  "expand_cancel": {
+    "message": "キャンセル"
+  },
+  "expand_close": {
+    "message": "閉じる"
+  },
+  "expand_nothing": {
+    "message": "選択したテキストの周りに広げられる範囲がありません。先にページ上のテキストを選択してください。"
+  },
+  "expand_changed": {
+    "message": "ページが変わりました。新しいプレビューを確認してください："
+  },
+  "expand_gone": {
+    "message": "ページが変わり、選択したテキストがなくなりました。もう一度選択してください。"
+  },
+  "expand_sectionNamed": {
+    "message": "セクション「$TITLE$」",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "expand_size": {
+    "message": "$NAME$、$COUNT$ 文字",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "expand_tooLarge": {
+    "message": "$NAME$は $COUNT$ 文字あり、大きすぎます。上限は $LIMIT$ 文字です。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "limit": {
+        "content": "$3"
+      }
+    }
+  },
+  "contextMenu_copy_aiLabel": {
+    "message": "AI 用にコピー"
+  },
+  "contextMenu_copy_aiDesc": {
+    "message": "選択したテキストを、ChatGPT や Claude などのための資料として引用します。何も送信されません。"
+  },
+  "contextMenu_ai_contextLabel": {
+    "message": "メモ付きの AI 用コンテキスト…"
+  },
+  "contextMenu_ai_contextDesc": {
+    "message": "メモと周囲のテキストを加えて、コピーまたは保存します。何も送信されません。"
+  },
+  "content_copyAi": {
+    "message": "AI"
+  },
+  "ai_title": {
+    "message": "AI ツール用のコンテキスト"
+  },
+  "ai_note": {
+    "message": "メモ（任意）"
+  },
+  "ai_around": {
+    "message": "周囲のテキストも含める："
+  },
+  "ai_none": {
+    "message": "選択したテキストのみ"
+  },
+  "ai_source": {
+    "message": "タイトル、アドレス、日時を含める"
+  },
+  "ai_copy": {
+    "message": "コピー"
+  },
+  "ai_download": {
+    "message": "ファイルとして保存"
+  },
+  "ai_cancel": {
+    "message": "キャンセル"
+  },
+  "ai_busy": {
+    "message": "お待ちください…"
+  },
+  "ai_failed": {
+    "message": "うまくいきませんでした。ページを再読み込みして、もう一度お試しください。"
+  },
+  "ai_size": {
+    "message": "$COUNT$ 文字、約 $TOKENS$ トークン（推定）",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "tokens": {
+        "content": "$2"
+      }
+    }
+  },
+  "ai_tooLarge": {
+    "message": "$NAME$は $COUNT$ 文字あり、大きすぎます。追加できるのは $LIMIT$ 文字までです。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "limit": {
+        "content": "$3"
+      }
+    }
+  },
+  "recommendations_autoChosenDesc": {
+    "message": "ファイルの完成時に数えます。形式が適切だったかどうかは測定していません。"
+  },
+  "recommendations_autoChosen": {
+    "message": "自動で選ばれた形式：$TOTAL$",
+    "placeholders": {
+      "total": {
+        "content": "$1"
+      }
+    }
   }
 }

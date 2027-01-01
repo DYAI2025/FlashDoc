@@ -1,0 +1,13 @@
+<h2>Release-Check für die mobile App</h2>
+<p>Vor der Freigabe prüfen wir <strong>zwei Geräte</strong>. Die Kriterien stehen im <a href="https://example.org/leitfaden">Testleitfaden</a>.</p>
+<table>
+  <thead><tr><th>Gerät</th><th>Version</th><th>Ergebnis</th></tr></thead>
+  <tbody>
+    <tr><td>Pixel 8</td><td>2.4.1</td><td>Bestanden</td></tr>
+    <tr><td>iPhone 15</td><td>2.4.0</td><td>Offen</td></tr>
+  </tbody>
+</table>
+<blockquote>Die Freigabe wartet auf den zweiten Test.</blockquote>
+<h3>Test wiederholen</h3>
+<ol start="3"><li>Testgerät verbinden.</li><li>Prüflauf starten.</li></ol>
+<pre><code>npm run test:mobile -- --device ios</code></pre>

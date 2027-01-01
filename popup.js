@@ -35,8 +35,21 @@ const ACTION_TYPES = {
 };
 
 const manifest = chrome.runtime.getManifest();
+const msg = (key, args) => chrome.i18n.getMessage(key, args);
+const { formatLabel } = window.i18n;
+
+// The keys as they are set in Chrome on this device; unset ones are not shown.
+async function showCommands() {
+  const commands = await chrome.commands.getAll();
+  for (const row of document.querySelectorAll('[data-command]')) {
+    const keys = commands.find((command) => command.name === row.dataset.command)?.shortcut || '';
+    row.hidden = !keys;
+    row.querySelector('kbd').textContent = keys;
+  }
+}
 
 document.addEventListener('DOMContentLoaded', () => {
+  showCommands();
   const totalEl = document.getElementById('total-files');
   const todayEl = document.getElementById('today-files');
   const lastEl = document.getElementById('last-saved');
@@ -62,10 +75,10 @@ document.addEventListener('DOMContentLoaded', () => {
     
     syncIndicator.className = 'sync-indicator ' + status;
     const messages = {
-      synced: chrome.i18n.getMessage('popup_syncSynced') || 'Synced',
-      syncing: chrome.i18n.getMessage('popup_syncSyncing') || 'Syncing...',
-      offline: chrome.i18n.getMessage('popup_syncOffline') || 'Offline',
-      error: chrome.i18n.getMessage('popup_syncError') || 'Sync Error'
+      synced: msg('popup_syncSynced'),
+      syncing: msg('popup_syncSyncing'),
+      offline: msg('popup_syncOffline'),
+      error: msg('popup_syncError')
     };
     syncText.textContent = messages[status] || messages.synced;
   };
@@ -88,6 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const setStatus = (message, intent = 'ok') => {
     const palette = STATUS_STYLES[intent] || STATUS_STYLES.info;
+    statusIndicator.setAttribute('role', intent === 'error' ? 'alert' : 'status');
     statusText.textContent = message;
     statusText.style.color = palette.text;
     statusDot.style.background = palette.dot;
@@ -101,21 +115,21 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   const formatRelativeTime = (timestamp) => {
-    if (!timestamp) return 'Never';
+    const ago = (count, one, many) => count === 1 ? msg(one) : msg(many, [String(count)]);
+    if (!timestamp) return msg('popup_timeNever');
     const diff = Date.now() - timestamp;
-    if (diff < 30_000) return 'Just now';
-    if (diff < 90_000) return '1 minute ago';
+    if (diff < 30_000) return msg('popup_timeJustNow');
+    if (diff < 90_000) return msg('popup_timeMinuteAgo');
     const minutes = Math.floor(diff / 60_000);
-    if (minutes < 60) return `${minutes} minute${minutes === 1 ? '' : 's'} ago`;
+    if (minutes < 60) return ago(minutes, 'popup_timeMinuteAgo', 'popup_timeMinutesAgo');
     const hours = Math.floor(minutes / 60);
-    if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`;
-    const days = Math.floor(hours / 24);
-    return `${days} day${days === 1 ? '' : 's'} ago`;
+    if (hours < 24) return ago(hours, 'popup_timeHourAgo', 'popup_timeHoursAgo');
+    return ago(Math.floor(hours / 24), 'popup_timeDayAgo', 'popup_timeDaysAgo');
   };
 
   const FORMAT_ICONS = {
-    txt: '📄', md: '📝', docx: '📜', pdf: '📕', json: '🧩',
-    js: '🟡', ts: '🔵', py: '🐍', html: '🌐', css: '🎨',
+    txt: '📄', md: '📝', docx: '📜', pdf: '📕', json: '🧩', 'json-document': '🧩',
+    js: '🟡', ts: '🔵', py: '🐍', html: '🌐', 'html-document': '🌐', css: '🎨',
     yaml: '🧾', csv: '📊', sql: '🗄️', sh: '⚙️', xml: '📰',
     label: '🏷️', auto: '🎯'
   };
@@ -123,28 +137,27 @@ document.addEventListener('DOMContentLoaded', () => {
   const renderStats = (stats) => {
     const safeStats = stats || {};
     totalEl.textContent = safeStats.totalFiles ?? 0;
-    todayEl.textContent = safeStats.todayFiles ?? 0;
+    todayEl.textContent = (safeStats.todaysDate === new Date().toISOString().slice(0, 10) && safeStats.todayFiles) || 0;
     lastEl.textContent = formatRelativeTime(safeStats.lastTimestamp);
 
+    const hadFocus = recentList.contains(document.activeElement);
     recentList.innerHTML = '';
-    if (safeStats.lastFile) {
+    if (safeStats.lastAction?.type) {
       const lastAction = safeStats.lastAction || {};
       const typeIcon = FORMAT_ICONS[lastAction.type] || '📄';
-      const typeLabel = lastAction.type ? `.${lastAction.type}` : '';
-      const preview = lastAction.contentPreview
-        ? escapeHtml(lastAction.contentPreview.substring(0, 50)) + (lastAction.contentPreview.length > 50 ? '...' : '')
-        : '';
-
-      const item = document.createElement('div');
+      const typeLabel = `.${{ label: 'pdf', 'ai-context': 'md' }[lastAction.type] || lastAction.type.split('-')[0]}`;
+      const savedTime = msg('popup_savedTime', [formatRelativeTime(safeStats.lastTimestamp)]);
+      const item = document.createElement('button');
+      item.type = 'button';
       item.className = 'recent-item clickable';
+      item.setAttribute('aria-label', `${msg('popup_repeatAction')}: ${formatLabel(lastAction.type)}, ${savedTime}`);
       item.innerHTML = `
         <div class="recent-item-icon">${typeIcon}</div>
         <div class="recent-item-content">
-          <div class="recent-item-name">${escapeHtml(safeStats.lastFile)}</div>
-          ${preview ? `<div class="recent-item-preview">${preview}</div>` : ''}
-          <div class="recent-item-time">Saved ${formatRelativeTime(safeStats.lastTimestamp)}</div>
+          <div class="recent-item-name">${escapeHtml(formatLabel(lastAction.type))}</div>
+          <div class="recent-item-time">${escapeHtml(savedTime)}</div>
         </div>
-        <div class="recent-item-badge">${typeLabel}</div>
+        <div class="recent-item-badge">${escapeHtml(typeLabel)}</div>
       `;
 
       // Click to show action menu or trigger repeat
@@ -155,18 +168,19 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       recentList.appendChild(item);
+      if (hadFocus) item.focus();
 
       // Store and show repeat button
       if (lastAction.type) {
         lastActionData = lastAction;
-        repeatTypeEl.textContent = `.${lastAction.type}`;
+        repeatTypeEl.textContent = typeLabel;
         repeatActionBtn.classList.remove('hidden');
       }
     } else {
       recentList.innerHTML = `
         <div class="empty-state">
-          <span class="empty-icon">📂</span>
-          <p>No recent files yet</p>
+          <span class="empty-icon" aria-hidden="true">📂</span>
+          <p>${escapeHtml(msg('popup_noRecentFiles'))}</p>
         </div>
       `;
       repeatActionBtn.classList.add('hidden');
@@ -206,7 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const response = await sendMessageWithTimeout({ action: 'getStats' }, 1000);
       renderStats(response ? response.stats : null);
       if (!quiet) {
-        setStatus('Ready', 'ok');
+        setStatus(msg('popup_statusReady'), 'ok');
       }
     } catch (error) {
       // Check if it's a connection error (service worker not responding)
@@ -226,9 +240,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (!quiet) {
         if (cachedStats) {
-          setStatus('Ready', 'ok');
+          setStatus(msg('popup_statusReady'), 'ok');
         } else {
-          setStatus('Ready', 'ok');
+          setStatus(msg('popup_statusReady'), 'ok');
         }
       }
     }
@@ -264,144 +278,76 @@ document.addEventListener('DOMContentLoaded', () => {
       return { selection: FlashDocSelection.createSelectionPayload(), success: false };
     }
     try {
+      const target = { tabId, allFrames: true };
+      await chrome.scripting.executeScript({ target, files: ['selection-payload.js'] });
       const results = await chrome.scripting.executeScript({
-        target: { tabId, allFrames: true },
-        func: () => {
-          const sel = window.getSelection();
-          if (!sel || sel.rangeCount === 0) {
-            return { text: '', html: '', sourceUrl: window.location.href };
-          }
-          const text = sel.toString();
-          let html = '';
-          try {
-            const range = sel.getRangeAt(0);
-            const container = document.createElement('div');
-            container.appendChild(range.cloneContents());
-            html = container.innerHTML
-              .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
-              .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
-              .replace(/<!--[\s\S]*?-->/g, '')
-              .trim();
-          } catch (_) {
-            html = '';
-          }
-          return { text, html, sourceUrl: window.location.href };
-        }
+        target,
+        func: () => globalThis.FlashDocSelection.captureFromWindow()
       });
-      const result = results.find((entry) => entry?.result?.text?.trim()) || results[0];
+      const entry = FlashDocSelection.pickActiveFrame(results);
       return {
         selection: FlashDocSelection.createSelectionPayload({
-          text: result?.result?.text || '',
-          html: result?.result?.html || '',
-          sourceUrl: result?.result?.sourceUrl || null,
-          frameId: Number.isInteger(result?.frameId) ? result.frameId : null
+          text: entry?.result?.text || '',
+          html: entry?.result?.html || '',
+          sourceUrl: entry?.result?.sourceUrl || null,
+          frameId: Number.isInteger(entry?.frameId) ? entry.frameId : null
         }),
         success: true
       };
     } catch (error) {
-      console.warn('Selection read failed:', error);
+      console.warn('Selection read failed:', error?.name);
       return { selection: FlashDocSelection.createSelectionPayload(), success: false, error };
     }
   };
 
-  const getPageSource = async (tabId) => {
-    if (!tabId) return '';
+  const sendSaveRequest = async (selection, type, tabId, { prefix = null, source = false } = {}) => {
     try {
-      const [result] = await chrome.scripting.executeScript({
-        target: { tabId },
-        func: () => document.documentElement.outerHTML
-      });
-      return (result && result.result) || '';
-    } catch (error) {
-      console.warn('Page source read failed:', error);
-      return '';
-    }
-  };
-
-  const sendSaveRequest = async (selection, type) => {
-    try {
-      const response = await sendMessageWithTimeout({
+      // No time limit: a "try again" while the worker is still busy would
+      // lead to a second file.
+      const response = await chrome.runtime.sendMessage({
         action: 'saveContent',
         selection: FlashDocSelection.createSelectionPayload(selection),
         type,
-      }, 5000);
-      return response || { success: false, error: 'No response from service worker' };
+        prefix,
+        source,
+        tabId
+      });
+      return response || { success: false, error: chrome.i18n.getMessage('feedback_errorUnknown') };
     } catch (error) {
-      const isConnectionError =
-        error && (
-          error.message === 'Service worker timeout' ||
-          error.message?.includes('Receiving end does not exist') ||
-          error.message?.includes('Could not establish connection')
-        );
-
-      const errorMessage = isConnectionError
-        ? 'Service worker unavailable. Please try again.'
-        : (error instanceof Error ? error.message : String(error));
-
-      return { success: false, error: errorMessage };
+      const unanswered = /message (?:port|channel) closed/.test(String(error?.message));
+      return { success: false, error: chrome.i18n.getMessage(unanswered ? 'feedback_errorUnknown' : 'feedback_errorUnavailable') };
     }
   };
 
   const handleQuickAction = async (action) => {
-    setStatus('Preparing save...', 'info');
+    setStatus(msg('status_preparing'), 'info');
     const tab = await queryActiveTab();
     if (!tab) {
-      setStatus('No active tab detected', 'error');
+      setStatus(msg('status_noActiveTab'), 'error');
       return;
     }
 
     const selectionResult = await getSelectionPayload(tab.id);
-    let selection = selectionResult.selection;
-    let text = selection.text.trim();
-
-    if (!text && action === 'smart') {
-      text = `${tab.title || 'Untitled'}\n${tab.url || ''}`.trim();
-      selection = FlashDocSelection.createSelectionPayload({
-        text,
-        html: '',
-        sourceUrl: tab.url || null,
-        frameId: null
-      });
-    }
-
-    if (!text && action === 'code') {
-      text = await getPageSource(tab.id);
-      if (text) {
-        setStatus('Saving page source...', 'info');
-        const response = await sendSaveRequest(FlashDocSelection.createSelectionPayload({
-          text,
-          html: '',
-          sourceUrl: tab.url || null,
-          frameId: null
-        }), 'html');
-        if (response.success) {
-          await loadStats(true);
-          setStatus('Page source saved', 'ok');
-        } else {
-          setStatus(response.error || 'Save failed', 'error');
-        }
-        return;
-      }
-    }
+    const selection = selectionResult.selection;
+    const text = selection.text.trim();
 
     if (!text) {
       if (selectionResult.error) {
-        setStatus('Cannot access this page. Try a different tab.', 'error');
+        setStatus(msg('status_cannotAccess'), 'error');
       } else {
-        setStatus('Select text first', 'warn');
+        setStatus(msg('status_selectText'), 'warn');
       }
       return;
     }
 
     const type = resolveActionType(action, text);
-    const response = await sendSaveRequest(selection, type);
+    const response = await sendSaveRequest(selection, type, tab.id);
 
     if (response.success) {
-      const label = type === 'auto' ? 'smart' : type;
       await loadStats(true);
-      setStatus(`Saved as ${label.toUpperCase()}`, 'ok');
+      setStatus(response.message, 'ok');
     } else {
-      setStatus(response.error || 'Save failed', 'error');
+      setStatus(response.error || msg('options_savedError'), 'error');
     }
   };
 
@@ -421,7 +367,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   helpBtn.addEventListener('click', () => {
-    const helpUrl = manifest.homepage_url || 'https://github.com/benjiyo/flashdoc';
+    const helpUrl = manifest.homepage_url || 'https://github.com/DYAI2025/FlashDoc';
     chrome.tabs.create({ url: helpUrl });
   });
 
@@ -442,11 +388,11 @@ document.addEventListener('DOMContentLoaded', () => {
         // Show reason for blocking
         if (privacyReasonEl) {
           if (response.mode === 'on') {
-            privacyReasonEl.textContent = 'Always On — scripts paused on all pages';
+            privacyReasonEl.textContent = msg('popup_privacyAlwaysOn');
           } else if (response.mode === 'smart' && response.matchedPattern) {
-            privacyReasonEl.textContent = `Smart match: ${response.matchedPattern}`;
+            privacyReasonEl.textContent = msg('popup_privacySmartMatch', [response.matchedPattern]);
           } else {
-            privacyReasonEl.textContent = 'Click to activate FlashDoc on this page';
+            privacyReasonEl.textContent = msg('popup_privacyBannerSubtitle');
           }
         }
       } else {
@@ -469,16 +415,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Handle activation button click (split-mode: inject scripts + tell content script to activate)
   const handleActivate = async () => {
-    setStatus('Activating...', 'info');
+    setStatus(msg('status_activating'), 'info');
     activateBtn.disabled = true;
     activateBtn.textContent = '...';
 
     try {
       const tab = await queryActiveTab();
       if (!tab || !tab.id) {
-        setStatus('No active tab', 'error');
+        setStatus(msg('status_noActiveTab'), 'error');
         activateBtn.disabled = false;
-        activateBtn.textContent = 'Activate';
+        activateBtn.textContent = msg('popup_activateBtn');
         return;
       }
 
@@ -489,9 +435,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }, 3000);
 
       if (!injectResponse || !injectResponse.success) {
-        setStatus(injectResponse?.error || 'Injection failed', 'error');
+        setStatus(msg('status_cannotAccess'), 'error');
         activateBtn.disabled = false;
-        activateBtn.textContent = 'Retry';
+        activateBtn.textContent = msg('status_retryStatus');
         return;
       }
 
@@ -505,8 +451,8 @@ document.addEventListener('DOMContentLoaded', () => {
         console.log('activateOnPage message:', e.message || e);
       }
 
-      setStatus('FlashDoc activated!', 'ok');
-      activateBtn.textContent = '✓ Active';
+      setStatus(msg('status_flashdocActivated'), 'ok');
+      activateBtn.textContent = '✓ ' + msg('status_activeStatus');
       activateBtn.classList.add('activated');
       // Hide banner after short delay
       setTimeout(() => {
@@ -514,9 +460,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }, 1500);
     } catch (error) {
       console.error('Activation error:', error);
-      setStatus('Activation failed', 'error');
+      setStatus(msg('popup_activationFailed'), 'error');
       activateBtn.disabled = false;
-      activateBtn.textContent = 'Retry';
+      activateBtn.textContent = msg('status_retryStatus');
     }
   };
 
@@ -525,17 +471,17 @@ document.addEventListener('DOMContentLoaded', () => {
   // Handle repeat last action
   const handleRepeatAction = async () => {
     if (!lastActionData || !lastActionData.type) {
-      setStatus('No action to repeat', 'warn');
+      setStatus(msg('status_noActionToRepeat'), 'warn');
       return;
     }
 
-    setStatus(`Repeating ${lastActionData.type.toUpperCase()}...`, 'info');
+    setStatus(msg('popup_repeatingFormat', [formatLabel(lastActionData.type)]), 'info');
     repeatActionBtn.classList.add('loading');
 
     try {
       const tab = await queryActiveTab();
       if (!tab || !tab.id) {
-        setStatus('No active tab', 'error');
+        setStatus(msg('status_noActiveTab'), 'error');
         repeatActionBtn.classList.remove('loading');
         return;
       }
@@ -545,17 +491,17 @@ document.addEventListener('DOMContentLoaded', () => {
       const text = selection.text.trim();
 
       if (!text) {
-        setStatus('Select text first', 'warn');
+        setStatus(msg('status_selectText'), 'warn');
         repeatActionBtn.classList.remove('loading');
         return;
       }
 
       // Send save request with the last used type
-      const response = await sendSaveRequest(selection, lastActionData.type);
+      const response = await sendSaveRequest(selection, lastActionData.type, tab.id, lastActionData);
 
       if (response.success) {
         await loadStats(true);
-        setStatus(`Saved as ${lastActionData.type.toUpperCase()}`, 'ok');
+        setStatus(response.message, 'ok');
 
         // Visual feedback
         repeatActionBtn.classList.add('success');
@@ -563,11 +509,11 @@ document.addEventListener('DOMContentLoaded', () => {
           repeatActionBtn.classList.remove('success');
         }, 1500);
       } else {
-        setStatus(response.error || 'Save failed', 'error');
+        setStatus(response.error || msg('options_savedError'), 'error');
       }
     } catch (error) {
       console.error('Repeat action error:', error);
-      setStatus('Repeat failed', 'error');
+      setStatus(msg('status_repeatFailed'), 'error');
     } finally {
       repeatActionBtn.classList.remove('loading');
     }

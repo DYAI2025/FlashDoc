@@ -43,14 +43,14 @@ const popupHtml = fs.readFileSync(path.join(root, 'popup.html'), 'utf8');
 
 check('service worker imports shared contract', sw.includes("importScripts('./selection-payload.js')"));
 check('service worker exposes one saveSelection boundary', (sw.match(/async saveSelection\(/g) || []).length === 1);
-check('context menu uses canonical extraction', sw.includes('this.getSelectionPayloadFromTab(tab, info.frameId, info.selectionText)'));
-check('keyboard command path uses canonical extraction', sw.includes('const selection = await this.getSelectionPayloadFromTab(tab);'));
-check('runtime saveContent normalizes selection', sw.includes('message.selection || legacySelection'));
+check('context menu uses canonical extraction', sw.includes('await this.captureFromTab(tab, info.frameId, info.selectionText)'));
+check('keyboard command path uses canonical extraction', sw.includes('const { selection, readable } = await this.captureFromTab(tab);'));
+check('runtime saveContent normalizes selection', /FlashDocSelection\.withRuntimeContext\(\s*message\.selection \|\|/.test(sw));
 check('plain-text fallback is visibly logged', sw.includes('Structured selection fallback: HTML unavailable; using plain text'));
 check('fallback log does not include selected text argument', !sw.includes("console.warn('[FlashDoc] Structured selection fallback: HTML unavailable; using plain text', selection"));
 check('popup loads shared contract before popup logic', popupHtml.indexOf('selection-payload.js') >= 0 && popupHtml.indexOf('selection-payload.js') < popupHtml.indexOf('popup.js'));
 check('popup sends selection object', popup.includes('selection: FlashDocSelection.createSelectionPayload(selection)'));
-check('repeat reuses canonical selection', popup.includes('const selectionResult = await getSelectionPayload(tab.id);') && popup.includes('sendSaveRequest(selection, lastActionData.type)'));
+check('repeat reuses canonical selection', popup.includes('const selectionResult = await getSelectionPayload(tab.id);') && popup.includes('sendSaveRequest(selection, lastActionData.type'));
 check('floating UI sends canonical selection', content.includes('selection: this.createSelectionPayload()'));
 check('content scripts include shared contract', sw.includes("js: ['detection-utils.js', 'selection-payload.js', 'content.js']"));
 

@@ -15,6 +15,9 @@
  *     locale (missing keys are OK — Chrome falls back; unknown keys fail).
  *  5. Every file referenced by the manifest, HTML script/link tags and
  *     service-worker importScripts() exists on disk.
+ *  6. All seven languages, the PDF fonts, their licences, the privacy page and
+ *     the JSON schema are there, no file is empty, every script compiles,
+ *     no file names a script outside the package.
  *
  * --list-files prints the derived runtime file list (used by build-zip.sh)
  * and suppresses the human-readable report on success.
@@ -22,6 +25,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 
 const args = process.argv.slice(2).filter(Boolean);
 const listFiles = args.includes('--list-files');
@@ -181,6 +185,7 @@ for (const f of [...runtimeFiles].filter((f) => f.endsWith('.js'))) {
   for (const m of src.matchAll(/importScripts\(([^)]+)\)/g)) {
     for (const arg of m[1].matchAll(/["']([^"']+)["']/g)) addRef(arg[1], `${f} importScripts`);
   }
+  for (const m of src.matchAll(/offscreen\.createDocument\(\{\s*url:\s*["']([^"']+)["']/g)) addRef(m[1], `${f} hidden page`);
   for (const m of src.matchAll(/\bfiles:\s*\[([^\]]+)\]/g)) {
     for (const arg of m[1].matchAll(/["']([^"']+\.(?:js|css))["']/g)) {
       addRef(arg[1], `${f} scripting files`);
@@ -189,7 +194,7 @@ for (const f of [...runtimeFiles].filter((f) => f.endsWith('.js'))) {
 }
 
 // Whole directories that must ship
-for (const dir of ['_locales', 'lib', 'privacy']) {
+for (const dir of ['_locales', 'lib', 'export', 'privacy']) {
   const p = path.join(ROOT, dir);
   if (!fs.existsSync(p)) continue;
   const walk = (d) => {
@@ -200,6 +205,33 @@ for (const dir of ['_locales', 'lib', 'privacy']) {
     }
   };
   walk(p);
+}
+
+// ---- 6. What no reference names, but the product needs --------------------
+// A missing language or font does not break loading: Chrome falls back to
+// English, the PDF loses glyphs. So the package has to be checked for them.
+const REQUIRED = [
+  ...['de', 'en', 'es', 'fr', 'he', 'ja', 'zh_CN'].map((loc) => `_locales/${loc}/messages.json`),
+  'privacy/index.html', 'export/document.schema.json', 'lib/fonts/LICENSES.txt'
+];
+for (const f of REQUIRED) addRef(f, 'product');
+for (const f of [...runtimeFiles].filter((f) => f.endsWith('.js') && !f.startsWith('lib/'))) {
+  const p = path.join(ROOT, f);
+  if (!fs.existsSync(p)) continue;
+  const src = fs.readFileSync(p, 'utf8');
+  for (const m of src.matchAll(/["'`]([\w-]+\.ttf)["'`]/g)) addRef(`lib/fonts/${m[1]}`, `${f} font`);
+  try { new vm.Script(src, { filename: f }); } catch (e) { fail(`${f} does not compile: ${e.message}`); }
+}
+// The store refuses packages that could load code from elsewhere, also in
+// unused parts of a library.
+for (const f of [...runtimeFiles].filter((f) => /\.(js|html)$/.test(f))) {
+  const p = path.join(ROOT, f);
+  const src = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '';
+  for (const m of src.matchAll(/["'](https?:\/\/[^"'\s]+\.m?js)["']/g)) fail(`${f} names code outside the package: ${m[1]}`);
+}
+for (const f of runtimeFiles) {
+  const p = path.join(ROOT, f);
+  if (fs.existsSync(p) && fs.statSync(p).size === 0) fail(`${f} is empty`);
 }
 
 // ---- Report ---------------------------------------------------------------
