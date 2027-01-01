@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="canonical" href="https://flashdoc.machinetool.site/privacy">
+  <link rel="canonical" href="https://dyai2025.github.io/FlashDoc/privacy/">
   <title>FlashDoc – Privacy Policy / Datenschutzerklärung</title>
   <style>
     :root {
@@ -139,18 +139,21 @@
     <section id="en" class="card">
       <h2>English</h2>
       <h3>Scope</h3>
-      <p>This policy covers the FlashDoc browser extension and the static website available at <code>flashdoc.machinetool.site</code>. FlashDoc converts selected text on web pages into files you download locally.</p>
+      <p>This policy covers the FlashDoc browser extension (version 3.3) and this page. FlashDoc converts selected text on web pages into files you download locally.</p>
 
       <h3>Data handling</h3>
       <ul>
         <li><strong>No account and no server transfer:</strong> FlashDoc does not require an account and does not send your selections or files to any server.</li>
         <li><strong>Local processing:</strong> Format detection, file generation, and clipboard/selection handling run entirely in your browser.</li>
-        <li><strong>Local storage:</strong> Preferences, feature toggles, and usage counters (for in-extension recommendations) are stored in <code>chrome.storage</code> so they remain on your device or, if you enable sync, in your browser profile. FlashDoc stores the format of the last save for “Repeat”, but no selected text, file name or page address.</li>
+        <li><strong>Website content:</strong> By default, FlashDoc reads marked text as soon as you mark it, to suggest a format and show its button. When you save or copy, it also reads the structure of the marked text and the title and address of the page. It reads text around the selection only when you choose “Expand selection” or “AI context”, and shows you first what is added. Marked text is not stored.</li>
+        <li><strong>Clipboard:</strong> Written only when you choose to copy, never read.</li>
+        <li><strong>AI context:</strong> Put together on your device. FlashDoc calls no AI service.</li>
+        <li><strong>Local storage:</strong> Preferences, feature toggles, and usage counters (for in-extension recommendations) are stored in <code>chrome.storage</code> on your device. If you use Chrome sync, Google transfers your settings, including shortcut names and the address patterns for the privacy mode, to your other devices. The counters stay on this device. FlashDoc stores the format and the shortcut word of the last save for “Repeat”, but no selected text, file name or page address.</li>
         <li><strong>Browser download list:</strong> Chrome keeps an entry for every download. For files created by FlashDoc it holds the file name, the location and an internal address, but not the content of the file. With the “First line of selection” file name pattern, the file name contains the beginning of the marked text. Entries made by earlier versions can still contain the file content until you clear the list in Chrome.</li>
         <li><strong>Source line (off by default):</strong> If you switch it on, FlashDoc writes the page title, address, site and time into the files you save. Login data, parameters and jump marks are removed from the address. Anyone you give the file to can read this. With the “Date, time and title” file name pattern, the page title can then also appear in the file name.</li>
         <li><strong>Downloads:</strong> Created files are saved via the browser download API to the folder you configured.</li>
         <li><strong>Notifications & UI:</strong> Optional notifications and floating buttons only appear locally to guide your actions.</li>
-        <li><strong>Website:</strong> The privacy page itself is a static document without cookies, analytics, or tracking scripts.</li>
+        <li><strong>Website:</strong> This page is a static document without cookies, analytics, or tracking scripts. It is hosted on GitHub Pages. GitHub logs the IP addresses of visitors for security purposes.</li>
       </ul>
 
       <h3>Permissions explained</h3>
@@ -164,14 +167,18 @@
 
       <h3>Retention and sharing</h3>
       <ul>
-        <li>All data stays on your device/browser profile until you reset settings, clear browser data, or remove the extension.</li>
+        <li>Settings and counters are kept until you reset settings, clear browser data, or remove the extension.</li>
         <li>No data is sold or shared with third parties.</li>
       </ul>
 
+      <h3>Chrome Web Store rules</h3>
+      <p>The use of information received from Google APIs will adhere to the <a href="https://developer.chrome.com/docs/webstore/program-policies/user-data-faq" target="_blank" rel="noopener noreferrer">Chrome Web Store User Data Policy</a>, including the Limited Use requirements.</p>
+
       <h3>Your choices</h3>
       <ul>
-        <li>Adjust or reset all settings in the extension options.</li>
-        <li>Disable sync for <code>chrome.storage</code> if you want settings to remain only on the current device.</li>
+        <li>Adjust or reset all settings in the extension options. The reset does not clear the counters.</li>
+        <li>Use the privacy mode to keep FlashDoc off certain sites, or off all sites until you activate it.</li>
+        <li>Turn off sync in Chrome if you want settings to remain only on the current device.</li>
         <li>Uninstall the extension to remove its data.</li>
       </ul>
 
@@ -182,18 +189,21 @@
     <section id="de" class="card">
       <h2>Deutsch</h2>
       <h3>Anwendungsbereich</h3>
-      <p>Diese Erklärung gilt für die FlashDoc-Browsererweiterung sowie die statische Website unter <code>flashdoc.machinetool.site</code>. FlashDoc wandelt markierten Text auf Webseiten in lokal heruntergeladene Dateien um.</p>
+      <p>Diese Erklärung gilt für die FlashDoc-Browsererweiterung (Version 3.3) und diese Seite. FlashDoc wandelt markierten Text auf Webseiten in lokal heruntergeladene Dateien um.</p>
 
       <h3>Datenverarbeitung</h3>
       <ul>
         <li><strong>Kein Konto, keine Übertragung:</strong> FlashDoc benötigt kein Nutzerkonto und sendet weder Markierungen noch Dateien an Server.</li>
         <li><strong>Lokale Verarbeitung:</strong> Formaterkennung, Dateierstellung und Umgang mit Auswahl/Clipboard erfolgen ausschließlich im Browser.</li>
-        <li><strong>Lokale Speicherung:</strong> Einstellungen, Schalter und Nutzungszähler (für Empfehlungen innerhalb der Erweiterung) werden in <code>chrome.storage</code> abgelegt und verbleiben auf deinem Gerät bzw. im Browserprofil, sofern Synchronisation aktiviert ist. Für „Wiederholen“ merkt sich FlashDoc nur das zuletzt genutzte Format, keinen markierten Text, keinen Dateinamen und keine Seitenadresse.</li>
+        <li><strong>Inhalte von Webseiten:</strong> In der Grundeinstellung liest FlashDoc markierten Text, sobald du ihn markierst, um ein Format vorzuschlagen und den Button zu zeigen. Beim Speichern oder Kopieren liest es auch den Aufbau des markierten Textes sowie Titel und Adresse der Seite. Text um die Markierung herum liest es nur, wenn du „Auswahl erweitern“ oder „KI-Kontext“ wählst, und zeigt dir vorher, was dazukommt. Markierter Text wird nicht gespeichert.</li>
+        <li><strong>Zwischenablage:</strong> Wird nur beschrieben, wenn du eine Kopieraktion wählst, und nie ausgelesen.</li>
+        <li><strong>KI-Kontext:</strong> Entsteht auf deinem Gerät. FlashDoc ruft keinen KI-Dienst auf.</li>
+        <li><strong>Lokale Speicherung:</strong> Einstellungen, Schalter und Nutzungszähler (für Empfehlungen innerhalb der Erweiterung) werden in <code>chrome.storage</code> auf deinem Gerät abgelegt. Wenn du die Chrome-Synchronisierung nutzt, überträgt Google deine Einstellungen, auch Namen von Shortcuts und die Adressmuster für den Datenschutzmodus, auf deine anderen Geräte. Die Zähler bleiben auf diesem Gerät. Für „Wiederholen“ merkt sich FlashDoc nur das zuletzt genutzte Format und das Wort des Shortcuts, keinen markierten Text, keinen Dateinamen und keine Seitenadresse.</li>
         <li><strong>Downloadliste des Browsers:</strong> Chrome führt zu jedem Download einen Eintrag. Bei Dateien von FlashDoc stehen darin Dateiname, Speicherort und eine interne Adresse, aber nicht der Inhalt der Datei. Mit dem Namensmuster „Erste Zeile der Auswahl“ enthält der Dateiname den Anfang des markierten Textes. Einträge früherer Versionen können den Dateiinhalt noch enthalten, bis du die Liste in Chrome löschst.</li>
         <li><strong>Quellenangabe (standardmäßig aus):</strong> Wenn du sie einschaltest, schreibt FlashDoc Seitentitel, Adresse, Website und Zeitpunkt in die gespeicherten Dateien. Zugangsdaten, Parameter und Sprungmarken werden aus der Adresse entfernt. Wer die Datei bekommt, kann das lesen. Mit dem Namensmuster „Datum, Uhrzeit und Titel“ kann der Seitentitel dann auch im Dateinamen stehen.</li>
         <li><strong>Downloads:</strong> Erstellte Dateien werden über die Download-API des Browsers in den von dir gewählten Ordner gespeichert.</li>
         <li><strong>Benachrichtigungen & UI:</strong> Optionale Hinweise und Schaltflächen werden nur lokal angezeigt, um deine Aktionen zu unterstützen.</li>
-        <li><strong>Website:</strong> Diese Datenschutzseite ist ein statisches Dokument ohne Cookies, Analytics oder Tracking-Skripte.</li>
+        <li><strong>Website:</strong> Diese Seite ist ein statisches Dokument ohne Cookies, Analytics oder Tracking-Skripte. Sie liegt bei GitHub Pages. GitHub protokolliert die IP-Adressen der Besucher aus Sicherheitsgründen.</li>
       </ul>
 
       <h3>Erklärung zu Berechtigungen</h3>
@@ -207,14 +217,18 @@
 
       <h3>Aufbewahrung und Weitergabe</h3>
       <ul>
-        <li>Alle Daten verbleiben auf deinem Gerät bzw. Browserprofil, bis du Einstellungen zurücksetzt, Browserdaten löschst oder die Erweiterung entfernst.</li>
-        <li>Es erfolgt keine Weitergabe oder Verkauf von Daten an Dritte.</li>
+        <li>Einstellungen und Zähler bleiben erhalten, bis du Einstellungen zurücksetzt, Browserdaten löschst oder die Erweiterung entfernst.</li>
+        <li>Daten werden nicht verkauft und nicht an Dritte weitergegeben.</li>
       </ul>
+
+      <h3>Regeln des Chrome Web Store</h3>
+      <p>Die Nutzung von Informationen, die FlashDoc über Schnittstellen von Google erhält, richtet sich nach der <a href="https://developer.chrome.com/docs/webstore/program-policies/user-data-faq" target="_blank" rel="noopener noreferrer">Nutzerdaten-Richtlinie des Chrome Web Store</a> einschließlich der Anforderungen zur eingeschränkten Nutzung („Limited Use“).</p>
 
       <h3>Deine Optionen</h3>
       <ul>
-        <li>Ändere oder setze alle Einstellungen in den Erweiterungsoptionen zurück.</li>
-        <li>Deaktiviere die Synchronisation von <code>chrome.storage</code>, wenn Daten nur lokal auf diesem Gerät bleiben sollen.</li>
+        <li>Ändere alle Einstellungen in den Erweiterungsoptionen oder setze sie zurück. Die Zähler bleiben dabei erhalten.</li>
+        <li>Mit dem Datenschutzmodus hältst du FlashDoc von bestimmten Seiten fern, oder von allen, bis du es aktivierst.</li>
+        <li>Schalte die Synchronisierung in Chrome aus, wenn Einstellungen nur auf diesem Gerät bleiben sollen.</li>
         <li>Entferne die Erweiterung, um ihre Daten zu löschen.</li>
       </ul>
 

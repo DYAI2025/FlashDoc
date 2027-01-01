@@ -7,7 +7,7 @@
 | `images/` | fünf Screenshots, kleine Kachel, große Kachel |
 | `source/` | Quelltext für Bilder, Musik und Video |
 
-Das Video (25 MB) und die neue Datenschutzseite für machinetool.site (enthält eine Anschrift) liegen nicht im Repository, der Eigentümer hat beide Dateien. `source/make.sh` baut es neu, ebenso alle Bilder:
+Das Video (25 MB) und die Fassung der Datenschutzseite für machinetool.site (enthält eine Anschrift) liegen nicht im Repository, der Eigentümer hat beide Dateien. `source/make.sh` baut es neu, ebenso alle Bilder:
 
 ```bash
 store-assets/source/make.sh <entpacktes-zip> <neuer-ordner>
