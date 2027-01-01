@@ -2,9 +2,7 @@
 
 All notable changes to FlashDoc are documented in this file.
 
-## Unreleased
-
-Not in the Chrome Web Store. The version number is still 3.2.
+## 3.3
 
 ### Added
 - Copy instead of save: as Markdown, as plain text, as code block, and as Markdown with source. In the right-click menu and beside the marked text, without a file
@@ -30,6 +28,7 @@ Not in the Chrome Web Store. The version number is still 3.2.
 - A pattern such as `*://*.example.com/*` now covers `example.com` as well
 
 ### Fixed
+- Chrome's download history contained the whole content of every saved file. It now holds only the file name, the location and an internal address. Entries from before stay until the list is cleared in Chrome. This needs the new permission `offscreen`, which shows no warning and gives no access to pages, and Chrome 109 or newer
 - The options claimed a “detection accuracy” that was always 100 % because nobody ever confirmed it. They now show how often FlashDoc chose the format, without rating it
 - The share of the most used format could exceed 100 %
 - Text next to the selection, hidden text and double files

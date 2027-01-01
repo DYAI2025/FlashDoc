@@ -1,10 +1,10 @@
-# FlashDoc Chrome Extension v3.2
+# FlashDoc Chrome Extension v3.3
 
 FlashDoc turns any selected text into instantly downloadable files. Context menus, keyboard shortcuts, and a floating action button let you save snippets without leaving the page.
 
 Select, right-click, finished document. FlashDoc keeps headings, tables, lists, links, quotes and code of the marked part, and nothing outside of it. Everything happens in the browser: no account, no server. Usage counters stay in the browser.
 
-This describes the current source. Its version number is still 3.2; which commit the Chrome Web Store carries as 3.2 is unknown.
+This describes the current source, version 3.3. What the Chrome Web Store carries can be older; which commit it published as 3.2 is unknown.
 
 ## Formats
 
@@ -125,7 +125,7 @@ bash scripts/install-test-deps.sh /tmp/flashdoc-deps
 bash scripts/build-zip.sh
 ```
 ```bash
-FLASHDOC_TEST_DEPS=/tmp/flashdoc-deps/node_modules node scripts/accept.mjs FlashDoc-v3.2.zip /tmp/flashdoc-report
+FLASHDOC_TEST_DEPS=/tmp/flashdoc-deps/node_modules node scripts/accept.mjs FlashDoc-v3.3.zip /tmp/flashdoc-report
 ```
 `accept.mjs` unpacks the ZIP, runs every suite against it in Chromium and writes a report with commit, version, browser and SHA-256. The CI does the same and keeps the ZIP together with its report.
 
@@ -135,6 +135,7 @@ FLASHDOC_TEST_DEPS=/tmp/flashdoc-deps/node_modules node scripts/accept.mjs Flash
 - `export/render-markdown.js`, `render-pdf.js`, `render-html.js`, `json.js` – one renderer per format
 - `export/source.js`, `file-name.js` – source line and file names, one rule each for preview and download
 - `service-worker.js` – menus, downloads, save states, retry, settings, privacy mode
+- `offscreen.html`, `offscreen.js` – hidden page that holds a file until Chrome has saved it
 - `content.js`, `failure-panel.js` – UI in the page
 - `options.*`, `popup.*`, `i18n.js`, `sync-manager.js`, `_locales/` – settings, popup, texts, sync
 - `detection-utils.js` – format detection
@@ -142,7 +143,13 @@ FLASHDOC_TEST_DEPS=/tmp/flashdoc-deps/node_modules node scripts/accept.mjs Flash
 
 ## Changelog
 
-The unreleased changes are in [CHANGELOG.md](CHANGELOG.md).
+The full list is in [CHANGELOG.md](CHANGELOG.md).
+
+### v3.3
+- Markdown and PDF keep tables, links, list numbers, quotes and code
+- Copy as Markdown, text, code or with source; expand the selection; context for AI tools
+- HTML document and JSON document as new formats
+- Chrome's download history no longer contains the file content
 
 ### v3.2
 - Horizontal rule (`<hr>`) rendering in PDF and DOCX

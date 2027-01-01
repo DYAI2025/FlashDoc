@@ -6,7 +6,7 @@
  * any suite without a passed check makes the package "not acceptable".
  *
  * Usage: bash scripts/build-zip.sh
- *        node scripts/accept.mjs FlashDoc-v3.2.zip <new-report-dir> [parallel]
+ *        node scripts/accept.mjs FlashDoc-v3.3.zip <new-report-dir> [parallel]
  * Needs: FLASHDOC_TEST_DEPS (scripts/install-test-deps.sh), Playwright with
  *        Chromium, xvfb-run, xdotool, ImageMagick, mount rights (full disk).
  */

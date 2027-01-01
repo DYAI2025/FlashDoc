@@ -184,6 +184,7 @@ for (const f of [...runtimeFiles].filter((f) => f.endsWith('.js'))) {
   for (const m of src.matchAll(/importScripts\(([^)]+)\)/g)) {
     for (const arg of m[1].matchAll(/["']([^"']+)["']/g)) addRef(arg[1], `${f} importScripts`);
   }
+  for (const m of src.matchAll(/offscreen\.createDocument\(\{\s*url:\s*["']([^"']+)["']/g)) addRef(m[1], `${f} hidden page`);
   for (const m of src.matchAll(/\bfiles:\s*\[([^\]]+)\]/g)) {
     for (const arg of m[1].matchAll(/["']([^"']+\.(?:js|css))["']/g)) {
       addRef(arg[1], `${f} scripting files`);

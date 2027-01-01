@@ -367,7 +367,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   helpBtn.addEventListener('click', () => {
-    const helpUrl = manifest.homepage_url || 'https://github.com/benjiyo/flashdoc';
+    const helpUrl = manifest.homepage_url || 'https://github.com/DYAI2025/FlashDoc';
     chrome.tabs.create({ url: helpUrl });
   });
 

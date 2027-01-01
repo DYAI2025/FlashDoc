@@ -845,11 +845,14 @@ class FlashDoc {
     chrome.contextMenus.onClicked.addListener(this.onContextMenuClicked);
     this.openDownloads = new Map(); // id -> resolve
     this.pendingUpdate = Promise.resolve();
+    this.heldFiles = 0;
+    this.hiddenPageWork = Promise.resolve();
     chrome.downloads.onChanged.addListener((delta) => this.onDownloadChanged(delta));
     this.setupCommandListeners();
     this.setupMessageListeners();
     this.setupSmartInjection();
     this.ready = this.init();
+    this.closeHiddenPage(); // left over if the last worker was stopped
   }
 
   async init() {
@@ -1370,7 +1373,7 @@ class FlashDoc {
       let address;
       try {
         output = await this.createBlob(content, targetType, options.html || '', { source, sourceInCode: this.settings.sourceInCode, context: options.context, note: options.note });
-        address = await this.prepareDownloadUrl(output.blob, output.mimeType);
+        address = await this.prepareDownloadUrl(output.blob);
       } catch (error) {
         // Messages of libraries can quote content; the type is enough here.
         console.error('Creating the file failed:', error?.name);
@@ -1509,6 +1512,7 @@ class FlashDoc {
     let record = null;
     await this.updatePendingDownloads((pending) => { record = pending[delta.id] || null; delete pending[delta.id]; });
     if (!record) return;
+    this.closeHiddenPage();
     if (state === 'complete') {
       await this.recordSave(record);
       this.showNotification(translate('feedback_savedAs', [record.type.toUpperCase()]));
@@ -1692,30 +1696,62 @@ class FlashDoc {
     return { blob: new Blob([commented ?? content], { type: mimeType }), mimeType, sourceSkipped: Boolean(source) && commented === null };
   }
 
-  async prepareDownloadUrl(blob, mimeType) {
-    const supportsObjectUrl = globalThis.URL && typeof globalThis.URL.createObjectURL === 'function';
-    if (supportsObjectUrl) {
-      const objectUrl = URL.createObjectURL(blob);
-      return {
-        url: objectUrl,
-        revoke: () => URL.revokeObjectURL(objectUrl)
-      };
-    }
-
-    const buffer = await blob.arrayBuffer();
-    const bytes = new Uint8Array(buffer);
-    const chunkSize = 0x8000;
-    const binaryChunks = [];
-    for (let i = 0; i < bytes.length; i += chunkSize) {
-      const chunk = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
-      binaryChunks.push(String.fromCharCode.apply(null, chunk));
-    }
-
-    const base64 = btoa(binaryChunks.join(''));
-    return {
-      url: `data:${mimeType};base64,${base64}`,
-      revoke: () => {}
+  // Chrome keeps the address of every download in its history. A data: address
+  // would put the whole file there, so a hidden page holds it instead and
+  // Chrome only sees "blob:…". There is no way back to data: if that fails.
+  async prepareDownloadUrl(blob) {
+    this.heldFiles++;
+    let page;
+    let url;
+    const revoke = () => {
+      if (url) page.postMessage(url);
+      this.heldFiles--;
+      return this.closeHiddenPage();
     };
+    try {
+      page = await this.openHiddenPage();
+      url = await new Promise((resolve, reject) => {
+        const { port1, port2 } = new MessageChannel();
+        const timer = setTimeout(() => reject(new Error('No answer from the hidden page')), 10000);
+        port1.onmessage = ({ data }) => { clearTimeout(timer); port1.close(); resolve(data); };
+        page.postMessage(blob, [port2]);
+      });
+      return { url, revoke };
+    } catch (error) {
+      revoke();
+      throw error;
+    }
+  }
+
+  // Chrome allows one hidden page. Opening and closing take turns, so that no
+  // save gets a page that is just being closed.
+  inTurn(work) {
+    const turn = this.hiddenPageWork.then(work);
+    this.hiddenPageWork = turn.catch(() => {});
+    return turn;
+  }
+
+  openHiddenPage() {
+    const address = chrome.runtime.getURL('offscreen.html');
+    const find = async () => (await self.clients.matchAll({ type: 'all', includeUncontrolled: true })).find((client) => client.url === address);
+    return this.inTurn(async () => {
+      const open = await find();
+      if (open) return open;
+      await chrome.offscreen.createDocument({ url: 'offscreen.html', reasons: ['BLOBS'], justification: 'Holds a file until Chrome has saved it, so that its content does not get into the download history.' });
+      const page = await find();
+      if (!page) throw new Error('Hidden page not found');
+      return page;
+    });
+  }
+
+  // Stays open while Chrome still saves a file, also one that a stopped worker
+  // began. Chrome is asked, because own notes can be out of date after a stop.
+  closeHiddenPage() {
+    return this.inTurn(async () => {
+      if (this.heldFiles) return;
+      const running = await chrome.downloads.search({ state: 'in_progress' });
+      if (!this.heldFiles && !running.some((item) => item.byExtensionId === chrome.runtime.id)) await chrome.offscreen.closeDocument();
+    }).catch(() => {}); // none open
   }
 
   createLabelPdf(content) {

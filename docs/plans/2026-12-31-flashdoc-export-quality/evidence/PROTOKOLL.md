@@ -87,7 +87,7 @@ Ticket: [FLAS-10](https://dyai2026.atlassian.net/browse/FLAS-10). Prüfung `priv
 | Berechtigung `tabs` | entfernt, alle Browserläufe bleiben grün |
 | Ereignis-Listener erst nach asynchronem Start registriert | synchron registriert. Absicherung nach MV3-Regel, ein verlorenes Ereignis wurde nicht beobachtet |
 
-**OFFEN, Entscheidung nötig (VERIFIED):** Chrome speichert die Downloadadresse dauerhaft in `Default/History`. Im Worker gibt es kein `URL.createObjectURL`, deshalb ist die Adresse eine `data:`-URL mit dem **gesamten Exportinhalt**. Das war schon an 33bbc50 so. Saubere Lösung: Blob-Adresse über ein Offscreen-Dokument, braucht die Berechtigung `offscreen` (kein Zugriff auf Seiten oder Nutzerdaten). Der Auftrag verbietet eine ungefragte Erweiterung der Rechte, deshalb nicht umgesetzt. Alternative ohne Recht: Eintrag nach Abschluss aus der Downloadliste löschen, dann fehlt die Datei dort. Die Datenschutzseite benennt den Zustand.
+**Gelöst am 01.01.2027, siehe Abschnitt „Nachtrag zu I02“.** Chrome speichert die Downloadadresse dauerhaft in `Default/History`. Sie war eine `data:`-URL mit dem **gesamten Exportinhalt**, schon an 33bbc50.
 
 | Berechtigung | Wofür |
 |---|---|
@@ -96,12 +96,13 @@ Ticket: [FLAS-10](https://dyai2026.atlassian.net/browse/FLAS-10). Prüfung `priv
 | `storage` | Einstellungen, Zähler |
 | `notifications` | Rückmeldung außerhalb der Seite |
 | `scripting` | Auswahl lesen, Oberfläche registrieren |
+| `offscreen` | Versteckte Seite hält die Datei, bis Chrome sie gespeichert hat (seit 3.3) |
 | `activeTab` | Zugriff nach Klick, wenn der Nutzer den Websitezugriff einschränkt |
 | `<all_urls>` | Schwebender Button auf Seiten im Modus „aus“. Optionaler Hostzugriff würde das heutige Standardverhalten ändern und bleibt offen |
 
 Inkognito: Standardverhalten von Chrome, nur nach Freigabe durch den Nutzer. Zähler werden dann mit dem normalen Profil geteilt, Inhalte nicht.
 
-Abnahme I02: Console, Storage, Sync, Netzwerk, Wiederholen, gesperrte Seite, Migration, Neustart PASS. Downloadliste **BLOCKED** (Berechtigungsentscheidung). Rückweg: keine entfernten Vorschauen wiederherstellen.
+Abnahme I02: Console, Storage, Sync, Netzwerk, Wiederholen, gesperrte Seite, Migration, Neustart PASS. Downloadliste PASS seit 3.3 (Nachtrag). Rückweg: keine entfernten Vorschauen wiederherstellen.
 
 ## CI-Blocker (OBSERVED, 2026-12-31)
 
@@ -319,7 +320,7 @@ Tickets: [FLAS-11](https://dyai2026.atlassian.net/browse/FLAS-11), [FLAS-13](htt
 | Lokaler Prüflauf | 40 von 40 Läufen Exit 0 |
 | CI-Lauf | **BLOCKED**: GitHub startet keinen Job, „account is locked due to a billing issue“ |
 | Zuordnung zum Store-Stand 3.2 | **unbekannt**: kein Tag, kein Hash der veröffentlichten Fassung |
-| Offen | CI-Lauf, Screenreader, Muttersprachler, Acrobat, Drucker, Entscheidung zu `offscreen` |
+| Offen | CI-Lauf, Screenreader, Muttersprachler, Acrobat, Drucker. `offscreen` ist seit 3.3 entschieden |
 
 ### Kriterien
 
@@ -492,3 +493,29 @@ FLAS-34 bleibt offen. Nötig sind etwa 5 Personen und rund 15 Minuten je Person 
 ## I15 und I16 · Layoutvorlagen und Sammlungen (FLAS-33, FLAS-21)
 
 **DEFERRED.** Beide setzen laut Auftrag einen belegten Bedarf voraus. Es gibt dazu keine Beobachtungen, deshalb wurde nichts gebaut. Der Nutzertest enthält zwei Schlussfragen, die genau das klären, samt Schwelle für den Beginn. Die Tickets bleiben im Backlog.
+
+---
+
+## Nachtrag zu I02 · Kein Dateiinhalt im Downloadverlauf (FLAS-10)
+
+**Entscheidung des Eigentümers am 01.01.2027:** Berechtigung `offscreen` ergänzen.
+
+**Vorher (VERIFIED, rot):** `Default/History` enthielt den markierten Text base64-kodiert, in jedem Format.
+
+**Jetzt:** Der Worker gibt die Datei direkt an eine versteckte Seite (`offscreen.js`). Chrome bekommt nur `blob:chrome-extension://…`. Die Seite gibt jede Datei nach dem Speichern frei und schließt, wenn Chrome keine Datei von FlashDoc mehr speichert. Ein Rückfall auf `data:` ist ausgeschlossen: Ohne versteckte Seite gibt es eine Fehlermeldung.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Verlaufsdatei auf der Platte: Einträge da, Inhalt weder im Klartext noch kodiert | PASS |
+| Fünf Speichervorgänge zugleich, Datei über 20 MB | PASS |
+| Worker bei offenem echten Speicherdialog gestoppt | PASS, Datei vollständig, Seite geschlossen |
+| Übrig gebliebene Seite nach gestopptem Worker | PASS, schließt beim nächsten Start |
+| Neue Warnung beim Update | keine, `getPermissionWarningsByManifest` vorher und nachher gleich |
+| Einstufung von js, sh, py, html, pdf, docx durch Chrome | unverändert „safe“ |
+| Chrome verweigert die versteckte Seite | PASS (**SIMULATED**) |
+
+**Befund der Gegenprüfung, behoben:** Stoppte Chrome den Worker zwischen Dateiende und eigenem Vermerk, blieb die Seite offen (1 von 60 erzwungenen Stopps). Jetzt fragt FlashDoc Chrome statt den Vermerk.
+
+**Lehre:** Die Paketprüfung bemerkte eine fehlende `offscreen.html` nicht. Jede neue Art, eine Datei zu laden, gehört auch in `validate-extension.cjs`.
+
+**Grenzen:** Alte Listeneinträge bleiben, bis der Nutzer die Liste leert. Beim Namensmuster „Erste Zeile der Auswahl“ steht der Anfang des Textes im Dateinamen und damit in der Liste. Ein Speichervorgang dauert etwa 25 ms länger (Einzelmessung). Mindestversion ist Chrome 109 laut Dokumentation, dort nicht ausgeführt.

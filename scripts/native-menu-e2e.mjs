@@ -135,11 +135,15 @@ const finished = () => helper.evaluate(async () => (await chrome.downloads.searc
   });
   const cdp = await ctx.newCDPSession(helper);
   await cdp.send('ServiceWorker.enable'); await cdp.send('ServiceWorker.stopAllWorkers'); await sleep(500);
+  const old = new Set(ext.files());
   key('Return');
   await until(async () => await finished() === done + 1, 'dialog after worker stop', 5000);
   await until(async () => await count() === counted + 1, 'count after worker stop', 3000).catch(() => {});
   await sleep(400);
   check('worker stopped while the dialog is open: one file, counted once', await finished() === done + 1 && await count() === counted + 1, `${await count()} after ${counted}`);
+  const [saved] = ext.files().filter((file) => !old.has(file));
+  check('... the file has its content', Boolean(saved) && fs.statSync(saved).size > 0, saved);
+  check('... and the page that held it is closed', await helper.evaluate(async () => (await chrome.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] })).length) === 0);
   const toasts = await page.evaluate(() => globalThis.__toasts);
   check('... and the page asks to check the downloads first, not to reload', toasts.some((text) => /check your downloads/i.test(text)) && !toasts.some((text) => /reload/i.test(text)), JSON.stringify(toasts));
 }
