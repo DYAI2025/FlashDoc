@@ -542,3 +542,11 @@ FLAS-34 bleibt offen. Nötig sind etwa 5 Personen und rund 15 Minuten je Person 
 **Nicht geprüft:** Ablehnung oder Freigabe durch Google, Klang des Videos durch einen Menschen, und alles unter „Offen“ in I10.
 
 **Nachtrag Datenschutzseite (01.01.2027):** Für den Store gilt jetzt https://dyai2025.github.io/FlashDoc/privacy/ (`privacy/index.html`, GitHub Pages). Der Quelltext von flashdoc.machinetool.site liegt nicht in den durchsuchten Repositories, dort steht weiter der Text von Dezember 2024. Ergänzt sind die Erklärung zu „Limited Use“, das Lesen beim Markieren, Zwischenablage, KI-Kontext, Chrome-Synchronisierung und die IP-Protokolle von GitHub. Das abgenommene Paket bleibt unverändert und enthält die kürzere Fassung dieser einen Datei. FlashDoc zeigt sie nirgends an.
+
+**Nachtrag Einreichung im Chrome Web Store (01.01.2027):** Auf Bitte des Eigentümers über dessen angemeldetes Dashboard eingereicht.
+
+- Hochgeladen ist die ZIP aus Commit `b96a457`, SHA-256 `746adb4897f171b39cfb827fd02157c6ff11b06a65d3adc374762fd658d7c866`. Ihre 54 Dateien sind gleich denen des abgenommenen Pakets, nur die Zeitstempel in der ZIP weichen ab.
+- **Erste Einreichung: nach Sekunden abgelehnt,** „Yellow Argon“, überflüssige Keywords. Grund war eine Zeile der Beschreibung mit elf Dateiarten. Die Zeile ist ersetzt, die Aufzählung der Schriftsysteme gekürzt.
+- **Zweite Einreichung:** Status „Überprüfung ausstehend“ (OBSERVED im Dashboard). Nach der Freigabe veröffentlicht Google 3.3 von selbst. Bis dahin bleibt 3.2 im Store.
+- Vor der Einreichung zurückgelesen: Datenschutzangaben, sieben Bilder, Beschreibung in allen sieben Sprachen, Testanweisungen. Deutsch hat einen eigenen Text, die übrigen Sprachen zeigen den englischen.
+- Offen: Entscheidung von Google und das Werbevideo.
