@@ -540,3 +540,5 @@ FLAS-34 bleibt offen. Nötig sind etwa 5 Personen und rund 15 Minuten je Person 
 **Zwei Testfehler, behoben:** In den Läufen davor fiel je eine Suite aus (`privacy-e2e`, `ui-e2e`), weil der Test las, bevor die Seite fertig war. Das Produkt war nicht betroffen. Gegenprobe: Ohne Freigabe der Datei wird `privacy-e2e` weiterhin rot.
 
 **Nicht geprüft:** Ablehnung oder Freigabe durch Google, Klang des Videos durch einen Menschen, und alles unter „Offen“ in I10.
+
+**Nachtrag Datenschutzseite (01.01.2027):** Für den Store gilt jetzt https://dyai2025.github.io/FlashDoc/privacy/ (`privacy/index.html`, GitHub Pages). Der Quelltext von flashdoc.machinetool.site liegt nicht in den durchsuchten Repositories, dort steht weiter der Text von Dezember 2024. Ergänzt sind die Erklärung zu „Limited Use“, das Lesen beim Markieren, Zwischenablage, KI-Kontext, Chrome-Synchronisierung und die IP-Protokolle von GitHub. Das abgenommene Paket bleibt unverändert und enthält die kürzere Fassung dieser einen Datei. FlashDoc zeigt sie nirgends an.

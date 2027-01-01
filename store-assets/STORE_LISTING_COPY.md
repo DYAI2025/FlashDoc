@@ -201,7 +201,7 @@ Get FlashDoc in the Chrome Web Store:
 https://chromewebstore.google.com/detail/flashdoc-instant-document/ddligppfpmmdkbpjfhddmajhcmoddoam
 
 Privacy policy:
-https://flashdoc.machinetool.site/privacy/
+https://dyai2025.github.io/FlashDoc/privacy/
 ```
 
 Tags:
@@ -231,7 +231,7 @@ FlashDoc im Chrome Web Store:
 https://chromewebstore.google.com/detail/flashdoc-instant-document/ddligppfpmmdkbpjfhddmajhcmoddoam
 
 Datenschutzerklärung:
-https://flashdoc.machinetool.site/privacy/
+https://dyai2025.github.io/FlashDoc/privacy/
 ```
 
 Tags:

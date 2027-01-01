@@ -22,7 +22,8 @@ Alle Seiten am 1. Januar 2027 geöffnet, in Klammern der Stand laut Google.
 ## Vor dem Hochladen
 
 1. **Nur die ZIP hochladen, deren Prüfsumme im Protokoll steht** (`PROTOKOLL.md`, Abschnitt „Version 3.3“). Die neue Kurzbeschreibung ist darin. Eine tote Skriptadresse in der PDF-Bibliothek und die unnötige Berechtigung `activeTab` sind entfernt, beides waren mögliche Ablehnungsgründe.
-2. **Neue Datenschutzseite zuerst veröffentlichen** (`datenschutz-website.html`). Google vergleicht Formular, Datenschutzseite und Verhalten der Erweiterung. In der Seite sind zwei Angaben zu bestätigen, siehe Kommentar am Anfang der Datei.
+2. **Datenschutzseite kurz öffnen:** https://dyai2025.github.io/FlashDoc/privacy/ . Dort muss der Abschnitt „Chrome Web Store rules“ stehen. Google vergleicht Formular, Datenschutzseite und Verhalten der Erweiterung. Die Seite kommt aus `privacy/index.html` und wird mit jedem Merge in `main` von GitHub Pages veröffentlicht.
+3. **Alte Seite, kein Hindernis für das Hochladen:** `https://flashdoc.machinetool.site/privacy/` zeigt noch den Text vom Dezember 2024. Sobald der Zugang zum Vercel-Projekt da ist, dort `datenschutz-website.html` einsetzen oder auf die neue Adresse weiterleiten.
 
 ## 1. Reiter „Package“
 
@@ -152,10 +153,10 @@ Wortlaut nach dem Bild in der Anleitung von Google. Im Dashboard kann er leicht 
 ### Privacy policy URL
 
 ```
-https://flashdoc.machinetool.site/privacy/
+https://dyai2025.github.io/FlashDoc/privacy/
 ```
 
-Die Seite muss vorher auf dem neuen Stand sein. Die Erklärung zu „Limited Use“, die Google auf einer Website der Erweiterung verlangt, steht in der neuen Seite.
+Das ersetzt die bisherige Adresse auf machinetool.site. Die Erklärung zu „Limited Use“, die Google auf einer Website der Erweiterung verlangt, steht auf der neuen Seite.
 
 ## 4. Reiter „Distribution“
 
