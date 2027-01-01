@@ -549,4 +549,4 @@ FLAS-34 bleibt offen. Nötig sind etwa 5 Personen und rund 15 Minuten je Person 
 - **Erste Einreichung: nach Sekunden abgelehnt,** „Yellow Argon“, überflüssige Keywords. Grund war eine Zeile der Beschreibung mit elf Dateiarten. Die Zeile ist ersetzt, die Aufzählung der Schriftsysteme gekürzt.
 - **Zweite Einreichung:** Status „Überprüfung ausstehend“ (OBSERVED im Dashboard). Nach der Freigabe veröffentlicht Google 3.3 von selbst. Bis dahin bleibt 3.2 im Store.
 - Vor der Einreichung zurückgelesen: Datenschutzangaben, sieben Bilder, Beschreibung in allen sieben Sprachen, Testanweisungen. Deutsch hat einen eigenen Text, die übrigen Sprachen zeigen den englischen.
-- Offen: Entscheidung von Google und das Werbevideo.
+- Offen: Entscheidung von Google. Ein Werbevideo gibt es auf Entscheidung des Eigentümers vorerst nicht, der Store verlangt keins.
