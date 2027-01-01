@@ -18,6 +18,8 @@ All pages opened on 1 January 2027. In brackets: the date Google shows on the pa
 
 What follows from them for this text: summary of 132 characters at most; no superlatives, no comparison with other extensions, no keyword lists, no quotes from users; limits and data handling stated openly; the same features in every language.
 
+The first submission on 1 January 2027 was rejected within seconds ("Yellow Argon", redundant keywords): one bullet listed eleven file types. The list is gone. Do not put lists of formats, languages or scripts back into the description.
+
 ## Name
 
 ```
@@ -58,7 +60,7 @@ WHAT YOU GET
 - PDF, Markdown and HTML documents with headings, tables, links, list numbers, quotes and code blocks. The PDF is A4, its text can be selected and its links can be clicked.
 - Word documents with headings, bold and italic text and lists.
 - Plain text, JSON documents and small labels (89 × 28 mm, up to four lines).
-- Code and data exactly as marked: JSON, CSV, YAML, XML, HTML, CSS, JavaScript, TypeScript, Python, SQL and Shell. Only JSON is checked and indented; if it is invalid, you are told where. A marked table is not converted to CSV.
+- Code and data exactly as marked, saved with the matching file ending. Only JSON is checked and indented; if it is invalid, you are told where. A marked table is not converted into a spreadsheet file.
 - Copy instead of save: as Markdown, as plain text or as a code block.
 
 CONTEXT FOR AI TOOLS
@@ -79,12 +81,12 @@ PRIVATE
 GOOD TO KNOW
 - In Word and plain text files, each table cell becomes a line of its own and link addresses are lost. Plain text files also lose list numbers and bullets, and in Word a second numbered list may continue the numbers of the first. PDF, Markdown, HTML and JSON documents keep all of this.
 - Images are not placed in the file. If an image has a description, PDF, Markdown and HTML documents keep the description and a link to the image.
-- The PDF prints very wide tables as lists of column and value. It covers Latin, Greek, Cyrillic, Hebrew and Japanese. Arabic, Korean, Thai, Indic scripts and many Chinese characters are missing; FlashDoc marks the gaps and tells you.
+- The PDF prints very wide tables as lists of column and value. It cannot show every script: Arabic, Korean and many Chinese characters are among those missing. FlashDoc marks the gaps and tells you.
 - Chrome does not let extensions run on some pages, such as its settings and the Web Store.
 
 NEW IN 3.3
-- Tables, links, list numbers, quotes and code blocks now survive in PDF and Markdown.
-- New: copy without a file, context for AI tools, expand the selection, HTML and JSON documents, a source line.
+- The structure of the page now survives in PDF and Markdown.
+- You can copy without making a file, prepare context for AI tools and expand a selection that was too small.
 - If a save fails, a message in the page offers another way to keep your text.
 - Chrome's download list no longer contains the content of your files. Entries from older versions stay until you clear the list.
 - The menu and settings are available in seven languages.
@@ -105,7 +107,7 @@ WAS DU BEKOMMST
 - PDF, Markdown und HTML-Dokumente mit Überschriften, Tabellen, Links, Listennummern, Zitaten und Codeblöcken. Das PDF hat A4-Format, der Text lässt sich markieren, die Links lassen sich anklicken.
 - Word-Dokumente mit Überschriften, fetter und kursiver Schrift und Listen.
 - Reinen Text, JSON-Dokumente und kleine Etiketten (89 × 28 mm, höchstens vier Zeilen).
-- Code und Daten genau wie markiert: JSON, CSV, YAML, XML, HTML, CSS, JavaScript, TypeScript, Python, SQL und Shell. Nur JSON wird geprüft und eingerückt. Stimmt etwas nicht, erfährst du die Stelle. Eine markierte Tabelle wird nicht in CSV umgewandelt.
+- Code und Daten genau wie markiert, mit der passenden Dateiendung. Nur JSON wird geprüft und eingerückt. Stimmt etwas nicht, erfährst du die Stelle. Eine markierte Tabelle wird nicht in eine Tabellendatei umgewandelt.
 - Kopieren statt speichern: als Markdown, als reinen Text oder als Codeblock.
 
 KONTEXT FÜR KI-WERKZEUGE
@@ -126,12 +128,12 @@ PRIVAT
 GUT ZU WISSEN
 - In Word- und reinen Textdateien wird jede Tabellenzelle zu einer eigenen Zeile, und Linkadressen gehen verloren. In reinen Textdateien fehlen auch Listennummern und Aufzählungszeichen, in Word kann eine zweite nummerierte Liste die Zählung der ersten fortsetzen. PDF, Markdown, HTML- und JSON-Dokumente behalten das alles.
 - Bilder kommen nicht in die Datei. Hat ein Bild eine Beschreibung, behalten PDF, Markdown und HTML-Dokumente die Beschreibung und einen Link zum Bild.
-- Im PDF erscheinen sehr breite Tabellen als Liste aus Spalte und Wert. Das PDF zeigt lateinische, griechische, kyrillische, hebräische und japanische Schrift. Arabisch, Koreanisch, Thai, indische Schriften und viele chinesische Zeichen fehlen. FlashDoc markiert die Lücken und sagt dir Bescheid.
+- Im PDF erscheinen sehr breite Tabellen als Liste aus Spalte und Wert. Nicht jede Schrift ist dabei: Es fehlen unter anderem Arabisch, Koreanisch und viele chinesische Zeichen. FlashDoc markiert die Lücken und sagt dir Bescheid.
 - Auf manchen Seiten lässt Chrome keine Erweiterungen zu, etwa in den Einstellungen und im Web Store.
 
 NEU IN 3.3
-- Tabellen, Links, Listennummern, Zitate und Codeblöcke bleiben jetzt in PDF und Markdown erhalten.
-- Neu: kopieren ohne Datei, Kontext für KI-Werkzeuge, Auswahl erweitern, HTML- und JSON-Dokumente, Quellenangabe.
+- Der Aufbau der Seite bleibt jetzt in PDF und Markdown erhalten.
+- Du kannst kopieren, ohne eine Datei anzulegen, Kontext für KI-Werkzeuge zusammenstellen und eine zu kleine Auswahl erweitern.
 - Klappt das Speichern nicht, bietet dir eine Meldung in der Seite einen anderen Weg für deinen Text an.
 - Die Downloadliste von Chrome enthält nicht mehr den Inhalt deiner Dateien. Einträge älterer Versionen bleiben, bis du die Liste löschst.
 - Menü und Einstellungen gibt es in sieben Sprachen.

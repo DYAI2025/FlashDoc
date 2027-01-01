@@ -164,15 +164,15 @@ Nichts ändern: kostenlos, öffentlich, Regionen wie bisher. Die Händlerangaben
 
 ## 5. Reiter „Test instructions“
 
-Der Reiter ist für Zugangsdaten gedacht. FlashDoc braucht keine. Ein kurzer Ablauf hilft trotzdem:
+Der Reiter ist für Zugangsdaten gedacht. FlashDoc braucht keine. Ein kurzer Ablauf hilft trotzdem (das Feld fasst 500 Zeichen):
 
 ```
-No account is needed.
-1. Open any article page with a table and a few links. Mark a part that contains both.
-2. Use the button beside the selection, or right-click > FlashDoc > Save as Markdown or PDF. The file appears in Downloads/FlashDocs/md or Downloads/FlashDocs/pdf.
-3. Right-click > FlashDoc > More formats > AI context with note: shows which part of the page is added. Nothing is sent; the result goes to the clipboard or a file.
-4. offscreen: after a save, open chrome://downloads. The entry has a blob address and not the content of the file.
-5. Options > Privacy mode: with "always on", FlashDoc shows no button until it is activated in the popup.
+No account needed.
+1. Open an article page, mark a part with a table and a link.
+2. Use the button beside the selection, or right-click > FlashDoc > Save as PDF. The file appears in Downloads/FlashDocs/pdf.
+3. Right-click > FlashDoc > More formats > AI context with note: shows what is added. Nothing is sent.
+4. offscreen: after a save, chrome://downloads shows a blob address, not the file content.
+5. Options > Privacy mode "always on": no button until activated in the popup.
 ```
 
 ## 6. Absenden
