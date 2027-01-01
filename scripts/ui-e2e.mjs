@@ -170,7 +170,9 @@ jobs.push(async () => {
     await page.fill('#import-textarea', shared); await page.click('#import-confirm');
     const presets = await until(() => ext.sw.evaluate(async () => { const p = (await chrome.storage.sync.get('floatingButtonPresets')).floatingButtonPresets; return p.length === 2 && p; }), 'import');
     check('share and import keep name and slots', presets[1].name === 'Büro 1' && JSON.stringify(presets[1].slots) === JSON.stringify(presets[0].slots), JSON.stringify(presets));
+    await page.waitForSelector('#import-modal', { state: 'hidden' }); // the open dialog locks the page behind it
     await page.focus('#preset-export'); await page.keyboard.press('Enter');
+    await page.waitForSelector('#export-modal', { state: 'visible' });
     check('export opens a dialog with the text', JSON.parse(await page.inputValue('#export-textarea')).name === 'Büro 1');
     await page.keyboard.press('Escape');
     check('Escape closes it and focus returns to the button', !await page.locator('#export-modal').isVisible() && await page.evaluate(() => document.activeElement.id) === 'preset-export');
